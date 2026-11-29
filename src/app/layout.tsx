@@ -47,8 +47,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 	const siteUrl = process.env.APP_URL || "https://www.mzarapp.com/";
 
+	// Self canonical + hreflang (ar/en/x-default) for every page that does not set its own.
+	// Pages with language-specific URLs (blog articles) override `alternates` in their own metadata.
+	const base = "https://www.mzarapp.com";
+	const rawPath = headers().get("x-pathname") || "/";
+	const path = rawPath === "/" ? "" : rawPath.replace(/\/$/, "");
+	const alternates = {
+		canonical: `${base}/${lang}${path}`,
+		languages: {
+			ar: `${base}/ar${path}`,
+			en: `${base}/en${path}`,
+			"x-default": `${base}/ar${path}`,
+		},
+	};
+
 	return lang === "ar"
 		? {
+				alternates,
 				title: "مزار: رحلتك إلى أعماق التاريخ و الثقافه",
 				keywords:
 					"مزار, مزارات, رحلات سياحية, رحلات دينية, الخضارة الإسلامية, المعالم المشهورة, إرشاد سياحي, وسيلة مواصلات, برامج سياحية, الأماكن المقدسة, تطبيق سياحي",
@@ -73,6 +88,7 @@ export async function generateMetadata(): Promise<Metadata> {
 				},
 			}
 		: {
+				alternates,
 				title: "Mzar: Your Journey into the Depths of History and Spirituality",
 				keywords:
 					"Mzar, Mazar, Religious Tourism, Islamic Civilization, Famous Landmarks, Tourist Guide, Transportation, Tour Programs, Holy Places, Tourism App",

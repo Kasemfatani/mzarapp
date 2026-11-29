@@ -82,6 +82,8 @@ export function middleware(request: NextRequest) {
 				: rewrittenPath;
 		const requestHeaders = new Headers(request.headers);
 		requestHeaders.set("x-locale", locale);
+		// Path without the locale prefix: lets the root layout build canonical + hreflang.
+		requestHeaders.set("x-pathname", rewrittenPath);
 
 		const response = NextResponse.rewrite(rewriteUrl, {
 			request: {
