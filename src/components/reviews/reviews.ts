@@ -648,7 +648,7 @@ export const tourTypes = [
 export const tourTypesEn = [
   { id: 'all', label: 'All Tours' },
   { id: 'haram', label: 'Haram Tours' },
-  { id: 'bus', label: 'Enriching Bus Trips' },
+  { id: 'bus', label: 'Makkah sightseeing Bus tour' },
   // { id: 'enriching', label: 'Enriching Trips' },
 ];
 

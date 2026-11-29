@@ -136,7 +136,7 @@ export default function Destinations({ data, lang }) {
 					{/* Headings */}
 					<div className="space-y-2">
 						<h2 className="text-3xl md:text-5xl font-semibold text-[#E7D3AF] drop-shadow-sm">
-							{language === "ar" ? "دليل مزَار الصوتي" : "Mzar Audio Guide"}
+							{language === "ar" ? "دليل مزار الصوتي" : "Mzar Audio Guide"}
 						</h2>
 						<p className="text-xl md:text-3xl font-semibold text-[#F8F2E7]">
 							{language === "ar"

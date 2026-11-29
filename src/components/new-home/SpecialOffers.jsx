@@ -152,7 +152,7 @@ export default function SpecialOffers({ lang }) {
 		{
 			image:
 				"https://images.unsplash.com/photo-1544124499-58912cbddaad?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0b3VyJTIwYnVzJTIwY2l0eXxlbnwxfHx8fDE3NjQ0OTUzNzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
-			title: isAr ? "الباص السياحي — Day Pass" : "Tour Bus City Pass",
+			title: isAr ? "الباص السياحي — Day Pass" : "Makkah sightseeing Bus tour – Day Pass",
 			description:  isAr ? "جولة بانورامية مفتوحة عبر أشهر معالم مكة." : "Open panoramic tour through the most famous landmarks of Mecca.",
 			discount: 25,
 			oldPrice: 80,

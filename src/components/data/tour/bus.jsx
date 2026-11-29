@@ -6,7 +6,7 @@ export default function getBus(isAr) {
 			: "Shared Tour Experience to Visit Makkah Historical Landmarks",
 		description: isAr
 			? "انضم إلى حافلة الجولات الإثرائية في رحلة إلى معالم مكة التاريخية، واستمع إلى القصص بلغتك وشاهدها تنبض بالحياة من خلال الواقع المعزز ودليلنا الصوتي الذكي. "
-			: "Join the enriching tour bus on a journey to Makkah's historical landmarks, listen to stories in your language, and see them come to life through augmented reality and our smart audio guide.",
+			: "Join the Makkah sightseeing Bus tour on a journey to Makkah's historical landmarks, listen to stories in your language, and see them come to life through augmented reality and our smart audio guide.",
 		image: "/trip-detail/water-bottles.webp",
 		capacity: 45,
 		duration: isAr ? "5 ساعات" : "5 hours",
