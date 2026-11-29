@@ -27,16 +27,21 @@ const getData = cache(async (lang, slug) => {
 
 // Meta description fallback when the article has no subtitle: first paragraph, ~155 chars.
 function descriptionFromContent(data) {
-	const blocks = [
-		...(Array.isArray(data?.contentFirst) ? data.contentFirst : []),
-		...(Array.isArray(data?.contentSecond) ? data.contentSecond : []),
-	];
-	const p = blocks.find((b) => b?.type === "paragraph" && typeof b.content === "string");
-	if (!p) return "";
-	const text = p.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-	if (text.length <= 158) return text;
-	const cut = text.slice(0, 155);
-	return cut.slice(0, Math.max(cut.lastIndexOf(" "), 120)) + "…";
+	let text = "";
+	if (typeof data?.bodyHtml === "string" && data.bodyHtml.trim()) {
+		const m = data.bodyHtml.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+		text = (m ? m[1] : data.bodyHtml).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+	} else {
+		const blocks = [
+			...(Array.isArray(data?.contentFirst) ? data.contentFirst : []),
+			...(Array.isArray(data?.contentSecond) ? data.contentSecond : []),
+		];
+		const p = blocks.find((b) => b?.type === "paragraph" && typeof b.content === "string");
+		if (!p) return undefined;
+		text = p.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+	}
+	if (!text) return undefined;
+	return text.length > 155 ? `${text.slice(0, 152).replace(/\s+\S*$/, "")}…` : text;
 }
 
 // Helper: detect language from slug (Arabic chars => "ar", else "en")
@@ -56,8 +61,8 @@ export async function generateMetadata({ params }) {
 	// Calling it only inside the page body can stream a 200 "not found" page (soft 404).
 	if (!data) notFound();
 
-	const title = data.title || "Blog";
-	const description = data.subtitle || descriptionFromContent(data);
+	const title = data.metaTitle || data.title || "Blog";
+	const description = data.metaDescription || data.subtitle || descriptionFromContent(data);
 	// Self-referencing canonical on the language-prefixed URL that is actually
 	// served and listed in the sitemap (unprefixed /blog/* only redirects here).
 	const canonical = `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`;
