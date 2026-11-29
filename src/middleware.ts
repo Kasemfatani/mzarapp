@@ -76,6 +76,25 @@ export function middleware(request: NextRequest) {
 		return response;
 	}
 
+	// Unprefixed article URLs: the article's language is fixed by its slug
+	// (Arabic letters => ar), so this redirect is the same for every visitor and
+	// can be permanent. This consolidates /blog/<slug> signals onto the
+	// canonical /<lang>/blog/<slug> instead of a 307 that depends on the
+	// visitor's Accept-Language (Googlebot would otherwise land on /en/).
+	const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
+	if (blogMatch) {
+		let decodedSlug = blogMatch[1];
+		try {
+			decodedSlug = decodeURIComponent(blogMatch[1]);
+		} catch {
+			// keep raw slug
+		}
+		const blogLocale = /[\u0600-\u06FF]/.test(decodedSlug) ? "ar" : "en";
+		const blogRedirect = request.nextUrl.clone();
+		blogRedirect.pathname = `/${blogLocale}/blog/${blogMatch[1]}`;
+		return NextResponse.redirect(blogRedirect, 301);
+	}
+
 	const locale = detectLocale(request);
 	const redirectUrl = request.nextUrl.clone();
 	if (/^\/book-haram\/?$/.test(pathname)) {

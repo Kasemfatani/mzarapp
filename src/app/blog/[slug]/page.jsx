@@ -3,14 +3,22 @@ import { notFound } from "next/navigation";
 import SingleBlogWrapper from "@/components/blog-new/SingleBlogWrapper";
 import { BLOG_URL, getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { cache } from "react";
+import { safeDecode, blogTag, BLOGS_TAG } from "@/lib/blogCache";
 import SyncLangFromSlug from "@/components/blog-new/SyncLangFromSlug";
 import WhatsAppBookingRedirect from "@/components/common/WhatsAppBookingRedirect";
+
+const SITE_URL = "https://www.mzarapp.com";
+
+// One normalized, encoded form of the slug for URLs (canonical, schema).
+function encodeSlug(slug) {
+	return encodeURIComponent(safeDecode(slug));
+}
 
 const getData = cache(async (lang, slug) => {
 	const res = await fetch(`${BLOG_URL}/api/blogs/${slug}`, {
 		headers: { lang },
-		// TEMP: bypass any Next/edge cache while debugging
-		cache: "no-store",
+		// Cached for 5 minutes; publishing calls /api/revalidate to refresh at once.
+		next: { revalidate: 300, tags: [BLOGS_TAG, blogTag(slug)] },
 	});
 	if (!res.ok) return null;
 	const json = await res.json();
@@ -19,7 +27,7 @@ const getData = cache(async (lang, slug) => {
 
 // Helper: detect language from slug (Arabic chars => "ar", else "en")
 function getLangFromSlug(slug) {
-	const decoded = decodeURIComponent(slug || "");
+	const decoded = safeDecode(slug);
 	const hasArabic = /[\u0600-\u06FF]/.test(decoded);
 	return hasArabic ? "ar" : "en";
 }
@@ -32,10 +40,13 @@ export async function generateMetadata({ params }) {
 	const data = await getData(lang, slug);
 	if (!data) return { title: "Blog" };
 
-	const SITE_URL = "https://www.mzarapp.com".replace(/\/$/, "");
 	const title = data.title || "Blog";
 	const description = data.subtitle || "";
-	const canonical = `${SITE_URL}/blog/${slug}`;
+	// Self-referencing canonical on the language-prefixed URL that is actually
+	// served and listed in the sitemap (unprefixed /blog/* only redirects here).
+	const canonical = `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`;
+	// TODO: when the API exposes the translated article's slug, add
+	// alternates.languages = { ar: ..., en: ..., "x-default": ... } (hreflang).
 	const image = data.featuredImage
 		? `${BLOG_URL.replace(/\/$/, "")}${data.featuredImage}`
 		: undefined;
@@ -48,6 +59,8 @@ export async function generateMetadata({ params }) {
 			title,
 			description,
 			url: canonical,
+			locale: lang === "ar" ? "ar_SA" : "en_US",
+			type: "article",
 			images: image ? [{ url: image }] : [],
 		},
 	};
@@ -83,6 +96,9 @@ export default async function Page({ params }) {
 			},
 		},
 		datePublished: blogsData.createdAt || null,
+		dateModified: blogsData.updatedAt || blogsData.createdAt || null,
+		inLanguage: lang,
+		mainEntityOfPage: `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`,
 	};
 
 	const breadcrumb = {
@@ -93,19 +109,19 @@ export default async function Page({ params }) {
 				"@type": "ListItem",
 				position: 1,
 				name: "Home",
-				item: "https://www.mzarapp.com",
+				item: `${SITE_URL}/${lang}`,
 			},
 			{
 				"@type": "ListItem",
 				position: 2,
-				name: "Blogs",
-				item: "https://www.mzarapp.com/blogs",
+				name: lang === "ar" ? "المدونة" : "Blogs",
+				item: `${SITE_URL}/${lang}/blogs`,
 			},
 			{
 				"@type": "ListItem",
 				position: 3,
 				name: blogsData.title || "Blog",
-				item: `https://www.mzarapp.com/blog/${slug}`,
+				item: `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`,
 			},
 		],
 	};
@@ -115,7 +131,31 @@ export default async function Page({ params }) {
 		return t !== "BlogPosting" && t !== "BreadcrumbList";
 	});
 
-	const finalSchema = [blogPosting, breadcrumb, ...preserved];
+	// FAQPage schema from the article's FAQ field, unless the editor already
+	// supplied one in schemaMarkup.
+	const faqItems = Array.isArray(blogsData?.faq)
+		? blogsData.faq.filter((f) => f && f.q && f.a)
+		: [];
+	const hasFaqSchema = preserved.some((s) => s && s["@type"] === "FAQPage");
+	const faqSchema =
+		faqItems.length && !hasFaqSchema
+			? {
+					"@context": "https://schema.org",
+					"@type": "FAQPage",
+					mainEntity: faqItems.map((f) => ({
+						"@type": "Question",
+						name: f.q,
+						acceptedAnswer: { "@type": "Answer", text: f.a },
+					})),
+			  }
+			: null;
+
+	const finalSchema = [
+		blogPosting,
+		breadcrumb,
+		...preserved,
+		...(faqSchema ? [faqSchema] : []),
+	];
 	const jsonLdString = finalSchema.length ? JSON.stringify(finalSchema) : null;
 
 	return (

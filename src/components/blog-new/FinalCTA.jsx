@@ -1,6 +1,6 @@
 import { Compass, Sparkles } from 'lucide-react';
 
-export function FinalCTA({ isAr }) {
+export function FinalCTA({ isAr, articleSlug }) {
   return (
     <section className="bg-gradient-to-br from-[#3C6652] via-[#2d4d3d] to-[#3C6652] py-20 md:py-32" dir="rtl">
       <div className="container mx-auto max-w-4xl px-6 text-center lg:px-8">
@@ -20,7 +20,7 @@ export function FinalCTA({ isAr }) {
         </p>
 
         {/* CTA Button */}
-        <a href='/all-trips' className="group inline-flex items-center gap-4 rounded-full bg-[#867957] px-12 py-6 text-2xl text-white shadow-2xl transition-all duration-300 hover:bg-[#E7D3AF] hover:text-[#3C6652] hover:shadow-[0_20px_60px_rgba(134,121,87,0.4)]">
+        <a href='/all-trips' data-cta="article" data-article-slug={articleSlug} data-position="final" className="group inline-flex items-center gap-4 rounded-full bg-[#867957] px-12 py-6 text-2xl text-white shadow-2xl transition-all duration-300 hover:bg-[#E7D3AF] hover:text-[#3C6652] hover:shadow-[0_20px_60px_rgba(134,121,87,0.4)]">
           <span>{isAr ? "ابدأ رحلتك مع مزار" : "Start your journey with Mzar"}</span>
           <Compass className="h-7 w-7 transition-transform duration-300 group-hover:rotate-45" />
         </a>

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import Loading from "@/app/loading";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 import { toast } from "sonner";
+import { trackPurchase } from "@/lib/analytics";
 // import DownloadButtons from "./DownloadButtons"
 
 const STORAGE_KEY = "madinahTour.selection";
@@ -251,6 +252,31 @@ export default function SuccessSummary({ initialLang = "en" }) {
 				if (refNo) setBookingNo(refNo);
 				setData(json?.data || "");
 				setSubmitting(false);
+
+				// push GA4 purchase event (same shape as the other booking flows)
+				try {
+					const people = Math.max(Number(sel.people || 1), 1);
+					const purchaseValue = Number(sel.finalTotal || 0);
+					const coupon = sel.promoCode || undefined;
+					trackPurchase({
+						transaction_id: tranId,
+						value: purchaseValue,
+						tax: Number(sel.tax || 0),
+						currency: "SAR",
+						coupon,
+						items: [
+							{
+								item_id: String(sel.trip_id || ""),
+								item_name: sel.tour_name || "Madinah guided tour",
+								price: Number((purchaseValue / people).toFixed(2)),
+								quantity: people,
+								coupon,
+							},
+						],
+					});
+				} catch (e) {
+					console.warn("trackPurchase failed", e);
+				}
 			} catch (e) {
 				console.error("madinah-booking-create error", e);
 				setFinalizeError(true);

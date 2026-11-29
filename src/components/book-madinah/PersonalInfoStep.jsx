@@ -358,6 +358,18 @@ export default function PersonalInfoStep({
 			const tax = baseAfterDiscount * tax_amount;
 			const totalSar = Number((baseAfterDiscount + tax).toFixed(2));
 
+			// Keep order totals for the GA4 purchase event on the success page
+			localStorage.setItem(
+				STORAGE_KEY,
+				JSON.stringify({
+					...updatedSelection,
+					finalTotal: totalSar,
+					tax: Number(tax.toFixed(2)),
+					people: peopleCount,
+					promoCode: promoApplied ? promoCode : "",
+				})
+			);
+
 			// Use the process_id as the unique cart_id for the transaction
 			const cartId = process_id;
 

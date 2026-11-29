@@ -30,10 +30,32 @@ const DYNAMIC_PATTERNS = [/^\/hotel\/[^/]+$/]; // hotel/<slug> (one segment afte
 export default function TrackingScripts() {
 	const pathname = usePathname();
 
-	const isBlogPage = /^\/blog\/[^/]+$/.test(pathname);
+	// Blog pages skip the heavy third-party scripts (Clarity, Hotjar, Pixel) for
+	// page speed, but MUST keep GTM/GA4: articles are the main organic entry
+	// pages, and without the tag their visits and bookings are never attributed.
+	const isBlogPage = /^\/blog\/[^/]+$/.test(pathname || ""); // same match as before
+
+	const googleTags = (
+		<>
+			<GoogleTagManager gtmId="GTM-WS294KJ" />
+			{/* Google tag (gtag.js) for AW-16518722477 */}
+			<Script
+				src="https://www.googletagmanager.com/gtag/js?id=AW-16518722477"
+				strategy="afterInteractive"
+			/>
+			<Script id="gtag-init" strategy="afterInteractive">
+				{`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'AW-16518722477');
+        `}
+			</Script>
+		</>
+	);
 
 	if (isBlogPage) {
-		return null;
+		return googleTags;
 	}
 
 	return (
@@ -86,20 +108,7 @@ export default function TrackingScripts() {
 					src="https://www.facebook.com/tr?id=985385120627401&ev=PageView&noscript=1"
 				/>
 			</noscript>
-			<GoogleTagManager gtmId="GTM-WS294KJ" />
-			{/* Google tag (gtag.js) for AW-16518722477 */}
-			<Script
-				src="https://www.googletagmanager.com/gtag/js?id=AW-16518722477"
-				strategy="afterInteractive"
-			/>
-			<Script id="gtag-init" strategy="afterInteractive">
-				{`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-16518722477');
-        `}
-			</Script>
+			{googleTags}
 		</>
 	);
 }

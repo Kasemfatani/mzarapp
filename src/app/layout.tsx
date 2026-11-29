@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 // import Script from "next/script";
 import { headers, cookies } from "next/headers";
 import TrackingScripts from "@/components/TrackingScripts";
+import AttributionCapture from "@/components/AttributionCapture";
 import DeferredCssLinks from "@/components/DeferredCssLinks"; // ADD
 import ScrollToTopOnPageChange from "@/components/ScrollToTopOnPageChange";
 import localFont from "next/font/local";
@@ -162,6 +163,7 @@ export default function RootLayout({
 				<Header />
 				<Toaster position="top-center" />
 				<TrackingScripts />
+				<AttributionCapture />
 				<DeferredCssLinks />
 				{children}
 				<Suspense fallback={null}>

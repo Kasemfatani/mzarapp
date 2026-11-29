@@ -12,6 +12,7 @@ import { RelatedArticles } from "./RelatedArticles";
 import { RelatedTrips } from "./RelatedTrips";
 import { Newsletter } from "./Newsletter";
 import { FinalCTA } from "./FinalCTA";
+import { ArticleFAQ } from "./ArticleFAQ";
 
 import { format, parseISO } from "date-fns";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
@@ -108,7 +109,7 @@ export default function SingleBlogWrapper({
 			<ArticleContent content={contentFirst} isAr={isAr} BLOG_URL={BLOG_URL} />
 
 			{/* Inline CTA after ~30% of content */}
-			<InlineCTA isAr={isAr} />
+			<InlineCTA isAr={isAr} articleSlug={blog.slug} />
 
 			{/* Second half of content */}
 			<ArticleContent content={contentSecond} isAr={isAr} BLOG_URL={BLOG_URL} />
@@ -120,6 +121,8 @@ export default function SingleBlogWrapper({
         isAr={isAr}
       /> */}
 
+			<ArticleFAQ faq={blog.faq} isAr={isAr} />
+
 			<ShareSave isAr={isAr} />
 			<RelatedArticles isAr={isAr} BLOG_URL={BLOG_URL} slug={slug} />
 			<RelatedTrips
@@ -129,7 +132,7 @@ export default function SingleBlogWrapper({
 				isSaudi={isSaudi}
 			/>
 			{/* <Newsletter isAr={isAr} /> */}
-			<FinalCTA isAr={isAr} />
+			<FinalCTA isAr={isAr} articleSlug={blog.slug} />
 		</article>
 	);
 }

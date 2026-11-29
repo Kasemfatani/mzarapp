@@ -273,7 +273,8 @@ export default function SuccessSummary({ initialLang = "en" }) {
 					const itemObj = {
 						item_id: String(stored.bus_id || stored.trip_id || ""),
 						item_name: stored.bus_name || "",
-						price: purchaseValue,
+						// GA4 multiplies price × quantity, so price must be per person
+						price: Number((purchaseValue / Math.max(Number(stored.people || 1), 1)).toFixed(2)),
 						quantity: Number(stored.people || 1),
 						coupon: coupon || undefined,
 					};

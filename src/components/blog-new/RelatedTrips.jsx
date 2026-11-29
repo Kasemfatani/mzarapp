@@ -156,6 +156,10 @@ export function RelatedTrips({ isAr, blog = {}, API_BASE_URL_NEW , isSaudi = tru
 
 													<a
 														href={link}
+														data-cta="article"
+														data-article-slug={blog?.slug}
+														data-service-id={trip.id}
+														data-position="related-trip"
 														className="group/btn flex items-center gap-2 rounded-full bg-[#3C6652] px-6 py-3  text-white transition-all hover:bg-[#2d4d3d] hover:shadow-lg"
 													>
 														<span>{isAr ? "احجز الآن" : "Book Now"}</span>
@@ -176,6 +180,9 @@ export function RelatedTrips({ isAr, blog = {}, API_BASE_URL_NEW , isSaudi = tru
 				<div className="mt-12 text-center">
 					<a
 						href="/all-trips"
+						data-cta="article"
+						data-article-slug={blog?.slug}
+						data-position="related-all"
 						className="rounded-full border-2 border-[#3C6652] px-10 py-4 text-xl text-[#3C6652] transition-all hover:bg-[#3C6652] hover:text-white hover:shadow-lg"
 					>
 						{isAr ? "عرض جميع التجارب" : "View All Experiences"}
