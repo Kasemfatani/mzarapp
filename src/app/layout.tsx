@@ -61,9 +61,18 @@ export async function generateMetadata(): Promise<Metadata> {
 		},
 	};
 
+	// Public pages may be quoted in full by search and answer engines (spec §22.6). Pages that must not be
+	// indexed set their own `robots` (booking/success layouts), which replaces this default.
+	const robots = {
+		index: true,
+		follow: true,
+		googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" as const, "max-video-preview": -1 },
+	};
+
 	return lang === "ar"
 		? {
 				alternates,
+				robots,
 				title: "مزار: رحلتك إلى أعماق التاريخ و الثقافه",
 				keywords:
 					"مزار, مزارات, رحلات سياحية, رحلات دينية, الخضارة الإسلامية, المعالم المشهورة, إرشاد سياحي, وسيلة مواصلات, برامج سياحية, الأماكن المقدسة, تطبيق سياحي",
@@ -74,7 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
 					description:
 						"مزار هو تطبيق مبتكر يقدم تجربة استثنائية لاستكشاف المعالم الدينية والتاريخية والثقافية في مكة المكرمة. اختر من بين أربعة مسارات مميزة، واستمتع بخدمة الإثراء المعرفي الصوتي والنصي بـ6 لغات، مع تخطيط سهل ومريح لرحلتك الروحانية",
 					url: "https://www.mzarapp.com",
-					siteName: "تطبيق مزار",
+					siteName: "مزار",
 					images: [
 						{
 							url: `${siteUrl}share.png`,
@@ -84,11 +93,12 @@ export async function generateMetadata(): Promise<Metadata> {
 						},
 					],
 					type: "website",
-					locale: "ar_EG",
+					locale: "ar_SA",
 				},
 			}
 		: {
 				alternates,
+				robots,
 				title: "Mzar: Your Journey into the Depths of History and Spirituality",
 				keywords:
 					"Mzar, Mazar, Religious Tourism, Islamic Civilization, Famous Landmarks, Tourist Guide, Transportation, Tour Programs, Holy Places, Tourism App",
@@ -100,7 +110,7 @@ export async function generateMetadata(): Promise<Metadata> {
 					description:
 						"Mzar is an innovative app offering an exceptional experience to explore religious, historical, and cultural landmarks in Mecca. Choose from four unique routes, enjoy audio and text enrichment in 6 languages, and plan your spiritual journey easily.",
 					url: "https://www.mzarapp.com",
-					siteName: "MzarApp",
+					siteName: "Mzar",
 					images: [
 						{
 							url: `${siteUrl}share.png`,
@@ -150,14 +160,25 @@ export default function RootLayout({
 								{
 									"@type": "Organization",
 									"@id": "https://www.mzarapp.com#organization",
-									name: "MzarApp",
+									// One brand name everywhere (spec §22.4): Arabic name, Latin names as alternates
+									name: "مزار",
+									alternateName: ["Mzar", "MzarApp"],
 									url: "https://www.mzarapp.com",
 									logo: "https://www.mzarapp.com/Home/header-logo.png",
+									sameAs: [
+										"https://www.instagram.com/mzarapp/",
+										"https://x.com/mzarapp",
+										"https://www.tiktok.com/@mzarapp",
+										"https://www.youtube.com/@mzarapp",
+										"https://www.linkedin.com/company/mzarapp",
+										"https://www.facebook.com/mzarapp",
+									],
 								},
 								{
 									"@type": "WebSite",
 									"@id": "https://www.mzarapp.com#website",
-									name: "MzarApp",
+									name: "مزار",
+									alternateName: "Mzar",
 									url: "https://www.mzarapp.com",
 									publisher: { "@id": "https://www.mzarapp.com#organization" },
 								},

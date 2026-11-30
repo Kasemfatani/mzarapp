@@ -97,7 +97,9 @@ export default async function TourPage() {
 	const organizationSchema = {
 		"@context": "https://schema.org",
 		"@type": "Organization",
-		name: "مزار | Mzar",
+		"@id": "https://www.mzarapp.com#organization",
+		name: "مزار",
+		alternateName: ["Mzar", "MzarApp"],
 		url: "https://www.mzarapp.com",
 		logo: "https://www.mzarapp.com/Home/header-logo.png",
 		description: isAr
@@ -110,17 +112,21 @@ export default async function TourPage() {
 			availableLanguage: ["Arabic", "English"],
 		},
 		sameAs: [
-			"https://wa.me/966580121025",
-			// "https://twitter.com/mzarapp",
-			// "https://www.instagram.com/mzarapp",
+			"https://www.instagram.com/mzarapp/",
+			"https://x.com/mzarapp",
+			"https://www.tiktok.com/@mzarapp",
+			"https://www.youtube.com/@mzarapp",
+			"https://www.linkedin.com/company/mzarapp",
+			"https://www.facebook.com/mzarapp",
 		],
 	};
 
 	const websiteSchema = {
 		"@context": "https://schema.org",
 		"@type": "WebSite",
+		"@id": "https://www.mzarapp.com#website",
 		name: "مزار",
-		alternateName: "MzarApp",
+		alternateName: "Mzar",
 		url: "https://www.mzarapp.com",
 	};
 
