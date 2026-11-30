@@ -5,6 +5,7 @@ import { getHaramTripFaqItems } from "./haram/haramTripFaqData";
 import { getHaramOfferPrices } from "./haram/haramTripPricing";
 import { getPrivateTourFaqItems } from "../private-tour/privateTourFaqData";
 import { content as privateTourContent } from "../private-tour/reference-content";
+import { getTripSeoContent } from "./tripSeoContent";
 
 const SITE_ORIGIN = "https://www.mzarapp.com";
 const ORGANIZATION_ID = `${SITE_ORIGIN}#organization`;
@@ -124,7 +125,76 @@ function getBreadcrumbList({ id, lang, url }) {
 	};
 }
 
-export function buildTripDetailStructuredData({
+function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, content }) {
+	const tourId = `${url}#tour`;
+	const webPageId = `${url}#webpage`;
+	const home = lang === "ar" ? "الرئيسية" : "Home";
+	const trips = lang === "ar" ? "التجارب" : "Experiences";
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "WebPage",
+				"@id": webPageId,
+				url,
+				name: content.name,
+				description,
+				inLanguage: lang,
+				isPartOf: { "@id": WEBSITE_ID },
+				about: { "@id": tourId },
+				...(imageUrl ? { primaryImageOfPage: { "@type": "ImageObject", url: imageUrl } } : {}),
+			},
+			{
+				"@type": "TouristTrip",
+				"@id": tourId,
+				url,
+				name: content.name,
+				description: description || content.intro[0],
+				inLanguage: lang,
+				...(imageUrl ? { image: imageUrl } : {}),
+				provider: { "@id": ORGANIZATION_ID },
+				mainEntityOfPage: { "@id": webPageId },
+				itinerary: {
+					"@type": "ItemList",
+					itemListElement: content.stops.map((stopName, index) => ({
+						"@type": "ListItem",
+						position: index + 1,
+						name: stopName,
+						item: { "@type": "TouristAttraction", name: stopName },
+					})),
+				},
+			},
+			{
+				"@type": "FAQPage",
+				"@id": `${url}#faq`,
+				url: `${url}#faq`,
+				inLanguage: lang,
+				mainEntity: content.faq.map(([question, answer]) => ({
+					"@type": "Question",
+					name: question,
+					acceptedAnswer: { "@type": "Answer", text: answer },
+				})),
+			},
+			{
+				"@type": "BreadcrumbList",
+				"@id": `${url}#breadcrumb`,
+				itemListElement: [
+					[home, `${SITE_ORIGIN}/${lang}/`],
+					[trips, `${SITE_ORIGIN}/${lang}/all-trips`],
+					[content.name, url],
+				].map(([name, item], index) => ({ "@type": "ListItem", position: index + 1, name, item })),
+			},
+		],
+	};
+}
+
+export function buildTripDetailStructuredData(props) {
+	const generic = !["45", "88", "96"].includes(String(props.id)) && getTripSeoContent(props.id, props.lang);
+	if (generic) return buildGenericTripStructuredData({ ...props, content: generic });
+	return buildSpecialTripStructuredData(props);
+}
+
+function buildSpecialTripStructuredData({
 	id,
 	lang,
 	url,
@@ -160,7 +230,7 @@ export function buildTripDetailStructuredData({
 			name: id === "88"
 				? (lang === "ar" ? "جولة معالم المسجد الحرام" : "Grand Mosque Guided Tour")
 				: id === "96"
-					? (lang === "ar" ? "جولة معالم مكة" : "Makkah Sightseeing Bus tour")
+					? (lang === "ar" ? "جولة معالم مكة" : "Makkah sightseeing Bus tour")
 					: (lang === "ar" ? "جولة خاصة في المشاعر المقدسة ومعرض الوحي" : "Private Makkah Sacred Sites Tour & Revelation Exhibition"),
 			description,
 			inLanguage: lang,

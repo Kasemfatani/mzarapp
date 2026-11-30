@@ -21,6 +21,8 @@ import BusTripDetailPage from "@/components/trip-detail/bus/BusTripDetailPage";
 import { getBusAdultGroup, getBusTripQuote } from "@/components/trip-detail/bus/busTripPricing";
 import PrivateTourPage from "@/components/private-tour/PrivateTourPage";
 import TripDetailJsonLd from "@/components/trip-detail/TripDetailJsonLd";
+import TripSeoSection from "@/components/trip-detail/TripSeoSection";
+import { getTripSeoContent } from "@/components/trip-detail/tripSeoContent";
 import HaramTripDetailPage from "@/components/trip-detail/haram/HaramTripDetailPage";
 import { formatHaramDate, formatHaramTime, getHaramSchedule } from "@/components/trip-detail/haram/haramTripSchedule";
 import { getHaramOfferPrices } from "@/components/trip-detail/haram/haramTripPricing";
@@ -127,7 +129,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 3265,
 		alt: {
 			ar: "حافلة مزار للجولات الإثرائية في مكة",
-			en: "Mzar enrichment tour bus in Makkah",
+			en: "Makkah sightseeing Bus tour by Mzar",
 		},
 	},
 };
@@ -181,7 +183,7 @@ function getBusMetadataDescription(busData, lang) {
 
 	return lang === "ar"
 		? `اكتشف معالم مكة في جولتين مسائيتين بإرشاد سياحي صوتي بلغتك. الانطلاق الساعة ٢:٣٠ عصرًا من فندق فيرمونت مكة أو ٣:٠٠ عصرًا من فندق أنجم مكة${priceText ? `، ابتداءً من ${priceText} للشخص` : ""}. الأطفال دون ١٢ سنة مجانًا، والدفع أونلاين أو نقدًا.`
-		: `Discover Makkah on an evening sightseeing bus tour with multilingual audio guidance. Depart at 2:30 PM from Fairmont Hotel or 3:00 PM from Anjum Hotel${priceText ? `, from ${priceText} per paying adult` : ""}. Children under 12 are free; pay online or in cash.`;
+		: `Discover Makkah on the Makkah sightseeing Bus tour with multilingual audio guidance. Depart at 2:30 PM from Fairmont Hotel or 3:00 PM from Anjum Hotel${priceText ? `, from ${priceText} per paying adult` : ""}. Children under 12 are free; pay online or in cash.`;
 }
 
 function getHaramMetadataDescription(bookingData, lang, schedule) {
@@ -235,7 +237,7 @@ export async function generateMetadata({ params }) {
 		const busData = await getBusBookingData(lang);
 		title = isArabic
 			? "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار"
-			: "Makkah Sightseeing Bus tour | Mzar";
+			: "Makkah sightseeing Bus tour | Mzar";
 		description = getBusMetadataDescription(busData, lang);
 	} else if (id === "88") {
 		const bookingData = await getHaramBookingData(lang);
@@ -366,7 +368,7 @@ export default async function TourPage({ params }) {
 		]);
 		const tripTitle = isAr
 			? "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار"
-			: "Makkah Sightseeing Bus tour | Mzar";
+			: "Makkah sightseeing Bus tour | Mzar";
 
 		return (
 			<>
@@ -451,8 +453,21 @@ export default async function TourPage({ params }) {
 	// reuseable geo helper
   const { isSaudi } = await getIsSaudiFromHeaders(headers());
 
+	const seoContent = getTripSeoContent(id, lang);
+
 	return (
 		<div className={lang === "en" ? "ltr" : "rtl"}>
+			{seoContent && (
+				<TripDetailJsonLd
+					id={String(id)}
+					lang={lang}
+					url={getTripDetailUrl(lang, id)}
+					name={seoContent.name}
+					description={getMetadataText(data.meta_description) || getMetadataText(data.short_description) || seoContent.intro[0]}
+					imageUrl={data.image ? getAbsoluteShareImageUrl(data.image) : undefined}
+					tripData={data}
+				/>
+			)}
 			{/* Save promo_code (if present) to localStorage on client */}
 			{data.id === 88 && <HaramPromoSaver />}
 			{/* <WhatsAppBookingRedirect /> */}
@@ -466,6 +481,8 @@ export default async function TourPage({ params }) {
 			<LazyTopSections lang={lang} data={data} />
 
 			<LazyBottomSections lang={lang} data={data} />
+
+			<TripSeoSection id={id} lang={lang} />
 
 			{/* {data.locations && <Destinations lang={lang} data={data} />}
 			{data.tentatives && data.tentatives.length > 0 && (

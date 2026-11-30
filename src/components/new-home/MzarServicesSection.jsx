@@ -95,7 +95,7 @@ export default function MzarServicesSection({ lang = "ar" }) {
       label: isAr ? "جولة بالحافلة" : "Bus Tour",
       icon: <Bus className="w-5 h-5" />,
       needs: ["family"],
-      title: isAr ? "جولة مكة الإثرائية بالحافلة" : "Makkah Enrichment Bus Tour",
+      title: isAr ? "جولة مكة الإثرائية بالحافلة" : "Makkah sightseeing Bus tour",
       description: isAr
         ? "جولة جماعية لزيارة ١٠ معالم في مكة بحافلة مكيّفة وإرشاد صوتي بخمس لغات."
         : "Explore 10 Makkah landmarks on a shared, air-conditioned bus tour with audio guidance in five languages.",

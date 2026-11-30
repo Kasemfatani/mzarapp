@@ -41,7 +41,7 @@ export function generateMetadata() {
 		};
 	}
 	return {
-		title: "Booking Enriching Bus Tours | Mzar",
+		title: "Book the Makkah sightseeing Bus tour | Mzar",
 	};
 }
 
