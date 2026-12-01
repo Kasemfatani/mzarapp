@@ -17,6 +17,13 @@ function isExcludedPath(pathname: string): boolean {
 	return false;
 }
 
+// Old or mistyped article URLs found by the growth audit (Search Console still shows them).
+const LEGACY_BLOG_REDIRECTS: Record<string, string> = {
+	"/blog/غار_ثور": "/ar/blog/غار-ثور",
+	"/blog/غاظ-ثور": "/ar/blog/غار-ثور",
+	"/blog/ما-قصة-الركֆ-اليماني-في-الكعبة-المشرفة؟": "/ar/blog/ما-قصة-الركن-اليماني-في-الكعبة-المشرفة؟",
+};
+
 function detectLocale(request: NextRequest): "en" | "ar" {
 	const cookieLang = request.cookies.get("lang")?.value;
 	if (cookieLang === "en" || cookieLang === "ar") {
@@ -32,6 +39,20 @@ export function middleware(request: NextRequest) {
 
 	if (isExcludedPath(pathname)) {
 		return NextResponse.next();
+	}
+
+	// Mistyped / old article URLs that Google still shows -> the real article (301).
+	let decodedPath = pathname;
+	try {
+		decodedPath = decodeURIComponent(pathname);
+	} catch {
+		// keep raw
+	}
+	const legacyTarget = LEGACY_BLOG_REDIRECTS[decodedPath.replace(/^\/(en|ar)(?=\/)/, "")];
+	if (legacyTarget) {
+		const legacyUrl = request.nextUrl.clone();
+		legacyUrl.pathname = legacyTarget;
+		return NextResponse.redirect(legacyUrl, 301);
 	}
 
 	const localeMatch = pathname.match(/^\/(en|ar)(\/|$)/);
@@ -61,6 +82,8 @@ export function middleware(request: NextRequest) {
 				: rewrittenPath;
 		const requestHeaders = new Headers(request.headers);
 		requestHeaders.set("x-locale", locale);
+		// Path without the locale prefix: lets the root layout build canonical + hreflang.
+		requestHeaders.set("x-pathname", rewrittenPath);
 
 		const response = NextResponse.rewrite(rewriteUrl, {
 			request: {

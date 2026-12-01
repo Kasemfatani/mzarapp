@@ -69,7 +69,7 @@ export async function POST(req) {
 			tran_type: "sale",
 			tran_class: "ecom",
 			cart_id: String(cart_id),
-			cart_description: "Mzar Bus Tour Booking",
+			cart_description: "Makkah sightseeing Bus tour booking – Mzar",
 			cart_currency: "SAR",
 			cart_amount: amount,
 			callback: callbackUrl,

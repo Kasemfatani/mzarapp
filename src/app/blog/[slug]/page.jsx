@@ -25,6 +25,25 @@ const getData = cache(async (lang, slug) => {
 	return json?.data || null;
 });
 
+// Meta description fallback when the article has no subtitle: first paragraph, ~155 chars.
+function descriptionFromContent(data) {
+	let text = "";
+	if (typeof data?.bodyHtml === "string" && data.bodyHtml.trim()) {
+		const m = data.bodyHtml.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+		text = (m ? m[1] : data.bodyHtml).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+	} else {
+		const blocks = [
+			...(Array.isArray(data?.contentFirst) ? data.contentFirst : []),
+			...(Array.isArray(data?.contentSecond) ? data.contentSecond : []),
+		];
+		const p = blocks.find((b) => b?.type === "paragraph" && typeof b.content === "string");
+		if (!p) return undefined;
+		text = p.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+	}
+	if (!text) return undefined;
+	return text.length > 155 ? `${text.slice(0, 152).replace(/\s+\S*$/, "")}…` : text;
+}
+
 // Helper: detect language from slug (Arabic chars => "ar", else "en")
 function getLangFromSlug(slug) {
 	const decoded = safeDecode(slug);
@@ -38,10 +57,12 @@ export async function generateMetadata({ params }) {
 
 	const lang = getLangFromSlug(slug);
 	const data = await getData(lang, slug);
-	if (!data) return { title: "Blog" };
+	// notFound() here (before streaming starts) returns a real HTTP 404.
+	// Calling it only inside the page body can stream a 200 "not found" page (soft 404).
+	if (!data) notFound();
 
-	const title = data.title || "Blog";
-	const description = data.subtitle || "";
+	const title = data.metaTitle || data.title || "Blog";
+	const description = data.metaDescription || data.subtitle || descriptionFromContent(data);
 	// Self-referencing canonical on the language-prefixed URL that is actually
 	// served and listed in the sitemap (unprefixed /blog/* only redirects here).
 	const canonical = `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`;

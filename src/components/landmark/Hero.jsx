@@ -43,7 +43,7 @@ export default function Hero({ lang }) {
 					<p className="text-base md:text-lg text-gray-300 text-center mb-6 mt-6">
 						{isAr
 							? "رحلة عبر حافلات مكة تجعل من كل طريق حكاية."
-							: "Hop on the Makkah Tour Bus and transform your journey into a window of history and knowledge."}
+							: "Hop on the Makkah sightseeing Bus tour and transform your journey into a window of history and knowledge."}
 					</p>
 
 					

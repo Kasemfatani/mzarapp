@@ -5,6 +5,7 @@ import { ArticleHeader } from "./ArticleHeader";
 import { sampleArticle } from "./sampleArticle";
 import { FeaturedImage } from "./FeaturedImage";
 import { ArticleContent } from "./ArticleContent";
+import { ArticleHtml, htmlToc, splitHtml } from "./ArticleHtml";
 import { InlineCTA } from "./InlineCTA";
 // import { AuthorCard } from './AuthorCard';
 import { ShareSave } from "./ShareSave";
@@ -85,6 +86,15 @@ export default function SingleBlogWrapper({
 	const contentSecond = attachIds(second);
 	// --- end TOC generation ---
 
+	// Articles edited through the Growth API are stored as HTML (bodyHtml); it wins
+	// over the old blocks when present. Clearing bodyHtml in the admin reverts.
+	const bodyHtml =
+		typeof blog.bodyHtml === "string" && blog.bodyHtml.trim() ? blog.bodyHtml : "";
+	const htmlTocItems = bodyHtml ? htmlToc(bodyHtml) : [];
+	const [htmlFirst, htmlSecond] = bodyHtml ? splitHtml(bodyHtml) : ["", ""];
+	const htmlFirstH2 = (htmlFirst.match(/<h2\b/gi) || []).length;
+	const tocIds = htmlTocItems.map((t) => t.id);
+
 	const formattedDate = format(parseISO(blog.createdAt), "dd/MM/yyyy");
 
 	return (
@@ -103,16 +113,24 @@ export default function SingleBlogWrapper({
 				caption={blog.caption ? blog.caption : ""}
 				BLOG_URL={BLOG_URL}
 				isAr={isAr}
-				tocItems={tocItems} // pass generated TOC
+				tocItems={bodyHtml ? htmlTocItems : tocItems} // pass generated TOC
 			/>
 			{/* First half of content */}
-			<ArticleContent content={contentFirst} isAr={isAr} BLOG_URL={BLOG_URL} />
+			{bodyHtml ? (
+				<ArticleHtml html={htmlFirst} tocIds={tocIds} />
+			) : (
+				<ArticleContent content={contentFirst} isAr={isAr} BLOG_URL={BLOG_URL} />
+			)}
 
 			{/* Inline CTA after ~30% of content */}
 			<InlineCTA isAr={isAr} articleSlug={blog.slug} />
 
 			{/* Second half of content */}
-			<ArticleContent content={contentSecond} isAr={isAr} BLOG_URL={BLOG_URL} />
+			{bodyHtml ? (
+				<ArticleHtml html={htmlSecond} tocIds={tocIds} tocOffset={htmlFirstH2} />
+			) : (
+				<ArticleContent content={contentSecond} isAr={isAr} BLOG_URL={BLOG_URL} />
+			)}
 
 			{/* <AuthorCard
         name={sampleArticle.author.name}

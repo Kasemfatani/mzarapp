@@ -107,10 +107,10 @@ export const busTripCopy = {
 		itineraryLabel: "محطة",
 	},
 	en: {
-		breadcrumb: ["Home", "Experiences", "Makkah Sightseeing Bus tour"],
+		breadcrumb: ["Home", "Experiences", "Makkah sightseeing Bus tour"],
 		badge: "Makkah · Shared tour",
 		eyebrow: "Mzar enrichment tours",
-		title: "Makkah Sightseeing Bus tour",
+		title: "Makkah sightseeing Bus tour",
 		heroDescription:
 			"Explore Makkah with audio guidance in your language. Choose a 2:30 PM departure from Fairmont Hotel or 3:00 PM from Anjum Hotel.",
 		languages: "Arabic · English · French · Turkish · Malay",
@@ -167,7 +167,7 @@ export const busTripCopy = {
 			},
 		],
 		bookingEyebrow: "Start your booking",
-		bookingTitle: "Book your Makkah sightseeing bus tour",
+		bookingTitle: "Book your Makkah sightseeing Bus tour",
 		bookingDescription:
 			"Choose a date and meeting point, then complete your booking details. Current availability and pricing appear in the form.",
 		bookingUnavailable:

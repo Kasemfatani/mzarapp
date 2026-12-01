@@ -135,15 +135,9 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 				continue;
 			}
 
+			// Only the trip landing page is indexable; booking steps (/book-path, /book-tour)
+			// are noindex and some redirect, so they stay out of the sitemap.
 			const basePaths = [`/trip-detail/${id}`];
-
-			if (type === 1) {
-				basePaths.push(`/book-path/${id}`);
-			}
-
-			if (type === 3) {
-				basePaths.push(`/book-tour/${id}`);
-			}
 
 			for (const locale of LOCALES) {
 				for (const basePath of basePaths) {

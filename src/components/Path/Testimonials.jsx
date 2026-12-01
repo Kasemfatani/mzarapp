@@ -323,7 +323,7 @@ export default function Testimonials({ lang = "en", packageName }) {
 						<p className="text-lg md:text-2xl text-white mb-8 max-w-2xl">
 							{language === "ar" ? (
 								<>
-									احجز رحلتك الآن واستكشف المواقع المقدسة مع مزَار،
+									احجز رحلتك الآن واستكشف المواقع المقدسة مع مزار،
 									<br className="hidden md:block" />
 									رفيقك الذكي في كل خطوة من رحلتك.
 								</>

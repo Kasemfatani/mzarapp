@@ -43,7 +43,7 @@ export default function HeroTop({ initialLang }) {
 						<h1 className="text-3xl md:text-5xl text-center font-bold !leading-tight ">
 							{isAr
 								? "حافلة الجولات الإثرائية"
-								: "Enriching Tours – Mzar Tour Bus"}
+								: "Makkah sightseeing Bus tour – Mzar"}
 						</h1>
 						
 						
