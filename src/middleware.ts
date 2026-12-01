@@ -56,6 +56,17 @@ export function middleware(request: NextRequest) {
 		return NextResponse.redirect(legacyUrl, 301);
 	}
 
+	// Place pages also exist in the app's extra content languages (/{ur|tr|ms|fr|ru}/places[/slug]).
+	const extraPlace = pathname.match(/^\/(ur|tr|ms|fr|ru)(\/places(?:\/[^/]+)?)\/?$/);
+	if (extraPlace) {
+		const placeUrl = request.nextUrl.clone();
+		placeUrl.pathname = extraPlace[2];
+		const placeHeaders = new Headers(request.headers);
+		placeHeaders.set("x-locale", extraPlace[1]);
+		placeHeaders.set("x-pathname", extraPlace[2]);
+		return NextResponse.rewrite(placeUrl, { request: { headers: placeHeaders } });
+	}
+
 	const localeMatch = pathname.match(/^\/(en|ar)(\/|$)/);
 
 	if (localeMatch) {

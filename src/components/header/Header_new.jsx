@@ -466,6 +466,12 @@ export default function Header() {
 									{isAr ? "عن مزار" : "About Mzar"}
 								</a>
 								<a
+									href={l("/places")}
+									className="text-[#3C6652] hover:text-[#867957] transition-colors"
+								>
+									{isAr ? "المعالم" : "Landmarks"}
+								</a>
+								<a
 									href={l("/blogs")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
@@ -595,6 +601,12 @@ export default function Header() {
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
 									{isAr ? "عن مزار" : "About Mzar"}
+								</a>
+								<a
+									href={l("/places")}
+									className="text-[#3C6652] hover:text-[#857856] transition-colors"
+								>
+									{isAr ? "المعالم" : "Landmarks"}
 								</a>
 								<a
 									href={l("/blogs")}

@@ -41,6 +41,7 @@ export default function SiteFooter({ lang = "ar" }) {
 	const mzar = [
 		[t("عن مزار", "About Mzar"), l("/about-us")],
 		[t("حقائق عن مزار", "Facts about Mzar"), l("/facts")],
+		[t("معالم مكة والمدينة", "Landmarks of Makkah and Madinah"), l("/places")],
 		[t("المقالات", "Articles"), l("/blogs")],
 		[t("آراء العملاء", "Customer reviews"), l("/reviews")],
 		[t("تواصل معنا", "Contact us"), l("/contact-us")],
