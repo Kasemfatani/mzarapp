@@ -37,7 +37,7 @@ Optional parts are hidden when there is no data: category, intro, updated date, 
 
 ## Font licence and the public repository
 
-The licence allows web embedding only inside a compiled product and forbids redistributing or hosting the files for download or modifying them (no WOFF2 conversion, no subsetting). **This repository is public, so the .otf files are git-ignored and must never be committed.**
+The licence allows web embedding only inside a compiled product and forbids redistributing or hosting the files for download or modifying them (no WOFF2 conversion, no subsetting). The owner chose (1 Dec 2026), at Mzar's responsibility, to commit the original .otf files to this public repository so the site builds with the font. They are the unmodified files supplied with the licence.
 
 `npm run build` and `npm run dev` run `scripts/editorial-font.mjs` first:
 
