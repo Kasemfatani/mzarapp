@@ -38,8 +38,8 @@ export function getPrivateTourFaqItems({ lang, minGuests, maxGuests, price }) {
 		[
 			isArabic ? "كيف أستخدم الإرشاد الصوتي؟" : "How do I access the audio guidance?",
 			isArabic
-				? "استخدم تطبيق مزار للإرشاد الصوتي والنصي بست لغات."
-				: "Use the Mzar app for smart audio and text guidance in six languages.",
+				? "استخدم تطبيق مزار للإرشاد الصوتي والنصي بثماني لغات."
+				: "Use the Mzar app for smart audio and text guidance in eight languages.",
 		],
 		[
 			isArabic ? "من أين تبدأ الجولة؟" : "Where does the tour start?",

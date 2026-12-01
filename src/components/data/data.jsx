@@ -39,8 +39,8 @@ export function getPaths(isAr) {
 					icon: "globe",
 					title: isAr ? "محتوى بعدة لغات" : "Multilingual Content",
 					detail: isAr
-						? "محتوى إثرائي متوفر ب6 لغات عالمية"
-						: "Enriching content available in 6 global languages",
+						? "محتوى إثرائي متوفر بـ8 لغات عالمية"
+						: "Enriching content available in 8 global languages",
 				},
 				{
 					icon: "calendar",

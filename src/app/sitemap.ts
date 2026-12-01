@@ -33,6 +33,7 @@ const staticRoutes: Array<{
 	{ path: "/saira", priority: 0.8, changeFrequency: "weekly" },
 	{ path: "/blogs", priority: 0.9, changeFrequency: "daily" },
 	{ path: "/about-us", priority: 0.8, changeFrequency: "monthly" },
+	{ path: "/facts", priority: 0.8, changeFrequency: "monthly" },
 	{ path: "/contact-us", priority: 0.7, changeFrequency: "monthly" },
 	{ path: "/faq", priority: 0.7, changeFrequency: "monthly" },
 	{ path: "/reviews", priority: 0.7, changeFrequency: "monthly" },

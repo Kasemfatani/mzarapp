@@ -27,7 +27,7 @@ export default function getBus(isAr) {
       {
 				icon: "calendar",
 				title: isAr
-					? "دليل صوتي ذكي ب6 لغات"
+					? "دليل صوتي ذكي بـ8 لغات"
 					: "Smart Audio Guide in 6 Languages",
 				detail: isAr
 					? ""

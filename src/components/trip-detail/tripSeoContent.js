@@ -8,14 +8,14 @@ const pickupAr = "يصل السائق إلى موقعك في مكة أينما �
 const pickupEn = "Your driver picks you up from your location, so there is no meeting point to find.";
 
 const smallGroupAr = [
-	"محتوى إثرائي بست لغات عالمية.",
+	"محتوى إثرائي بثماني لغات عالمية.",
 	"قصص إثرائية معتمدة وروايات موثوقة.",
 	"تحقق ذكي من الوصول إلى كل وجهة تلقائيًا.",
 	"شهادة إتمام الزيارة وفلاتر تصوير لتوثيق التجربة.",
 	"تأكيد فوري وإلغاء مجاني حتى 24 ساعة قبل الموعد.",
 ];
 const smallGroupEn = [
-	"Enrichment content in six international languages.",
+	"Enrichment content in eight international languages.",
 	"Approved enrichment stories based on reliable accounts.",
 	"Smart check-in confirms your arrival at each stop automatically.",
 	"A visit completion certificate and photo filters to keep the memory.",
@@ -28,14 +28,14 @@ function smallGroupFaq(lang, { duration, maxGuests }) {
 				["كم مدة الرحلة وكم عدد المشاركين؟", `مدة الرحلة ${duration}، والحد الأقصى ${maxGuests} أشخاص في المجموعة.`],
 				["أين نقطة اللقاء؟", pickupAr],
 				["هل يمكنني إلغاء الحجز؟", "نعم، الإلغاء مجاني حتى 24 ساعة قبل الموعد، والتأكيد فوري عند الحجز."],
-				["بأي لغات يتوفر المحتوى؟", "يتوفر المحتوى الإثرائي بست لغات عالمية عبر تطبيق مزار."],
+				["بأي لغات يتوفر المحتوى؟", "يتوفر المحتوى الإثرائي بثماني لغات عالمية عبر تطبيق مزار."],
 				["ماذا أحصل عليه في نهاية الزيارة؟", "شهادة إتمام الزيارة، وفلاتر تصوير لتوثيق التجربة."],
 			]
 		: [
 				["How long is the tour and how many guests can join?", `The tour lasts ${duration}, for up to ${maxGuests} guests.`],
 				["Where is the meeting point?", pickupEn],
 				["Can I cancel my booking?", "Yes. Cancellation is free up to 24 hours before the tour, and confirmation is instant."],
-				["Which languages is the content available in?", "Enrichment content is available in six international languages through the Mzar app."],
+				["Which languages is the content available in?", "Enrichment content is available in eight international languages through the Mzar app."],
 				["What do I receive at the end?", "A visit completion certificate and photo filters to document the experience."],
 			];
 }

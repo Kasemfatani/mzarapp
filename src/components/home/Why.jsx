@@ -22,7 +22,7 @@ export default function Why() {
 				{
 					img: "/Home/Audio-Guide.png",
 					title: "Audio Guide",
-					desc: "Listen to authentic stories through our audio guide available in 6 different languages.",
+					desc: "Listen to authentic stories through our audio guide available in 8 different languages.",
 				},
 				{
 					img: "/Home/Verified.png",
@@ -49,7 +49,7 @@ export default function Why() {
 				{
 					img: "/Home/Audio-Guide.png",
 					title: "الدليل الصوتي",
-					desc: "استمع إلى القصص الأصيلة من خلال المرشد الصوتي المتوفر ب٦ لغات مختلفة.",
+					desc: "استمع إلى القصص الأصيلة من خلال المرشد الصوتي المتوفر ب٨ لغات مختلفة.",
 				},
 				{
 					img: "/Home/Verified.png",

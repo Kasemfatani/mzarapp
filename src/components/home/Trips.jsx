@@ -60,13 +60,13 @@ export default function Trips() {
 			features: {
 				en: [
 					"Documented historical and Islamic destinations.",
-					"Tech audio guide in 6 world languages.",
+					"Tech audio guide in 8 world languages.",
 					"Rich experience with modern information and technologies.",
 					"Safe and comfortable transport between landmarks.",
 				],
 				ar: [
 					"وجهات تاريخية وإسلامية موثّقة.",
-					"دليل صوتي تقني بـ6 لغات عالمية.",
+					"دليل صوتي تقني بـ8 لغات عالمية.",
 					"تجربة غنية بالمعلومات والتقنيات الحديثة.",
 					"تنقل آمن ومريح بين المعالم.",
 				],
@@ -88,13 +88,13 @@ export default function Trips() {
 			features: {
 				en: [
 					"Certified tour guides.",
-					"Instant translation in 6 languages.",
+					"Instant translation in 8 languages.",
 					"Saudi hospitality.",
 					"Symbolic gifts.",
 				],
 				ar: [
 					"مرشدون سياحيون معتمدون.",
-					"ترجمة فورية بـ6 لغات.",
+					"ترجمة فورية بـ8 لغات.",
 					"ضيافة سعودية.",
 					"هدايا رمزية.",
 				],

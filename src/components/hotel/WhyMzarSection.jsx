@@ -4,13 +4,13 @@ import React, { useEffect } from "react";
 import Image from "next/image";
 
 const featuresAr = [
-	"الدليل الصوتي: استمع إلى القصص الأصلية من خلال المرشد الصوتي المتوفر بـ6 لغات مختلفة.",
+	"الدليل الصوتي: استمع إلى القصص الأصلية من خلال المرشد الصوتي المتوفر بـ8 لغات مختلفة.",
 	"التحقق من الوجهة: عند وصولك إلى الموقع، يبدأ المرشد الصوتي تلقائيًا ليؤكد أنك في المكان الصحيح تمامًا.",
 	"فلاترنا المميزة: التقط ذكرياتك باستخدام فلاترنا الفريدة التي تتضمن اسم الوجهة وتاريخ الزيارة.",
 	"تجربة الواقع المعزز: افتح كاميرتك ووجّهها نحو المعلم لتكتشف قصة كل موقع من خلال تقنية الواقع المعزز.",
 ];
 const featuresEn = [
-	"Audio Guide: Listen to authentic stories through the audio tour guide in 6 different languages.",
+	"Audio Guide: Listen to authentic stories through the audio tour guide in 8 different languages.",
 	"Arrival verification at the exact destination: When you arrive at the destination, the audio guide starts instantly, confirming you’re exactly where you should be.",
 	"Our Filters: Capture memories with our unique filters that contain the name of the destination and the date of visit.",
 	"Augmented Reality experience: Unlock each site’s story through Augmented Reality by opening your camera and pointing at the landmark.",

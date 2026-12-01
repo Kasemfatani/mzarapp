@@ -59,13 +59,13 @@ export default function Trips() {
 			features: {
 				en: [
 					"A complete and meaningful experience",
-					"Smart audio guide available in 6 languages ",
+					"Smart audio guide available in 8 languages ",
 					"Comfortable transportation and professional organization",
 					"Your journey... in your own way ",
 				],
 				ar: [
 					"تجربة متكاملة وثرية ",
-					"مرشد صوتي ذكي بـ6 لغات",
+					"مرشد صوتي ذكي بـ8 لغات",
 					"نقل مريح وتنظيم احترافي ",
 					"رحلتك.. بطريقتك الخاصة ",
 				],
@@ -88,13 +88,13 @@ export default function Trips() {
 				en: [
 					"A journey through the holiest places on Earth",
 					"Certified guides and an authentic experience",
-					"6 languages, one voice that unites hearts",
+					"8 languages, one voice that unites hearts",
 					"Hospitality worthy of the sacred sites",
 				],
 				ar: [
 					"رحلة داخل أطهر بقاع الأرض",
 					"مرشد معتمد... وتجربة موثوقة",
-					"6 لغات... لغة واحدة تجمع القلوب",
+					"8 لغات... لغة واحدة تجمع القلوب",
 					"ضيافة تليق بقدسية المكان",
 				],
 			},
@@ -116,13 +116,13 @@ export default function Trips() {
 				en: [
 					"One tour… a truly unforgettable experience.",
 					"Stops that reflect history and enrich the present",
-					"Smart guide in 6 languages",
+					"Smart guide in 8 languages",
 					"Easy access and seamless travel",
 				],
 				ar: [
 					"جولة واحدة... وتجربة لا تُنسى",
 					"محطات تُحاكي التاريخ وتُثري الحاضر",
-					"مرشد ذكي بـ 6 لغات ",
+					"مرشد ذكي بـ8 لغات ",
 					"سهولة الوصول والانطلاق ",
 				],
 			},
