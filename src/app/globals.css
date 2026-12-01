@@ -717,3 +717,26 @@ h6,
 	/* Lock the active slide in place */
 	will-change: auto !important;
 }
+
+/* ------------------------------------------------------------------
+   One typeface for the whole site: thmanyah sans (licensed, bundled via
+   next/font in src/fonts). Readex Pro and system fonts stay as fallbacks
+   for scripts the font does not cover (Urdu ے, Cyrillic, Turkish ğ).
+   - Overrides older component fonts and inline `font-family` styles.
+   - Icon fonts (Font Awesome <i>) and the Quran font keep their own fonts:
+     the rule has low specificity, and Quran blocks use a stronger rule.
+   - Stylistic alternates on Arabic headings only; never synthesize bold.
+   ------------------------------------------------------------------ */
+body {
+	--font-body: var(--font-editorial), var(--font-readex), system-ui, sans-serif;
+	--font-heading: var(--font-editorial), var(--font-readex), system-ui, sans-serif;
+}
+:where(body, body *):not(i, svg, svg *, [class*="fa-"], [data-font]) {
+	font-family: var(--font-editorial), var(--font-readex), "Readex Pro", system-ui, sans-serif !important;
+}
+:where(html) {
+	font-synthesis: none;
+}
+:where(html[lang="ar"]) :where(h1, h2, h3, h4) {
+	font-feature-settings: "salt" 1;
+}

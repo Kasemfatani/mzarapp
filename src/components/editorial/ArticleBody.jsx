@@ -161,11 +161,11 @@ export function ArticleBody({ html, lang, BLOG_URL, ids = [], sources = [], offs
 				return (
 					<blockquote data-kind="quran" cite={a.cite || undefined}>
 						<span className={s.kindLabel}>{L.quran}</span>
-						<div className={s.quranText} lang="ar" dir="rtl">
+						<div className={s.quranText} lang="ar" dir="rtl" data-font="quran">
 							{/* Ornate parentheses in logical order: U+FD3F opens on the right, U+FD3E closes on the left. */}
-							<span aria-hidden="true">{"\uFD3F"}</span>
+							<span aria-hidden="true" data-font="quran">{"\uFD3F"}</span>
 							{domToReact(node.children.filter((c) => !isCite(c)), options)}
-							<span aria-hidden="true">{"\uFD3E"}</span>
+							<span aria-hidden="true" data-font="quran">{"\uFD3E"}</span>
 						</div>
 						{domToReact(node.children.filter(isCite), options)}
 					</blockquote>
