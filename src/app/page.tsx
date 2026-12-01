@@ -1,7 +1,5 @@
 import { headers } from "next/headers";
 import HomeHero from "@/components/site/HomeHero";
-import Authorities from "@/components/site/Authorities";
-import homeStyles from "@/components/site/home.module.css";
 import FeaturedToursSection from "@/components/new-home/FeaturedToursSection";
 import AudioGuideSection from "@/components/new-home/AudioGuideSection";
 import CustomerStoriesSection from "@/components/new-home/CustomerStoriesSection";
@@ -203,12 +201,6 @@ export default async function TourPage() {
 
 			{/* Shorter homepage focused on booking: search and categories first, then experiences. */}
 			<HomeHero lang={lang} />
-			<section className={homeStyles.band} aria-label={isAr ? "الجهات الداعمة" : "Supporting authorities"}>
-				<div className={homeStyles.bandInner}>
-					<p className={homeStyles.bandTitle}>{isAr ? "بالتعاون مع" : "In cooperation with"}</p>
-					<Authorities lang={lang} />
-				</div>
-			</section>
 			<FeaturedToursSection lang={lang} topData={topData} isSaudi={isSaudi} />
 			<CustomerStoriesSection lang={lang} />
 			<AudioGuideSection lang={lang} />

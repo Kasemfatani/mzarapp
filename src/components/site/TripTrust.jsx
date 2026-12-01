@@ -1,8 +1,6 @@
 import TrustBar from "./TrustBar";
-import Authorities from "./Authorities";
-import s from "./site.module.css";
 
-/** "Book with confidence" block shown on every experience page. */
+/** "Book with confidence" block shown on every experience page (authority logos are in the footer). */
 export default function TripTrust({ lang = "ar" }) {
 	const isAr = lang === "ar";
 	return (
@@ -14,9 +12,8 @@ export default function TripTrust({ lang = "ar" }) {
 			<h2 id="trip-trust-title" style={{ margin: "0 0 14px", fontSize: 22, fontWeight: 700, color: "#142735" }}>
 				{isAr ? "احجز بثقة" : "Book with confidence"}
 			</h2>
-			<div style={{ display: "grid", gap: 18, alignItems: "center" }} className={s.tripTrustGrid}>
+			<div style={{ maxWidth: 720 }}>
 				<TrustBar lang={lang} />
-				<Authorities lang={lang} />
 			</div>
 		</section>
 	);

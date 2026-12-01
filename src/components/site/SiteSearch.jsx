@@ -35,6 +35,7 @@ export default function SiteSearch({ lang = "ar", variant = "hero", autoFocus = 
 					{isAr ? "ابحث" : "Search"}
 				</button>
 			</form>
+			{variant === "hero" ? null : (
 			<ul className={s.popular} aria-label={isAr ? "عمليات بحث شائعة" : "Popular searches"}>
 				{POPULAR[isAr ? "ar" : "en"].map((q) => (
 					<li key={q}>
@@ -42,6 +43,7 @@ export default function SiteSearch({ lang = "ar", variant = "hero", autoFocus = 
 					</li>
 				))}
 			</ul>
+			)}
 		</div>
 	);
 }
