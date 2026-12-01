@@ -19,14 +19,14 @@ export default function AppFeatures({ initialLang }) {
 				"مرشد سياحي مرافق",
 				"واقع معزز (AR) يعرض المشاهد التاريخية",
 				"صور ومخطوطات أصلية",
-				"ترجمة فورية بست لغات",
+				"ترجمة فورية بثماني لغات",
 				"شهادة رقمية بعد الجولة",
 		  ]
 		: [
 				"Escort tour guide",
 				"Augmented Reality (AR) brings history to life",
 				"Authentic photos and manuscripts",
-				"Instant translation in six languages ",
+				"Instant translation in eight languages ",
 				"Digital certificate after your tour",
 		  ];
 

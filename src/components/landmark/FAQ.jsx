@@ -26,8 +26,8 @@ export default function FAQ({ lang = "en" }) {
 				? "هل يمكن اختيار اللغة؟"
 				: "Is the service available in other languages?",
 			a: isAr
-				? "نعم، تتوفر بست لغات عبر المرشد الصوتي والتطبيق."
-				: "Yes, it is available in six languages via the audio guide and the app.",
+				? "نعم، تتوفر بثماني لغات عبر المرشد الصوتي والتطبيق."
+				: "Yes, it is available in eight languages via the audio guide and the app.",
 		},
 		{
 			q: isAr

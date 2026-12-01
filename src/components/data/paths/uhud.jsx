@@ -35,8 +35,8 @@ export default function getUhud(isAr) {
 				icon: "globe",
 				title: isAr ? "محتوى بعدة لغات" : "Multilingual Content",
 				detail: isAr
-					? "محتوى إثرائي متوفر ب6 لغات عالمية"
-					: "Enriching content available in 6 international languages",
+					? "محتوى إثرائي متوفر بـ8 لغات عالمية"
+					: "Enriching content available in 8 international languages",
 			},
 			{
 				icon: "calendar",

@@ -105,12 +105,21 @@ export default async function TourPage() {
 		description: isAr
 			? "منصة سعودية رائدة للجولات الإثرائية وباقات العمرة المتكاملة وخدمات التنقل في مكة المكرمة والمدينة المنورة."
 			: "Leading Saudi platform for heritage tours, comprehensive Umrah packages, and holy cities transportation in Makkah and Madinah.",
-		contactPoint: {
-			"@type": "ContactPoint",
-			telephone: "+966920005785",
-			contactType: "customer service",
-			availableLanguage: ["Arabic", "English"],
-		},
+		contactPoint: [
+			{
+				"@type": "ContactPoint",
+				telephone: "+966920005785",
+				contactType: "customer service",
+				areaServed: "SA",
+				availableLanguage: ["Arabic", "English"],
+			},
+			{
+				"@type": "ContactPoint",
+				telephone: "+966580121025",
+				contactType: "sales",
+				availableLanguage: ["Arabic", "English"],
+			},
+		],
 		sameAs: [
 			"https://www.instagram.com/mzarapp/",
 			"https://x.com/mzarapp",

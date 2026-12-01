@@ -47,8 +47,8 @@ export default function WhyMazah({ lang }) {
 				? "إثراء معرفي متعدد اللغات"
 				: "Multilingual Knowledge Enrichment",
 			description: isAr
-				? "دليل صوتي ونصي بـ 6 لغات عالمية يرافقك في رحلتك."
-				: "Audio & text guides are available in 6 international languages throughout your journey.",
+				? "دليل صوتي ونصي بـ8 لغات عالمية يرافقك في رحلتك."
+				: "Audio & text guides are available in 8 international languages throughout your journey.",
 		},
 		{
 			icon: Headphones,

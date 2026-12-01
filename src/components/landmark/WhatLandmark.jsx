@@ -49,7 +49,7 @@ export default function WhatLandmark({ lang }) {
 							</div>
 							<p className="text-gray-600 w-full md:w-[80%]">
 								{isAr
-									? '"معالم في الطريق" هي مبادرة تهدف إلى تحويل منظومة النقل العام في مكة المكرمة — حافلات مكة — إلى بوابة معرفية تفاعلية متنقلة. من خلال دمج دليل مزار السياحي المعرفي داخل الحافلات، يعيش الركّاب تجربة تُثري رحلتهم بقصص المعالم التاريخية التي يمرّون بها، مع إرشاد صوتي ونصي بست لغات عالمية وتقنيات الواقع المعزز (AR). '
+									? '"معالم في الطريق" هي مبادرة تهدف إلى تحويل منظومة النقل العام في مكة المكرمة — حافلات مكة — إلى بوابة معرفية تفاعلية متنقلة. من خلال دمج دليل مزار السياحي المعرفي داخل الحافلات، يعيش الركّاب تجربة تُثري رحلتهم بقصص المعالم التاريخية التي يمرّون بها، مع إرشاد صوتي ونصي بثماني لغات عالمية وتقنيات الواقع المعزز (AR). '
 									: '"Landmarks on the Way" is an initiative aimed at transforming the public transportation system in Makkah — Makkah buses — into a mobile interactive knowledge gateway. By integrating the Mzar tourist guide inside the buses, passengers experience a journey enriched with stories of the historical landmarks they pass by, with audio and text guidance in six global languages and augmented reality (AR) technologies.'}
 							</p>
 							{/* 

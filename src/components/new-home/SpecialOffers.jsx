@@ -220,7 +220,7 @@ export default function SpecialOffers({ lang }) {
 								lineHeight: "1.7",
 							}}
 						>
-              {isAr ? "مرشد ذكي صوتي بـ6 لغات، ومحطات غنية بالقصص تجوب بك أبرز معالم مكة المكرمة" : "A smart audio guide in 6 languages, with story-rich stops that take you through Makkah’s most prominent landmarks."}
+              {isAr ? "مرشد ذكي صوتي بـ8 لغات، ومحطات غنية بالقصص تجوب بك أبرز معالم مكة المكرمة" : "A smart audio guide in 8 languages, with story-rich stops that take you through Makkah’s most prominent landmarks."}
 						</p>
 						<a 
 							href="/all-trips"

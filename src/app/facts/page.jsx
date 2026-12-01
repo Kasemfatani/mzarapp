@@ -53,12 +53,21 @@ function jsonLd(lang, f) {
 				areaServed: ORG.cities.map((c) => ({ "@type": "City", name: c })),
 				knowsLanguage: ORG.languages,
 				telephone: ORG.phone,
-				contactPoint: {
-					"@type": "ContactPoint",
-					telephone: ORG.phone,
-					contactType: "customer service",
-					availableLanguage: ["Arabic", "English"],
-				},
+				contactPoint: [
+					{
+						"@type": "ContactPoint",
+						telephone: ORG.customerService,
+						contactType: "customer service",
+						areaServed: "SA",
+						availableLanguage: ["Arabic", "English"],
+					},
+					{
+						"@type": "ContactPoint",
+						telephone: ORG.phone,
+						contactType: "sales",
+						availableLanguage: ["Arabic", "English"],
+					},
+				],
 				identifier: [
 					{ "@type": "PropertyValue", propertyID: "Saudi Commercial Registration", value: ORG.crNumber },
 					{ "@type": "PropertyValue", propertyID: "Saudi Unified National Number", value: ORG.unifiedNumber },

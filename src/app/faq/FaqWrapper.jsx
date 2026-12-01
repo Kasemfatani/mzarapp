@@ -97,8 +97,8 @@ export default function FaqWrapper({ lang }) {
 				? "هل يقدم التطبيق إرشاداً صوتياً ونصياً؟"
 				: "Does the app offer audio and text guidance?",
 			answer: isAr
-				? "بكل تأكيد، يوفر مزار تجارب بإرشاد صوتي ونصي بـ 6 لغات عالمية لسهولة فهم التجربة لجميع الزوار."
-				: "Absolutely. Mzar provides audio and text guidance in 6 international languages, making the experience accessible to all visitors.",
+				? "بكل تأكيد، يوفر مزار تجارب بإرشاد صوتي ونصي بـ8 لغات عالمية لسهولة فهم التجربة لجميع الزوار."
+				: "Absolutely. Mzar provides audio and text guidance in 8 international languages, making the experience accessible to all visitors.",
 		},
 		// Booking & Payment
 		{
@@ -254,8 +254,8 @@ export default function FaqWrapper({ lang }) {
 				? "هل يتحدث المرشدون اللغة الإنجليزية؟"
 				: "Do the guides speak English?",
 			answer: isAr
-				? "نعم، يتحدث المرشدون أكثر من لغة، والتطبيق نفسه يدعم 6 لغات لتسهيل التواصل مع جميع الزوار."
-				: "Yes. Guides speak multiple languages, and the app itself supports 6 languages.",
+				? "نعم، يتحدث المرشدون أكثر من لغة، والتطبيق نفسه يدعم 8 لغات لتسهيل التواصل مع جميع الزوار."
+				: "Yes. Guides speak multiple languages, and the app itself supports 8 languages.",
 		},
 		{
 			id: "23",
