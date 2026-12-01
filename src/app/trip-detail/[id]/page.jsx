@@ -14,6 +14,7 @@ import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 import { cache } from "react";
 import { experienceUrl } from "@/lib/experiences";
 import TripTrust from "@/components/site/TripTrust";
+import ExperienceReviews from "@/components/site/ExperienceReviews";
 
 import { getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { getServerLocale } from "@/lib/localeServer";
@@ -359,6 +360,7 @@ export default async function TourPage({ params }) {
 						initialSchedule={initialSchedule}
 						countryCode={countryCode || "SA"}
 					/>
+					<ExperienceReviews id={id} lang={lang} name={tripTitle} url={getTripDetailUrl(lang, id)} />
 					<TripTrust lang={lang} />
 				</div>
 			</>
@@ -392,6 +394,7 @@ export default async function TourPage({ params }) {
 						isSaudi={isSaudi}
 						countryCode={countryCode || "SA"}
 					/>
+					<ExperienceReviews id={id} lang={lang} name={tripTitle} url={getTripDetailUrl(lang, id)} />
 					<TripTrust lang={lang} />
 				</div>
 			</>
@@ -425,6 +428,7 @@ export default async function TourPage({ params }) {
 					trip={data}
 					bookingData={privateBookingData}
 				/>
+				<ExperienceReviews id={id} lang={lang} name={tripTitle} url={getTripDetailUrl(lang, id)} />
 				<TripTrust lang={lang} />
 			</>
 		);
@@ -489,6 +493,13 @@ export default async function TourPage({ params }) {
 			<LazyBottomSections lang={lang} data={data} />
 
 			<TripSeoSection id={id} lang={lang} />
+			<ExperienceReviews
+				id={id}
+				lang={lang}
+				name={seoContent?.name || data.name}
+				url={getTripDetailUrl(lang, id)}
+				image={data.image ? getAbsoluteShareImageUrl(data.image) : undefined}
+			/>
 			<TripTrust lang={lang} />
 
 			{/* {data.locations && <Destinations lang={lang} data={data} />}
