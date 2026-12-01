@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import SingleBlogWrapper from "@/components/blog-new/SingleBlogWrapper";
-import { BLOG_URL, getIsSaudiFromHeaders } from "@/lib/apiConfig";
+import EditorialArticle from "@/components/editorial/EditorialArticle";
+import { BLOG_URL, API_BASE_URL_NEW, getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { cache } from "react";
 import { safeDecode, blogTag, BLOGS_TAG } from "@/lib/blogCache";
 import SyncLangFromSlug from "@/components/blog-new/SyncLangFromSlug";
@@ -14,7 +14,22 @@ function encodeSlug(slug) {
 	return encodeURIComponent(safeDecode(slug));
 }
 
+// Local visual testing only: BLOG_FIXTURES_DIR=<dir> serves <dir>/<slug>.json
+// instead of the API. Never set in Vercel.
+async function readFixture(slug, kind = "") {
+	const dir = process.env.BLOG_FIXTURES_DIR;
+	if (!dir) return undefined;
+	const { readFile } = await import("node:fs/promises");
+	try {
+		return JSON.parse(await readFile(`${dir}/${safeDecode(slug)}${kind}.json`, "utf8"));
+	} catch {
+		return null;
+	}
+}
+
 const getData = cache(async (lang, slug) => {
+	const fixture = await readFixture(slug);
+	if (fixture !== undefined) return fixture;
 	const res = await fetch(`${BLOG_URL}/api/blogs/${slug}`, {
 		headers: { lang },
 		// Cached for 5 minutes; publishing calls /api/revalidate to refresh at once.
@@ -24,6 +39,40 @@ const getData = cache(async (lang, slug) => {
 	const json = await res.json();
 	return json?.data || null;
 });
+
+const getRelated = cache(async (lang, slug) => {
+	const fixture = await readFixture(slug, ".related");
+	if (fixture !== undefined) return fixture || [];
+	try {
+		const res = await fetch(`${BLOG_URL}/api/blogs/${slug}/related`, {
+			headers: { lang },
+			next: { revalidate: 300, tags: [BLOGS_TAG, blogTag(slug)] },
+		});
+		if (!res.ok) return [];
+		const json = await res.json();
+		return Array.isArray(json) ? json : json?.data ?? [];
+	} catch {
+		return [];
+	}
+});
+
+// Experiences the editor linked to the article (blog.relatedTrips ids).
+async function getRelatedTrips(lang, ids) {
+	const wanted = (Array.isArray(ids) ? ids : []).map(Number).filter(Number.isInteger);
+	if (!wanted.length) return [];
+	try {
+		const res = await fetch(`${API_BASE_URL_NEW}/landing/packages/list`, {
+			headers: { lang },
+			next: { revalidate: 900 },
+		});
+		if (!res.ok) return [];
+		const json = await res.json();
+		const all = Array.isArray(json) ? json : json?.data ?? [];
+		return wanted.map((id) => all.find((p) => p && p.id === id)).filter(Boolean);
+	} catch {
+		return [];
+	}
+}
 
 // Meta description fallback when the article has no subtitle: first paragraph, ~155 chars.
 function descriptionFromContent(data) {
@@ -42,6 +91,26 @@ function descriptionFromContent(data) {
 	}
 	if (!text) return undefined;
 	return text.length > 155 ? `${text.slice(0, 152).replace(/\s+\S*$/, "")}…` : text;
+}
+
+// { ar: url, en: url, "x-default": url } when the article has translations.
+function hreflang(lang, canonical, alternates) {
+	const list = Array.isArray(alternates) ? alternates : [];
+	const map = { [lang]: canonical };
+	for (const a of list) {
+		if (!a || !a.lang || !a.url || a.lang === lang) continue;
+		try {
+			const u = new URL(a.url);
+			const parts = u.pathname.split("/").filter(Boolean);
+			const slug = parts[parts.length - 1];
+			map[a.lang] = `${SITE_URL}/${a.lang}/blog/${encodeURIComponent(safeDecode(slug))}`;
+		} catch {
+			// ignore malformed URLs
+		}
+	}
+	if (Object.keys(map).length < 2) return null;
+	map["x-default"] = map.ar || canonical;
+	return map;
 }
 
 // Helper: detect language from slug (Arabic chars => "ar", else "en")
@@ -66,8 +135,8 @@ export async function generateMetadata({ params }) {
 	// Self-referencing canonical on the language-prefixed URL that is actually
 	// served and listed in the sitemap (unprefixed /blog/* only redirects here).
 	const canonical = `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`;
-	// TODO: when the API exposes the translated article's slug, add
-	// alternates.languages = { ar: ..., en: ..., "x-default": ... } (hreflang).
+	// hreflang from the article's translations (API field `alternates`: [{lang, url}]).
+	const languages = hreflang(lang, canonical, data.alternates);
 	const image = data.featuredImage
 		? `${BLOG_URL.replace(/\/$/, "")}${data.featuredImage}`
 		: undefined;
@@ -75,13 +144,16 @@ export async function generateMetadata({ params }) {
 	return {
 		title,
 		description,
-		alternates: { canonical },
+		alternates: languages ? { canonical, languages } : { canonical },
 		openGraph: {
 			title,
 			description,
 			url: canonical,
 			locale: lang === "ar" ? "ar_SA" : "en_US",
 			type: "article",
+			siteName: lang === "ar" ? "مزار" : "Mzar",
+			publishedTime: data.createdAt || undefined,
+			modifiedTime: data.updatedAt || data.createdAt || undefined,
 			images: image ? [{ url: image }] : [],
 		},
 	};
@@ -97,7 +169,14 @@ export default async function Page({ params }) {
 		notFound();
 	}
 
-	const { isSaudi } = await getIsSaudiFromHeaders(headers());
+	const [{ isSaudi }, related, trips] = await Promise.all([
+		getIsSaudiFromHeaders(headers()),
+		getRelated(lang, slug),
+		getRelatedTrips(lang, blogsData.relatedTrips),
+	]);
+	const canonical = `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`;
+	const description =
+		blogsData.metaDescription || blogsData.subtitle || descriptionFromContent(blogsData);
 
 	const userSchema = Array.isArray(blogsData?.schemaMarkup)
 		? blogsData.schemaMarkup
@@ -106,11 +185,20 @@ export default async function Page({ params }) {
 	const blogPosting = {
 		"@context": "https://schema.org",
 		"@type": "BlogPosting",
-		headline: blogsData.title || "",
-		image: BLOG_URL + blogsData.featuredImage || null,
+		headline: blogsData.h1 || blogsData.title || "",
+		...(description ? { description } : {}),
+		...(blogsData.featuredImage
+			? { image: `${BLOG_URL.replace(/\/$/, "")}${blogsData.featuredImage}` }
+			: {}),
+		// No named author is stored for articles, so the publisher (the same
+		// Organization entity used site-wide) is credited instead of inventing one.
+		author: { "@id": "https://www.mzarapp.com#organization" },
 		publisher: {
 			"@type": "Organization",
-			name: "Mzar",
+			"@id": "https://www.mzarapp.com#organization",
+			name: "مزار",
+			alternateName: ["Mzar", "MzarApp"],
+			url: "https://www.mzarapp.com",
 			logo: {
 				"@type": "ImageObject",
 				url: "https://www.mzarapp.com/Home/header-logo.png",
@@ -119,7 +207,8 @@ export default async function Page({ params }) {
 		datePublished: blogsData.createdAt || null,
 		dateModified: blogsData.updatedAt || blogsData.createdAt || null,
 		inLanguage: lang,
-		mainEntityOfPage: `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`,
+		mainEntityOfPage: canonical,
+		url: canonical,
 	};
 
 	const breadcrumb = {
@@ -129,19 +218,19 @@ export default async function Page({ params }) {
 			{
 				"@type": "ListItem",
 				position: 1,
-				name: "Home",
+				name: lang === "ar" ? "الرئيسية" : "Home",
 				item: `${SITE_URL}/${lang}`,
 			},
 			{
 				"@type": "ListItem",
 				position: 2,
-				name: lang === "ar" ? "المدونة" : "Blogs",
+				name: lang === "ar" ? "المقالات" : "Articles",
 				item: `${SITE_URL}/${lang}/blogs`,
 			},
 			{
 				"@type": "ListItem",
 				position: 3,
-				name: blogsData.title || "Blog",
+				name: blogsData.h1 || blogsData.title || "Blog",
 				item: `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`,
 			},
 		],
@@ -192,11 +281,14 @@ export default async function Page({ params }) {
 				/>
 			) : null}
 
-			<SingleBlogWrapper
+			<EditorialArticle
 				lang={lang}
 				blog={blogsData}
-				BLOG_URL={BLOG_URL}
 				slug={slug}
+				BLOG_URL={BLOG_URL}
+				canonical={canonical}
+				related={related}
+				trips={trips}
 				isSaudi={isSaudi}
 			/>
 		</>
