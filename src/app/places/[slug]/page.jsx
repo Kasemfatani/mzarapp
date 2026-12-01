@@ -1,22 +1,58 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
-import { Clock, Sun, Timer, Ticket, ShieldCheck, MapPin, Headphones } from "lucide-react";
-import { experiencePath, realRating } from "@/lib/experiences";
-import { CITY_NAMES, LOCALE_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placePath, t } from "@/lib/places";
+import EditorialArticle from "@/components/editorial/EditorialArticle";
+import { BLOG_URL } from "@/lib/apiConfig";
+import { CITY_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placePath, t } from "@/lib/places";
 import { getArticlesAbout, getPackages, getPlace, getPlaces, placeLang } from "@/components/places/data";
-import s from "@/components/places/places.module.css";
+
+// Landmark pages use the same editorial template as the articles (typography, layout,
+// contents, reading tools, share, related experiences), with the landmark's content from the app.
 
 export const revalidate = 1800;
 const SITE = "https://www.mzarapp.com";
 
 function siteLang(lang) {
-	// Booking pages and articles exist in ar/en only.
 	return lang === "ar" || lang === "ur" ? "ar" : "en";
+}
+
+function esc(s) {
+	return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function plainDescription(place) {
 	const p = paragraphs(place?.short_description || place?.description)[0] || "";
 	return p.length > 160 ? `${p.slice(0, 157).replace(/\s+\S*$/, "")}…` : p;
+}
+
+/** The landmark as article HTML: story, visiting information, gallery, guidance note. */
+function placeHtml(place, lang) {
+	const out = [];
+	const story = paragraphs(place.description);
+	if (story.length) {
+		out.push(`<h2>${esc(t("story", lang))}</h2>`);
+		story.forEach((p) => out.push(`<p>${esc(p)}</p>`));
+	}
+	const facts = [];
+	if (place.best_time_visit) facts.push(`<li><strong>${esc(t("bestTime", lang))}:</strong> ${esc(place.best_time_visit)}</li>`);
+	if (place.open_at && place.close_at)
+		facts.push(`<li><strong>${esc(t("hours", lang))}:</strong> ${esc(String(place.open_at).slice(0, 5))}–${esc(String(place.close_at).slice(0, 5))}</li>`);
+	if (place.stay_duration) facts.push(`<li><strong>${esc(t("stay", lang))}:</strong> ${esc(place.stay_duration)}</li>`);
+	if (place.has_ticket) facts.push(`<li>${esc(t("ticket", lang))}</li>`);
+	if (place.need_permission) facts.push(`<li>${esc(t("permit", lang))}</li>`);
+	const mapUrl =
+		place.lat && place.lng ? `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}` : place.google_map || "";
+	if (mapUrl) facts.push(`<li><a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">${esc(t("map", lang))}</a></li>`);
+	if (facts.length) {
+		out.push(`<h2>${esc(t("visiting", lang))}</h2>`);
+		out.push(`<div data-kind="key-facts"><ul>${facts.join("")}</ul></div>`);
+	}
+	const gallery = (place.images || []).slice(1, 7);
+	if (gallery.length >= 2) {
+		out.push(
+			`<figure data-kind="gallery">${gallery.map((src, i) => `<img src="${esc(src)}" alt="${esc(`${place.name} ${i + 2}`)}">`).join("")}</figure>`,
+		);
+	}
+	if (story.length) out.push(`<aside data-kind="note"><p>${esc(t("guidance", lang))}</p></aside>`);
+	return out.join("\n");
 }
 
 export async function generateMetadata({ params }) {
@@ -35,13 +71,7 @@ export async function generateMetadata({ params }) {
 		title,
 		description,
 		alternates: { canonical, languages },
-		openGraph: {
-			title,
-			description,
-			url: canonical,
-			type: "article",
-			images: place.images?.[0] ? [{ url: place.images[0] }] : [],
-		},
+		openGraph: { title, description, url: canonical, type: "article", images: place.images?.[0] ? [{ url: place.images[0] }] : [] },
 	};
 }
 
@@ -50,20 +80,46 @@ export default async function PlacePage({ params }) {
 	const [place, places] = await Promise.all([getPlace(params.slug, lang), getPlaces(lang)]);
 	if (!place) notFound();
 
-	const rtl = RTL_LOCALES.includes(lang);
 	const sl = siteLang(lang);
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
-	const body = paragraphs(place.description);
 	const [packages, articles] = await Promise.all([getPackages(sl), getArticlesAbout(place.name, lang)]);
 	const byId = new Map(packages.map((p) => [Number(p.id), p]));
-	const experiences = (place.experiences || []).map((e) => byId.get(Number(e.id))).filter(Boolean);
+	const trips = (place.experiences || []).map((e) => byId.get(Number(e.id))).filter(Boolean);
 	const nearby = (Array.isArray(places) ? places : [])
 		.filter((p) => p.city_id === place.city_id && p.slug && p.slug !== place.slug && p.image)
-		.slice(0, 8);
-	const mapUrl =
-		place.lat && place.lng ? `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}` : place.google_map || null;
-	const url = `${SITE}${placePath(place.slug, lang)}`;
-	const others = (place.languages || []).filter((l) => l !== lang && PLACE_LOCALES.includes(l));
+		.slice(0, 6)
+		.map((p) => ({ href: placePath(p.slug, lang), title: p.name, image: p.image, meta: city }));
+	const html = placeHtml(place, lang);
+	const words = html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+	const canonical = `${SITE}${placePath(place.slug, lang)}`;
+
+	// The template's "blog" shape.
+	const blog = {
+		slug: place.slug,
+		title: place.name,
+		h1: place.name,
+		subtitle: place.short_description || "",
+		category: city,
+		readTime: Math.max(1, Math.round(words / 200)),
+		featuredImage: place.images?.[0] || null,
+		caption: city ? `${place.name} — ${city}` : place.name,
+		bodyHtml: html,
+		faq: [],
+	};
+
+	const relatedSections = [
+		...(articles.length
+			? [{
+					title: t("articles", lang),
+					items: articles.map((a) => ({
+						href: `/${lang}/blog/${encodeURIComponent(a.slug)}`,
+						title: a.title,
+						image: a.featuredImage ? (String(a.featuredImage).startsWith("http") ? a.featuredImage : `${BLOG_URL}${a.featuredImage}`) : null,
+					})),
+				}]
+			: []),
+		...(nearby.length ? [{ title: `${t("nearby", lang)} ${city}`, items: nearby }] : []),
+	];
 
 	const jsonLd = [
 		{
@@ -72,7 +128,7 @@ export default async function PlacePage({ params }) {
 			"@id": `${SITE}/places/${place.slug}#place`,
 			name: place.name,
 			description: plainDescription(place),
-			url,
+			url: canonical,
 			inLanguage: lang,
 			...(place.images?.length ? { image: place.images.slice(0, 4) } : {}),
 			...(place.lat && place.lng ? { geo: { "@type": "GeoCoordinates", latitude: place.lat, longitude: place.lng } } : {}),
@@ -84,203 +140,27 @@ export default async function PlacePage({ params }) {
 			itemListElement: [
 				{ "@type": "ListItem", position: 1, name: t("home", lang), item: `${SITE}/${sl}` },
 				{ "@type": "ListItem", position: 2, name: t("placesShort", lang), item: `${SITE}/${lang}/places` },
-				{ "@type": "ListItem", position: 3, name: place.name, item: url },
+				{ "@type": "ListItem", position: 3, name: place.name, item: canonical },
 			],
 		},
 	];
 
 	return (
-		<article className={s.page} lang={lang} dir={rtl ? "rtl" : "ltr"}>
+		<>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-			<div className={s.container}>
-				<nav className={s.crumbs} aria-label="Breadcrumb">
-					<a href={`/${sl}`}>{t("home", lang)}</a>
-					<span aria-hidden="true">/</span>
-					<a href={`/${lang}/places`}>{t("placesShort", lang)}</a>
-					<span aria-hidden="true">/</span>
-					<span aria-current="page">{place.name}</span>
-				</nav>
-				<header className={s.head}>
-					{city ? (
-						<p className={s.city}>
-							<MapPin aria-hidden="true" /> {city}
-						</p>
-					) : null}
-					<h1 className={s.title}>{place.name}</h1>
-					{place.short_description ? <p className={s.lead}>{place.short_description}</p> : null}
-				</header>
-
-				{place.images?.[0] ? (
-					<div className={s.hero}>
-						<Image
-							src={place.images[0]}
-							alt={place.name}
-							fill
-							priority
-							sizes="(min-width: 1180px) 1140px, 100vw"
-							style={{ objectFit: "cover" }}
-						/>
-					</div>
-				) : null}
-
-				<div className={s.layout}>
-					<div className={s.main}>
-						{body.length ? (
-							<section aria-labelledby="story">
-								<h2 id="story" className={s.h2}>
-									{t("story", lang)}
-								</h2>
-								<div className={s.body}>
-									{body.map((p, i) => (
-										<p key={i}>{p}</p>
-									))}
-								</div>
-								<p className={s.note}>
-									<Headphones aria-hidden="true" /> {t("guidance", lang)}
-								</p>
-							</section>
-						) : null}
-
-						{place.images?.length > 1 ? (
-							<ul className={s.gallery}>
-								{place.images.slice(1, 7).map((src, i) => (
-									<li key={src}>
-										<Image src={src} alt={`${place.name} ${i + 2}`} fill sizes="(min-width: 900px) 240px, 50vw" style={{ objectFit: "cover" }} />
-									</li>
-								))}
-							</ul>
-						) : null}
-
-						{experiences.length ? (
-							<section aria-labelledby="exp" className={s.section}>
-								<h2 id="exp" className={s.h2}>
-									{t("experiences", lang)}
-								</h2>
-								<ul className={s.cards}>
-									{experiences.map((e) => {
-										const r = realRating(e.rating, e.rating_count);
-										return (
-											<li key={e.id}>
-												<a className={s.card} href={experiencePath(e.id, sl)} data-cta="place" data-position="place-experience">
-													<div className={s.cardImg}>
-														{e.image ? <Image src={e.image} alt="" fill sizes="(min-width: 900px) 360px, 100vw" style={{ objectFit: "cover" }} /> : null}
-													</div>
-													<div className={s.cardBody}>
-														<h3>{e.name}</h3>
-														<p>
-															{e.duration ? `${e.duration}` : ""}
-															{r ? ` · ★ ${r.rating} (${r.count})` : ""}
-														</p>
-														<span className={s.cardCta}>{t("book", lang)}</span>
-													</div>
-												</a>
-											</li>
-										);
-									})}
-								</ul>
-							</section>
-						) : null}
-
-						{articles.length ? (
-							<section aria-labelledby="art" className={s.section}>
-								<h2 id="art" className={s.h2}>
-									{t("articles", lang)}
-								</h2>
-								<ul className={s.links}>
-									{articles.map((a) => (
-										<li key={a.slug}>
-											<a href={`/${lang}/blog/${encodeURIComponent(a.slug)}`}>{a.title}</a>
-										</li>
-									))}
-								</ul>
-							</section>
-						) : null}
-					</div>
-
-					<aside className={s.side}>
-						<div className={s.box}>
-							<h2 className={s.boxTitle}>{t("visiting", lang)}</h2>
-							<ul className={s.facts}>
-								{place.best_time_visit ? (
-									<li>
-										<Sun aria-hidden="true" />
-										<span>
-											<strong>{t("bestTime", lang)}:</strong> {place.best_time_visit}
-										</span>
-									</li>
-								) : null}
-								{place.open_at && place.close_at ? (
-									<li>
-										<Clock aria-hidden="true" />
-										<span>
-											<strong>{t("hours", lang)}:</strong> <bdi dir="ltr">{String(place.open_at).slice(0, 5)}–{String(place.close_at).slice(0, 5)}</bdi>
-										</span>
-									</li>
-								) : null}
-								{place.stay_duration ? (
-									<li>
-										<Timer aria-hidden="true" />
-										<span>
-											<strong>{t("stay", lang)}:</strong> {place.stay_duration}
-										</span>
-									</li>
-								) : null}
-								{place.has_ticket ? (
-									<li>
-										<Ticket aria-hidden="true" />
-										<span>{t("ticket", lang)}</span>
-									</li>
-								) : null}
-								{place.need_permission ? (
-									<li>
-										<ShieldCheck aria-hidden="true" />
-										<span>{t("permit", lang)}</span>
-									</li>
-								) : null}
-							</ul>
-							{mapUrl ? (
-								<a className={s.mapBtn} href={mapUrl} target="_blank" rel="noopener noreferrer">
-									<MapPin aria-hidden="true" /> {t("map", lang)}
-								</a>
-							) : null}
-						</div>
-						{others.length ? (
-							<div className={s.box}>
-								<h2 className={s.boxTitle}>{t("readIn", lang)}</h2>
-								<ul className={s.langs}>
-									{others.map((l) => (
-										<li key={l}>
-											<a href={placePath(place.slug, l)} hrefLang={l} lang={l}>
-												{LOCALE_NAMES[l]}
-											</a>
-										</li>
-									))}
-								</ul>
-							</div>
-						) : null}
-					</aside>
-				</div>
-
-				{nearby.length ? (
-					<section aria-labelledby="near" className={s.section}>
-						<h2 id="near" className={s.h2}>
-							{t("nearby", lang)} {city}
-						</h2>
-						<ul className={s.grid}>
-							{nearby.map((p) => (
-								<li key={p.slug}>
-									<a className={s.tile} href={placePath(p.slug, lang)}>
-										<div className={s.tileImg}>
-											<Image src={p.image} alt="" fill sizes="(min-width: 900px) 270px, 50vw" style={{ objectFit: "cover" }} />
-										</div>
-										<span>{p.name}</span>
-									</a>
-								</li>
-							))}
-						</ul>
-					</section>
-				) : null}
-			</div>
-		</article>
+			<EditorialArticle
+				lang={lang}
+				blog={blog}
+				slug={place.slug}
+				BLOG_URL={BLOG_URL}
+				canonical={canonical}
+				trips={trips}
+				dir={RTL_LOCALES.includes(lang) ? "rtl" : "ltr"}
+				homeHref={`/${sl}`}
+				crumbParent={{ href: `/${lang}/places`, label: t("placesShort", lang), home: t("home", lang) }}
+				relatedSections={relatedSections}
+				countView={false}
+			/>
+		</>
 	);
 }

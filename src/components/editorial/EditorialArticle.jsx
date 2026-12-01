@@ -170,6 +170,8 @@ export default function EditorialArticle({
 	countView = true,
 }) {
 	const isAr = lang === "ar";
+	// Booking pages exist in ar/en only: links from other languages go to the nearest of the two.
+	const siteLang = lang === "ar" || lang === "en" ? lang : dir === "rtl" ? "ar" : "en";
 	const title = blog.h1 || blog.title || "";
 	const html = articleHtml(blog, BLOG_URL);
 	const { ids, toc, sources } = outline(html);
@@ -277,7 +279,7 @@ export default function EditorialArticle({
 							<ArticleBody html={first} lang={lang} BLOG_URL={BLOG_URL} ids={ids} sources={sources} />
 							{second ? (
 								<>
-									<InlineCta isAr={isAr} slug={blog.slug} href={hasTrips ? "#related-experiences" : `/${lang}/all-trips`} />
+									<InlineCta isAr={isAr} slug={blog.slug} href={hasTrips ? "#related-experiences" : `/${siteLang}/all-trips`} />
 									<ArticleBody
 										html={second}
 										lang={lang}
@@ -304,19 +306,19 @@ export default function EditorialArticle({
 								items={tocItems}
 								isAr={isAr}
 								variant="desktop"
-								ctaHref={hasTrips ? "#related-experiences" : `/${lang}/all-trips`}
+								ctaHref={hasTrips ? "#related-experiences" : `/${siteLang}/all-trips`}
 							/>
 						</aside>
 					) : null}
 				</div>
 
-				<RelatedExperiences trips={trips} lang={lang} isSaudi={isSaudi} />
+				<RelatedExperiences trips={trips} lang={siteLang} isSaudi={isSaudi} />
 				{relatedSections
 					? relatedSections.map((sec, i) => <RelatedLinks key={i} index={i} {...sec} />)
 					: <RelatedArticles items={related} lang={lang} BLOG_URL={BLOG_URL} />}
 			</div>
 
-			<FinalCta lang={lang} slug={blog.slug} />
+			<FinalCta lang={siteLang} slug={blog.slug} />
 
 			<ArticleEnhancements
 				rootId={ROOT_ID}
