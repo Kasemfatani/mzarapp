@@ -124,7 +124,7 @@
 }
 .sticky {
 	position: sticky;
-	top: 110px;
+	top: 160px;
 	display: grid;
 	gap: 16px;
 }
