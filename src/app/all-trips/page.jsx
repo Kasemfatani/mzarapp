@@ -55,7 +55,23 @@ export default async function AllTrip({ searchParams }) {
 	if (searchParams?.start_price)
 		qs.set("start_price", searchParams.start_price);
 
-	const data = await getData(lang, qs.toString());
+	let data = await getData(lang, qs.toString());
+	// The API matches the search text literally ("غار حراء" finds nothing, "حراء" does):
+	// retry word by word, longest first, so site searches still find the experience.
+	const searchText = String(searchParams?.search_text || "").trim();
+	if (Array.isArray(data) && data.length === 0 && /\s/.test(searchText)) {
+		const STOP = new Set(["غار", "جبل", "جولة", "تجربة", "مسار", "في", "the", "of", "tour", "cave", "mount"]);
+		const words = searchText.split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w.toLowerCase()));
+		for (const w of words.sort((a, b) => b.length - a.length)) {
+			const retry = new URLSearchParams(qs);
+			retry.set("search_text", w);
+			const found = await getData(lang, retry.toString());
+			if (Array.isArray(found) && found.length) {
+				data = found;
+				break;
+			}
+		}
+	}
 	if (!data) notFound();
 
 	const { isSaudi } = await getIsSaudiFromHeaders(headers());

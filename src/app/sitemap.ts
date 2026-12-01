@@ -1,3 +1,4 @@
+import { experiencePath } from "@/lib/experiences";
 import type { MetadataRoute } from "next";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
@@ -138,7 +139,7 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 
 			// Only the trip landing page is indexable; booking steps (/book-path, /book-tour)
 			// are noindex and some redirect, so they stay out of the sitemap.
-			const basePaths = [`/trip-detail/${id}`];
+			const basePaths = [experiencePath(id)];
 
 			for (const locale of LOCALES) {
 				for (const basePath of basePaths) {
@@ -153,7 +154,7 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 						url: `${SITE_URL}${path}`,
 						lastModified: new Date(),
 						changeFrequency: "weekly",
-						priority: basePath.startsWith("/trip-detail/") ? 0.8 : 0.6,
+						priority: 0.8,
 					});
 				}
 			}

@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath } from "@/lib/experiences";
 import styles from "./SanctuaryToursSection.module.css";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -69,7 +70,7 @@ export default function SanctuaryToursSection({ lang = "ar" }) {
                 </div>
                 <div className={styles.factItem}>
                   <span className={styles.factLabel}>{isAr ? "اللغات" : "Languages"}</span>
-                  <span className={styles.factValue}>{isAr ? "7 لغات عالمية" : "7 Languages"}</span>
+                  <span className={styles.factValue}>{isAr ? "8 لغات عالمية" : "8 Languages"}</span>
                 </div>
                 <div className={styles.factItem}>
                   <span className={styles.factLabel}>{isAr ? "النوع" : "Type"}</span>
@@ -79,7 +80,7 @@ export default function SanctuaryToursSection({ lang = "ar" }) {
 
               {/* Action Button linking to /trip-detail/88 */}
               <div className={styles.cardActions}>
-                <a href="/trip-detail/88" className={styles.btnCardPrimary}>
+                <a href={experiencePath(88)} className={styles.btnCardPrimary}>
                   <span>{isAr ? "استكشف جولة المسجد الحرام" : "Explore Grand Mosque Tour"}</span>
                   {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </a>
@@ -141,7 +142,7 @@ export default function SanctuaryToursSection({ lang = "ar" }) {
               {/* Action Button linking to /trip-detail/87 */}
               <div className={styles.cardActions}>
                 <a
-                  href="/trip-detail/87"
+                  href={experiencePath(87)}
                   className={`${styles.btnCardPrimary} ${styles.btnNabawi}`}
                 >
                   <span>{isAr ? "استكشف جولة المسجد النبوي" : "Explore Prophet's Mosque Tour"}</span>

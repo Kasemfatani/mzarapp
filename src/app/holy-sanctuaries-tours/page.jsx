@@ -19,7 +19,7 @@ export async function generateMetadata() {
     : "Holy Sanctuaries Enriching Tours | Grand Mosque & Prophet's Mosque Guided Tours - Mzar";
 
   const description = isAr
-    ? "تعرّف على جولتي المسجد الحرام والمسجد النبوي الإثرائيتين، واكتشف المعالم التاريخية برفقة مرشدين مرخصين من الهيئة العامة للعناية بالحرمين ومحتوى صوتي بـ 7 لغات."
+    ? "تعرّف على جولتي المسجد الحرام والمسجد النبوي الإثرائيتين، واكتشف المعالم التاريخية برفقة مرشدين مرخصين من الهيئة العامة للعناية بالحرمين ومحتوى صوتي بـ 8 لغات."
     : "Discover guided enriching tours of the Grand Mosque in Makkah and the Prophet's Mosque in Madinah with certified guides and 7-language smart audio narration.";
 
   return {

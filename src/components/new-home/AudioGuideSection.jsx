@@ -174,7 +174,7 @@ export default function AudioGuideSection({ lang = "ar" }) {
 
   const audioStats = [
     {
-      num: isAr ? "7 لغات" : "7 Languages",
+      num: isAr ? "8 لغات" : "8 Languages",
       desc: isAr ? "تجربة تناسب الزوار من مختلف الجنسيات" : "An experience tailored for visitors worldwide",
     },
     {
@@ -227,12 +227,12 @@ export default function AudioGuideSection({ lang = "ar" }) {
       points: isAr
         ? [
             "ابدأ في الوقت والسرعة المناسبة لك",
-            "سبع لغات عالمية وإيقاعك الخاص",
+            "ثماني لغات عالمية وإيقاعك الخاص",
             "احتفظ بالمحتوى داخل التطبيق دائمًا",
           ]
         : [
             "Start anytime at your own preferred pace",
-            "7 global languages for family members",
+            "8 global languages for family members",
             "Keep content inside the app forever",
           ],
     },
@@ -273,8 +273,8 @@ export default function AudioGuideSection({ lang = "ar" }) {
             </h2>
             <p className={styles.subtitle}>
               {isAr
-                ? "مرشد صوتي ذكي يتفاعل مع موقعك ويصحبك بين معالم مكة والمدينة بمحتوى موثوق وبسبع لغات عالمية."
-                : "A smart audio guide that interacts with your location, accompanying you through the landmarks of Makkah and Madinah with authentic content in 7 global languages."}
+                ? "مرشد صوتي ذكي يتفاعل مع موقعك ويصحبك بين معالم مكة والمدينة بمحتوى موثوق وبثماني لغات عالمية."
+                : "A smart audio guide that interacts with your location, accompanying you through the landmarks of Makkah and Madinah with authentic content in 8 global languages."}
             </p>
           </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath } from "@/lib/experiences";
 import styles from "./SanctuaryDualCta.module.css";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 
@@ -33,13 +34,13 @@ export default function SanctuaryDualCta({ lang = "ar" }) {
 
           {/* Right / Actions */}
           <div className={styles.ctaActions}>
-            <a href="/trip-detail/88" className={styles.btnPrimary}>
+            <a href={experiencePath(88)} className={styles.btnPrimary}>
               <span>{isAr ? "جولة المسجد الحرام" : "Grand Mosque Tour"}</span>
               {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
             </a>
 
             <a
-              href="/trip-detail/87"
+              href={experiencePath(87)}
               className={`${styles.btnPrimary} ${styles.btnNabawi}`}
             >
               <span>{isAr ? "جولة المسجد النبوي" : "Prophet's Mosque Tour"}</span>

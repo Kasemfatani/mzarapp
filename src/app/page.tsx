@@ -1,14 +1,13 @@
 import { headers } from "next/headers";
-import HeroSection from "@/components/new-home/HeroSection";
-import MzarServicesSection from "@/components/new-home/MzarServicesSection";
+import HomeHero from "@/components/site/HomeHero";
+import Authorities from "@/components/site/Authorities";
+import homeStyles from "@/components/site/home.module.css";
 import FeaturedToursSection from "@/components/new-home/FeaturedToursSection";
 import AudioGuideSection from "@/components/new-home/AudioGuideSection";
 import CustomerStoriesSection from "@/components/new-home/CustomerStoriesSection";
 import HomeBlogInsightsSection from "@/components/new-home/HomeBlogInsightsSection";
 import HomeFaqSection from "@/components/new-home/HomeFaqSection";
-import SuccessPartnersSection from "@/components/new-home/SuccessPartnersSection";
 import DownloadAppSection from "@/components/new-home/DownloadAppSection";
-import HomeBottomCtaSection from "@/components/new-home/HomeBottomCtaSection";
 import WhatsAppBookingRedirect from "@/components/common/WhatsAppBookingRedirect";
 
 import { notFound } from "next/navigation";
@@ -169,8 +168,8 @@ export default async function TourPage() {
 				acceptedAnswer: {
 					"@type": "Answer",
 					text: isAr
-						? "نعم، يتوفر المحتوى بسبع لغات عالمية تشمل العربية، والإنجليزية، والفرنسية، والتركية، والأردية، والملايو، والروسية."
-						: "Yes, our audio guide content is available in 7 global languages including Arabic, English, French, Turkish, Urdu, Malay, and Russian.",
+						? "نعم، يتوفر المحتوى بثماني لغات: العربية، والإنجليزية، والفرنسية، والتركية، والأردية، والملايوية، والروسية، والصومالية."
+						: "Yes, our audio guide content is available in 8 languages: Arabic, English, French, Turkish, Urdu, Malay, Russian and Somali.",
 				},
 			},
 			{
@@ -202,17 +201,20 @@ export default async function TourPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
 			/>
 
-			<HeroSection lang={lang} />
-			{/* <WhatsAppBookingRedirect /> */}
-			<MzarServicesSection lang={lang} />
+			{/* Shorter homepage focused on booking: search and categories first, then experiences. */}
+			<HomeHero lang={lang} />
+			<section className={homeStyles.band} aria-label={isAr ? "الجهات الداعمة" : "Supporting authorities"}>
+				<div className={homeStyles.bandInner}>
+					<p className={homeStyles.bandTitle}>{isAr ? "بالتعاون مع" : "In cooperation with"}</p>
+					<Authorities lang={lang} />
+				</div>
+			</section>
 			<FeaturedToursSection lang={lang} topData={topData} isSaudi={isSaudi} />
-			<AudioGuideSection lang={lang} />
 			<CustomerStoriesSection lang={lang} />
+			<AudioGuideSection lang={lang} />
 			<HomeBlogInsightsSection lang={lang} initialBlogs={initialBlogs} />
 			<HomeFaqSection lang={lang} />
-			<SuccessPartnersSection lang={lang} />
 			<DownloadAppSection lang={lang} />
-			<HomeBottomCtaSection lang={lang} />
 		</div>
 	);
 }

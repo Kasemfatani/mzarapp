@@ -26,7 +26,7 @@ export default function SanctuaryWhyMzarSection({ lang = "ar" }) {
     {
       featured: false,
       icon: <Globe className="w-6 h-6" />,
-      title: isAr ? "سبع لغات عالمية" : "7 Global Languages",
+      title: isAr ? "ثماني لغات عالمية" : "8 Global Languages",
       desc: isAr
         ? "محتوى رقمي صوتي ونصي ذكي يساعد أفراد العائلة على الاستماع بلغتهم المفضلة."
         : "Smart digital audio and text guide enabling international visitors to listen in their native tongue.",

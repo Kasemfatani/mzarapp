@@ -1,3 +1,4 @@
+import { experiencePath, realRating } from "@/lib/experiences";
 import Image from "next/image";
 import { Clock, Star } from "lucide-react";
 import s from "./editorial.module.css";
@@ -79,7 +80,7 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 					return (
 						<a
 							key={t.id}
-							href={`/${lang}/trip-detail/${t.id}`}
+							href={experiencePath(t.id, lang)}
 							className={s.card}
 							data-related="experience"
 							data-cta="article"
@@ -103,7 +104,7 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 									) : null}
 									{price && t.duration ? " · " : null}
 									{t.duration || null}
-									{Number(t.rating) > 0 ? (
+									{realRating(t.rating, t.rating_count) ? (
 										<>
 											{" · "}
 											<Star width={13} height={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", fill: "currentColor" }} />{" "}

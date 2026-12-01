@@ -1,6 +1,8 @@
 "use client";
 
-import { Menu, X, Globe, ChevronRight, ChevronLeft, ChevronDown } from "lucide-react";
+import { Menu, X, Globe, ChevronRight, ChevronLeft, ChevronDown, Search } from "lucide-react";
+import SiteSearch from "@/components/site/SiteSearch";
+import { experiencePath } from "@/lib/experiences";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,26 +22,20 @@ export default function Header() {
 	} = useCurrentLocale();
 
 	const [isWhatsModalOpen, setIsWhatsModalOpen] = useState(false);
+	const [searchOpen, setSearchOpen] = useState(false);
 	const [servicesOpen, setServicesOpen] = useState(false);
 	const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
+	// One menu for everything bookable ("الخدمات" and "التجارب" merged), Makkah first.
 	const serviceItems = [
-		{
-			label: isAr ? "باقات العمرة" : "Umrah Packages",
-			href: l("/umrah-packages"),
-		},
-		{
-			label: isAr ? "جولات الحرمين الشريفين" : "Two Holy Mosques Tours",
-			href: l("/holy-sanctuaries-tours"),
-		},
-		{
-			label: isAr ? "مسارات تاريخية وإثرائية" : "Historical & Enriching Trails",
-			href: l("/all-trips?type=1"),
-		},
-		{
-			label: isAr ? "خدمات النقل" : "Transportation Services",
-			href: l("/transportation"),
-		},
+		{ label: isAr ? "جميع التجارب" : "All experiences", href: l("/all-trips") },
+		{ label: isAr ? "جولات مكة المكرمة" : "Makkah tours", href: l("/all-trips?city_id=1") },
+		{ label: isAr ? "جولات المدينة المنورة" : "Madinah tours", href: l("/all-trips?city_id=2") },
+		{ label: isAr ? "جولات الحرمين الشريفين" : "Two Holy Mosques tours", href: l("/holy-sanctuaries-tours") },
+		{ label: isAr ? "جولة معالم مكة بالحافلة" : "Makkah sightseeing Bus tour", href: experiencePath(96, lang) },
+		{ label: isAr ? "مسارات تاريخية وإثرائية" : "Historical & enriching trails", href: l("/all-trips?type=1") },
+		{ label: isAr ? "باقات العمرة" : "Umrah packages", href: l("/umrah-packages") },
+		{ label: isAr ? "النقل والاستقبال" : "Transfers & transportation", href: l("/transportation") },
 	];
 
 	// Lock body scroll when modal is open
@@ -418,7 +414,7 @@ export default function Header() {
 										onClick={() => setServicesOpen(!servicesOpen)}
 										className="flex items-center gap-1.5 text-[#3C6652] hover:text-[#867957] transition-colors focus:outline-none"
 									>
-										<span>{isAr ? "الخدمات" : "Services"}</span>
+										<span>{isAr ? "التجارب" : "Experiences"}</span>
 										<ChevronDown
 											size={16}
 											className={`transition-transform duration-200 ${
@@ -464,22 +460,16 @@ export default function Header() {
 								</div>
 
 								<a
-									href={l("/all-trips")}
-									className="text-[#3C6652] hover:text-[#867957] transition-colors"
-								>
-									{isAr ? "التجارب" : "Experiences"}
-								</a>
-								<a
 									href={l("/about-us")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
-									{isAr ? " من نحن" : "About Us"}
+									{isAr ? "عن مزار" : "About Mzar"}
 								</a>
 								<a
 									href={l("/blogs")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
-									{isAr ? "المقالات" : "Blogs"}
+									{isAr ? "المقالات" : "Articles"}
 								</a>
 								<a
 									href={l("/contact-us")}
@@ -493,6 +483,16 @@ export default function Header() {
 						{/* Desktop CTA */}
 						{showMenue && (
 							<div className="hidden lg:flex items-center gap-4">
+								<button
+									type="button"
+									onClick={() => setSearchOpen((v) => !v)}
+									aria-expanded={searchOpen}
+									aria-controls="site-search-panel"
+									aria-label={isAr ? "البحث في الموقع" : "Search the site"}
+									className="text-[#3C6652] hover:text-[#867957] transition-colors p-2 rounded-full"
+								>
+									<Search size={20} />
+								</button>
 								<a
 									href={l("/all-trips")}
 									className="bg-[#3C6652] text-white px-8 py-3 rounded-lg hover:bg-[#1E3A5F] transition-all shadow-md hover:shadow-lg"
@@ -515,7 +515,19 @@ export default function Header() {
 							</div>
 						)}
 
-						{/* Mobile menu button */}
+						{/* Mobile search + menu buttons */}
+						{showMenue && (
+							<button
+								type="button"
+								className="lg:hidden text-[#3C6652] ms-auto me-3"
+								onClick={() => setSearchOpen((v) => !v)}
+								aria-expanded={searchOpen}
+								aria-controls="site-search-panel"
+								aria-label={isAr ? "البحث في الموقع" : "Search the site"}
+							>
+								<Search size={24} />
+							</button>
+						)}
 						{showMenue && (
 							<button
 								className="lg:hidden text-[#3C6652]"
@@ -525,6 +537,12 @@ export default function Header() {
 							</button>
 						)}
 					</div>
+
+					{searchOpen && (
+						<div id="site-search-panel" className="py-4 border-t">
+							<SiteSearch lang={lang} variant="panel" autoFocus />
+						</div>
+					)}
 
 					{/* Mobile Navigation */}
 					{mobileMenuOpen && (
@@ -544,7 +562,7 @@ export default function Header() {
 										onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
 										className="flex items-center justify-center gap-1.5 text-[#3C6652] hover:text-[#857856] transition-colors focus:outline-none"
 									>
-										<span>{isAr ? "الخدمات" : "Services"}</span>
+										<span>{isAr ? "التجارب" : "Experiences"}</span>
 										<ChevronDown
 											size={16}
 											className={`transition-transform duration-200 ${
@@ -573,22 +591,16 @@ export default function Header() {
 								</div>
 
 								<a
-									href={l("/all-trips")}
-									className="text-[#3C6652] hover:text-[#857856] transition-colors"
-								>
-									{isAr ? "التجارب" : "Experiences"}
-								</a>
-								<a
 									href={l("/about-us")}
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
-									{isAr ? " من نحن" : "About Us"}
+									{isAr ? "عن مزار" : "About Mzar"}
 								</a>
 								<a
 									href={l("/blogs")}
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
-									{isAr ? "المقالات" : "Blogs"}
+									{isAr ? "المقالات" : "Articles"}
 								</a>
 								<a
 									href={l("/contact-us")}

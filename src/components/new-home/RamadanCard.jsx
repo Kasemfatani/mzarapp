@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath } from "@/lib/experiences";
 import { MapPin, Clock } from "lucide-react";
 import Image from "next/image";
 import { getBookingWhatsAppUrl } from "@/lib/whatsappHelpers";
@@ -70,7 +71,7 @@ export function RamadanCard({
 		<div className="bg-white rounded-3xl shadow-md border border-gray-100 hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full group">
 			{/* Image Container */}
 			<div className="relative h-60 w-full overflow-hidden">
-				<a href={`/trip-detail/${id}`}>
+				<a href={experiencePath(id)}>
 					<Image
 						src={image}
 						alt={name}
@@ -109,7 +110,7 @@ export function RamadanCard({
 			{/* Content */}
 			<div className="p-6 flex flex-col flex-grow">
 				{/* Title */}
-				<a href={`/trip-detail/${id}`}>
+				<a href={experiencePath(id)}>
 					<h3
 						className="text-xl text-gray-900 mb-3 font-bold line-clamp-1"
 						style={{ fontFamily: '"Readex Pro", sans-serif' }}
@@ -153,7 +154,7 @@ export function RamadanCard({
 						</a>
 					)}
 					<a
-						href={`/trip-detail/${id}`}
+						href={experiencePath(id)}
 						className="flex-1 bg-gray-50 text-gray-700 py-3 rounded-xl text-sm font-medium hover:bg-gray-100 transition-colors border border-gray-200 flex items-center justify-center"
 						style={{ fontFamily: '"Readex Pro", sans-serif' }}
 					>

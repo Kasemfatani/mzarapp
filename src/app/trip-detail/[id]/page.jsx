@@ -12,6 +12,8 @@ import LazyBottomSections from "@/components/trip-detail/LazyBottomSections";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 
 import { cache } from "react";
+import { experienceUrl } from "@/lib/experiences";
+import TripTrust from "@/components/site/TripTrust";
 
 import { getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { getServerLocale } from "@/lib/localeServer";
@@ -151,7 +153,8 @@ function getAbsoluteShareImageUrl(imagePath) {
 }
 
 function getTripDetailUrl(lang, id) {
-	return new URL(`/${lang}/trip-detail/${encodeURIComponent(id)}`, SITE_ORIGIN).toString();
+	// Readable /{lang}/experiences/{slug} when the experience has one.
+	return experienceUrl(id, lang);
 }
 
 function getMetadataText(value) {
@@ -356,6 +359,7 @@ export default async function TourPage({ params }) {
 						initialSchedule={initialSchedule}
 						countryCode={countryCode || "SA"}
 					/>
+					<TripTrust lang={lang} />
 				</div>
 			</>
 		);
@@ -388,6 +392,7 @@ export default async function TourPage({ params }) {
 						isSaudi={isSaudi}
 						countryCode={countryCode || "SA"}
 					/>
+					<TripTrust lang={lang} />
 				</div>
 			</>
 		);
@@ -420,6 +425,7 @@ export default async function TourPage({ params }) {
 					trip={data}
 					bookingData={privateBookingData}
 				/>
+				<TripTrust lang={lang} />
 			</>
 		);
 	}
@@ -483,6 +489,7 @@ export default async function TourPage({ params }) {
 			<LazyBottomSections lang={lang} data={data} />
 
 			<TripSeoSection id={id} lang={lang} />
+			<TripTrust lang={lang} />
 
 			{/* {data.locations && <Destinations lang={lang} data={data} />}
 			{data.tentatives && data.tentatives.length > 0 && (

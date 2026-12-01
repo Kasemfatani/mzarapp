@@ -1,3 +1,4 @@
+import { experiencePath } from "@/lib/experiences";
 import { cookies, headers } from "next/headers";
 import BookWrapper from "./BookWrapper";
 import { notFound, redirect } from "next/navigation";
@@ -52,7 +53,7 @@ export default async function Page({ params }) {
 
 	const lang = determineLang();
 	if (String(id) === "96") {
-		redirect(`/${lang}/trip-detail/96`);
+		redirect(experiencePath(96, lang));
 	}
 
 	// Call the cached function again—it will reuse the result from generateMetadata
