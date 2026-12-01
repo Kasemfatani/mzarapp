@@ -27,3 +27,4 @@ dist-ssr
 # Licensed editorial font: never commit (license forbids redistribution; repo is public)
 src/fonts/thmanyah-sans/*.otf
 src/fonts/editorialFont.generated.js
+src/fonts/kfgqpc/

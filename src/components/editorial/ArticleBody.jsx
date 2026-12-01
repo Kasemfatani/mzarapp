@@ -48,6 +48,32 @@ function cleanAttribs(node) {
 	}
 }
 
+
+function isCite(n) {
+	return n && n.type === "tag" && (n.name === "cite" || n.name === "footer");
+}
+
+function textNodes(node, out = []) {
+	for (const c of node.children || []) {
+		if (c.type === "text") out.push(c);
+		else if (c.type === "tag" && !isCite(c)) textNodes(c, out);
+	}
+	return out;
+}
+
+// The template draws the ornate brackets itself, so any brackets the editor
+// typed at the start/end of the verse (﴿﴾, (), {}, [], «») are removed to avoid
+// doubles or wrong-facing ones. Inner text is never touched.
+function stripEdgeBrackets(node) {
+	const texts = textNodes(node).filter((t) => t.data.trim());
+	if (!texts.length) return;
+	const OPEN = /^[\s\uFD3E\uFD3F(){}\[\]«»"]+/;
+	const CLOSE = /[\s\uFD3E\uFD3F(){}\[\]«»"]+$/;
+	texts[0].data = texts[0].data.replace(OPEN, "");
+	const last = texts[texts.length - 1];
+	last.data = last.data.replace(CLOSE, "");
+}
+
 export function ArticleBody({ html, lang, BLOG_URL, ids = [], sources = [], offset = 0 }) {
 	if (!html) return null;
 	const L = LABELS[lang] || LABELS.en;
@@ -130,7 +156,23 @@ export function ArticleBody({ html, lang, BLOG_URL, ids = [], sources = [], offs
 				);
 			}
 
-			if (node.name === "blockquote" && (kind === "quran" || kind === "hadith")) {
+			if (node.name === "blockquote" && kind === "quran") {
+				stripEdgeBrackets(node);
+				return (
+					<blockquote data-kind="quran" cite={a.cite || undefined}>
+						<span className={s.kindLabel}>{L.quran}</span>
+						<div className={s.quranText} lang="ar" dir="rtl">
+							{/* Ornate parentheses in logical order: U+FD3F opens on the right, U+FD3E closes on the left. */}
+							<span aria-hidden="true">{"\uFD3F"}</span>
+							{domToReact(node.children.filter((c) => !isCite(c)), options)}
+							<span aria-hidden="true">{"\uFD3E"}</span>
+						</div>
+						{domToReact(node.children.filter(isCite), options)}
+					</blockquote>
+				);
+			}
+
+			if (node.name === "blockquote" && kind === "hadith") {
 				return (
 					<blockquote data-kind={kind} cite={a.cite || undefined}>
 						<span className={s.kindLabel}>{L[kind]}</span>

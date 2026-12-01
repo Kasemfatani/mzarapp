@@ -460,9 +460,17 @@
 }
 .body p {
 	margin: 0 0 1.15em;
-	text-align: justify;
-	text-align-last: start;
-	text-justify: inter-word;
+	text-align: start;
+}
+/* Justify only where lines are long enough to avoid wide gaps between words
+   (browsers do not stretch Arabic with kashida, so narrow phone columns get
+   rivers of white space). Phones keep start alignment. */
+@media (min-width: 640px) {
+	.body p {
+		text-align: justify;
+		text-align-last: start;
+		text-justify: inter-word;
+	}
 }
 .root:lang(en) .body p {
 	hyphens: auto;
@@ -581,6 +589,25 @@
 .body blockquote[data-kind="hadith"] p {
 	text-align: center;
 	text-align-last: center;
+}
+.quranText {
+	font-family: var(--font-quran, var(--mz-font)), var(--font-quran-brackets), var(--mz-font) !important;
+	font-size: calc(var(--mz-quote) * 1.12);
+	line-height: 2.1;
+	color: var(--mz-ink);
+	text-align: center;
+	font-feature-settings: normal !important;
+}
+.quranText > p,
+.root .quranText :where(p, span, strong, em) {
+	display: inline;
+	margin: 0;
+	font-family: inherit !important;
+}
+.quranText > span[aria-hidden] {
+	font-family: var(--font-quran-brackets), var(--font-quran, var(--mz-font)) !important;
+	color: var(--mz-khaki);
+	padding-inline: 0.15em;
 }
 .body blockquote[data-kind="hadith"] {
 	background: #f4f8f6;
@@ -885,8 +912,13 @@
 	font-size: var(--mz-body);
 	line-height: var(--mz-lh);
 	color: var(--mz-text);
-	text-align: justify;
-	text-align-last: start;
+	text-align: start;
+}
+@media (min-width: 640px) {
+	.faqAnswer {
+		text-align: justify;
+		text-align-last: start;
+	}
 }
 
 .shareEnd {

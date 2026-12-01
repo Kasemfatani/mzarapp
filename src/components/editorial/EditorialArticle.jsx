@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Calendar, Clock, Eye, RefreshCw, Plus, Compass } from "lucide-react";
-import { editorialFont } from "@/fonts/editorialFont.generated";
+import { editorialFont, quranFont, quranBracketsFont } from "@/fonts/editorialFont.generated";
 import { getFacts } from "@/components/facts/factsData";
 import s from "./editorial.module.css";
 import { ArticleBody } from "./ArticleBody";
@@ -196,7 +196,7 @@ export default function EditorialArticle({
 			id={ROOT_ID}
 			lang={lang}
 			dir={isAr ? "rtl" : "ltr"}
-			className={`${s.root} ${editorialFont.variable}`}
+			className={`${s.root} ${editorialFont.variable} ${quranFont.variable} ${quranBracketsFont.variable}`}
 		>
 			<a className={s.skip} href={`#${BODY_ID}`}>
 				{isAr ? "انتقل إلى نص المقال" : "Skip to article"}
