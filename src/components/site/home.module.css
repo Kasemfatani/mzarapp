@@ -113,3 +113,22 @@
 	font-weight: 500;
 	color: #5a6670;
 }
+
+/* Phones: one scrollable row of categories instead of four wrapped rows */
+@media (max-width: 640px) {
+	.chips {
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+		overflow-x: auto;
+		margin-inline: -20px;
+		padding-inline: 20px;
+		padding-bottom: 4px;
+		scrollbar-width: none;
+	}
+	.chips::-webkit-scrollbar {
+		display: none;
+	}
+	.chip {
+		flex: none;
+	}
+}
