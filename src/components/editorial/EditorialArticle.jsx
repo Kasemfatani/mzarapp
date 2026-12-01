@@ -8,7 +8,7 @@ import { Toc } from "./Toc";
 import { ShareTools } from "./ShareTools";
 import { ProgressAndTop, ReadingControls } from "./ReadingTools";
 import { ArticleEnhancements } from "./ArticleEnhancements";
-import { RelatedArticles, RelatedExperiences } from "./RelatedSections";
+import { RelatedArticles, RelatedExperiences, RelatedLinks } from "./RelatedSections";
 import {
 	articleHtml,
 	countH2,
@@ -23,19 +23,19 @@ import {
 const ROOT_ID = "mz-article";
 const BODY_ID = "article-body";
 
-function Breadcrumbs({ lang, title }) {
+function Breadcrumbs({ lang, title, parent, homeHref }) {
 	const isAr = lang === "ar";
 	return (
 		<nav className={s.breadcrumbs} aria-label={isAr ? "مسار التنقل" : "Breadcrumb"}>
 			<ol>
 				<li>
-					<a href={`/${lang}`}>{isAr ? "الرئيسية" : "Home"}</a>
+					<a href={homeHref || `/${lang}`}>{parent?.home || (isAr ? "الرئيسية" : "Home")}</a>
 				</li>
 				<li className={s.crumbSep} aria-hidden="true">
 					/
 				</li>
 				<li>
-					<a href={`/${lang}/blogs`}>{isAr ? "المقالات" : "Articles"}</a>
+					<a href={parent?.href || `/${lang}/blogs`}>{parent?.label || (isAr ? "المقالات" : "Articles")}</a>
 				</li>
 				<li className={s.crumbSep} aria-hidden="true">
 					/
@@ -162,6 +162,12 @@ export default function EditorialArticle({
 	related = [],
 	trips = [],
 	isSaudi = true,
+	// Reuse for other editorial pages (e.g. landmark pages):
+	crumbParent = null, // { href, label, home }
+	homeHref = null,
+	dir = null, // "rtl" | "ltr" override for languages other than ar/en
+	relatedSections = null, // [{ title, items: [{ href, title, image, meta }] }] instead of related articles
+	countView = true,
 }) {
 	const isAr = lang === "ar";
 	const title = blog.h1 || blog.title || "";
@@ -195,7 +201,7 @@ export default function EditorialArticle({
 		<article
 			id={ROOT_ID}
 			lang={lang}
-			dir={isAr ? "rtl" : "ltr"}
+			dir={dir || (isAr ? "rtl" : "ltr")}
 			className={`${s.root} ${editorialFont.variable} ${quranFont.variable} ${quranBracketsFont.variable}`}
 		>
 			<a className={s.skip} href={`#${BODY_ID}`}>
@@ -206,7 +212,7 @@ export default function EditorialArticle({
 			<div className={s.container}>
 				<header className={s.header}>
 					<div className={s.headerInner}>
-						<Breadcrumbs lang={lang} title={title} />
+						<Breadcrumbs lang={lang} title={title} parent={crumbParent} homeHref={homeHref} />
 						{category ? <span className={s.category}>{category}</span> : null}
 						<h1 className={s.title}>{title}</h1>
 						{intro ? <p className={s.intro}>{intro}</p> : null}
@@ -305,7 +311,9 @@ export default function EditorialArticle({
 				</div>
 
 				<RelatedExperiences trips={trips} lang={lang} isSaudi={isSaudi} />
-				<RelatedArticles items={related} lang={lang} BLOG_URL={BLOG_URL} />
+				{relatedSections
+					? relatedSections.map((sec, i) => <RelatedLinks key={i} index={i} {...sec} />)
+					: <RelatedArticles items={related} lang={lang} BLOG_URL={BLOG_URL} />}
 			</div>
 
 			<FinalCta lang={lang} slug={blog.slug} />
@@ -313,7 +321,7 @@ export default function EditorialArticle({
 			<ArticleEnhancements
 				rootId={ROOT_ID}
 				bodyId={BODY_ID}
-				slug={blog.slug}
+				slug={countView ? blog.slug : null}
 				lang={lang}
 				BLOG_URL={BLOG_URL}
 				isAr={isAr}

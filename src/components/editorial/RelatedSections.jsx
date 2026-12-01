@@ -53,6 +53,41 @@ export function RelatedArticles({ items = [], lang, BLOG_URL }) {
 	);
 }
 
+/** Generic card grid (e.g. nearby landmarks): items { href, title, image, meta }. */
+export function RelatedLinks({ title, items = [], index = 0 }) {
+	const list = items.filter((a) => a && a.href && a.title).slice(0, 6);
+	if (!list.length) return null;
+	return (
+		<section className={s.section} aria-labelledby={`mz-related-links-${index}`}>
+			<h2 id={`mz-related-links-${index}`} className={s.sectionTitle}>
+				{title}
+			</h2>
+			<div className={s.relatedGrid}>
+				{list.map((a) => (
+					<a key={a.href} href={a.href} className={s.card} data-related="link">
+						<div className={s.cardMedia}>
+							{a.image ? (
+								<Image
+									unoptimized={Boolean(process.env.BLOG_FIXTURES_DIR)}
+									src={a.image}
+									alt=""
+									fill
+									sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+									loading="lazy"
+								/>
+							) : null}
+						</div>
+						<div className={s.cardBody}>
+							<h3 className={s.cardTitle}>{a.title}</h3>
+							{a.meta ? <p className={s.cardMeta}>{a.meta}</p> : null}
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
+	);
+}
+
 function decodeURIComponentSafe(v) {
 	try {
 		return decodeURIComponent(v);
