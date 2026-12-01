@@ -1,0 +1,121 @@
+import Image from "next/image";
+import { Clock, Star } from "lucide-react";
+import s from "./editorial.module.css";
+import { mediaUrl, formatDate } from "./content";
+
+/** Related articles, rendered on the server so the internal links are in the HTML. */
+export function RelatedArticles({ items = [], lang, BLOG_URL }) {
+	const isAr = lang === "ar";
+	const list = items.filter((a) => a && a.slug && a.title).slice(0, 3);
+	if (!list.length) return null;
+	return (
+		<section className={s.section} aria-labelledby="mz-related-title">
+			<h2 id="mz-related-title" className={s.sectionTitle}>
+				{isAr ? "مقالات ذات صلة" : "Related articles"}
+			</h2>
+			<div className={s.relatedGrid}>
+				{list.map((a) => {
+					const href = `/${lang}/blog/${encodeURIComponent(decodeURIComponentSafe(a.slug))}`;
+					const img = mediaUrl(a.featuredImage, BLOG_URL);
+					return (
+						<a key={a.slug} href={href} className={s.card} data-related="article">
+							<div className={s.cardMedia}>
+								{img ? (
+									<Image
+								unoptimized={Boolean(process.env.BLOG_FIXTURES_DIR)}
+										src={img}
+										alt=""
+										fill
+										sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+										loading="lazy"
+									/>
+								) : null}
+							</div>
+							<div className={s.cardBody}>
+								<h3 className={s.cardTitle}>{a.title}</h3>
+								<p className={s.cardMeta}>
+									{a.readTime ? (
+										<>
+											<Clock width={14} height={14} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} />{" "}
+											{a.readTime} {isAr ? "دقائق قراءة" : "min read"}
+										</>
+									) : null}
+									{a.readTime && a.createdAt ? " · " : null}
+									{a.createdAt ? formatDate(a.createdAt, lang) : null}
+								</p>
+							</div>
+						</a>
+					);
+				})}
+			</div>
+		</section>
+	);
+}
+
+function decodeURIComponentSafe(v) {
+	try {
+		return decodeURIComponent(v);
+	} catch {
+		return v;
+	}
+}
+
+const SAR_RATE = 3.75;
+
+/** Mzar experiences the editor linked to this article (blog.relatedTrips). Hidden when none. */
+export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
+	const isAr = lang === "ar";
+	if (!trips.length) return null;
+	const currency = isSaudi ? (isAr ? "ريال" : "SAR") : isAr ? "دولار" : "USD";
+	return (
+		<section id="related-experiences" className={s.section} aria-labelledby="mz-exp-title">
+			<h2 id="mz-exp-title" className={s.sectionTitle}>
+				{isAr ? "تجارب مزار المرتبطة بهذا المقال" : "Mzar experiences related to this article"}
+			</h2>
+			<div className={s.relatedGrid}>
+				{trips.map((t) => {
+					const raw = Number(t.start_price ?? t.startPrice);
+					const price = Number.isFinite(raw) && raw > 0 ? (isSaudi ? raw : raw / SAR_RATE) : null;
+					return (
+						<a
+							key={t.id}
+							href={`/${lang}/trip-detail/${t.id}`}
+							className={s.card}
+							data-related="experience"
+							data-cta="article"
+							data-position="related-experience"
+							data-service-id={t.id}
+						>
+							<div className={s.cardMedia}>
+								{t.image ? (
+									// Trip images can come from several hosts, so a plain lazy <img>.
+									// eslint-disable-next-line @next/next/no-img-element
+									<img src={t.image} alt="" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+								) : null}
+							</div>
+							<div className={s.cardBody}>
+								<h3 className={s.cardTitle}>{t.name}</h3>
+								<p className={s.cardMeta}>
+									{price ? (
+										<>
+											{isAr ? "ابتداءً من" : "From"} {price.toFixed(0)} {currency}
+										</>
+									) : null}
+									{price && t.duration ? " · " : null}
+									{t.duration || null}
+									{Number(t.rating) > 0 ? (
+										<>
+											{" · "}
+											<Star width={13} height={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", fill: "currentColor" }} />{" "}
+											{t.rating}
+										</>
+									) : null}
+								</p>
+							</div>
+						</a>
+					);
+				})}
+			</div>
+		</section>
+	);
+}
