@@ -36,7 +36,7 @@ export default function HeroSection({ lang , totalResults }) {
 						lineHeight: "1.3",
 					}}
 				>
-				{isAr ? "جميع التجارب" : "All Experiences"}
+				{isAr ? "جولات وتجارب في مكة المكرمة والمدينة المنورة" : "Tours and experiences in Makkah and Madinah"}
 				</h1>
 
 				{/* Description */}

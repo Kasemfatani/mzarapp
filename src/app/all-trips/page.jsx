@@ -27,16 +27,25 @@ function determineLang() {
 	return resolvedLocale;
 }
 
-export function generateMetadata() {
+export function generateMetadata({ searchParams }) {
 	const lang = determineLang();
-
-	if (lang === "ar") {
-		return {
-			title: "جميع التجارب | مزار",
-		};
-	}
+	const isAr = lang === "ar";
+	const city = String(searchParams?.city_id || "");
+	const titles = {
+		"": isAr ? ["جولات وتجارب إثرائية في مكة المكرمة والمدينة المنورة", "احجز جولات مزار المرخّصة في مكة المكرمة والمدينة المنورة: المسجد الحرام، غار حراء، المشاعر المقدسة، جولة الحافلة والمسجد النبوي، بإرشاد بثماني لغات."]
+			: ["Tours and experiences in Makkah and Madinah", "Book Mzar's licensed tours in Makkah and Madinah: the Grand Mosque, the Cave of Hira, the holy sites, the Makkah sightseeing Bus tour and the Prophet's Mosque, with guidance in eight languages."],
+		1: isAr ? ["جولات مكة المكرمة الإثرائية", "جولات مرخّصة في مكة المكرمة: المسجد الحرام، غار حراء، المشاعر المقدسة وجولة معالم مكة بالحافلة، بإرشاد بثماني لغات."]
+			: ["Makkah tours", "Licensed tours in Makkah: the Grand Mosque, the Cave of Hira, the holy sites and the Makkah sightseeing Bus tour, with guidance in eight languages."],
+		2: isAr ? ["جولات المدينة المنورة الإثرائية", "جولات مرخّصة في المدينة المنورة: المسجد النبوي، دروب الهجرة الأولى ومواقع غزوة أحد، بإرشاد بثماني لغات."]
+			: ["Madinah tours", "Licensed tours in Madinah: the Prophet's Mosque, the first migration paths and the Uhud battle sites, with guidance in eight languages."],
+	};
+	const [title, description] = titles[city] || titles[""];
+	const filtered = Object.keys(searchParams || {}).some((k) => !["city_id", "promo_code", "partner_id"].includes(k));
 	return {
-		title: "All Experiences | Mzar",
+		title: `${title} | ${isAr ? "مزار" : "Mzar"}`,
+		description,
+		// Search and filter combinations are not separate pages for search engines.
+		...(filtered ? { robots: { index: false, follow: true } } : {}),
 	};
 }
 
