@@ -15,6 +15,7 @@ import { cache } from "react";
 import { experienceUrl } from "@/lib/experiences";
 import TripTrust from "@/components/site/TripTrust";
 import ExperienceReviews from "@/components/site/ExperienceReviews";
+import ExperienceTemplate from "@/components/experience/ExperienceTemplate";
 
 import { getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { getServerLocale } from "@/lib/localeServer";
@@ -326,6 +327,22 @@ export const revalidate = 300;
 // 	// Add more: 12: () => import("@/components/data/paths/another").then(m => m.default),
 // };
 
+// Same kind first, then same city, for the "you may also like" row.
+async function getRelatedExperiences(lang, data) {
+	try {
+		const res = await fetch(`${API_BASE_URL_NEW}/landing/packages/list`, { headers: { lang }, next: { revalidate: 600 } });
+		if (!res.ok) return [];
+		const json = await res.json();
+		const all = Array.isArray(json?.data) ? json.data : [];
+		return all
+			.filter((p) => p && p.id !== data.id && Number(p.is_available) === 1)
+			.sort((x, y) => (y.type === data.type) - (x.type === data.type) || (y.city_id === data.city_id) - (x.city_id === data.city_id))
+			.slice(0, 3);
+	} catch {
+		return [];
+	}
+}
+
 export default async function TourPage({ params }) {
 	const { id } = params;
 	if (!id) return notFound();
@@ -478,40 +495,16 @@ export default async function TourPage({ params }) {
 					tripData={data}
 				/>
 			)}
-			{/* Save promo_code (if present) to localStorage on client */}
 			{data.id === 88 && <HaramPromoSaver />}
-			{/* <WhatsAppBookingRedirect /> */}
-			<HeroWithInfo lang={lang} data={data} isSaudi={isSaudi} />
-			<SummaryCard lang={lang} data={data} />
-			{/* <HighlightsSection lang={lang} data={data} />
-			<AboutSection lang={lang} data={data} />
-			{data.consists > 0 && data.unconsists > 0 && (
-				<InclusionsSection lang={lang} data={data} />
-			)} */}
-			<LazyTopSections lang={lang} data={data} />
-
-			<LazyBottomSections lang={lang} data={data} />
-
-			<TripSeoSection id={id} lang={lang} />
-			<ExperienceReviews
-				id={id}
+			{/* Unified experience template (all experiences without a custom booking page). */}
+			<ExperienceTemplate
+				data={data}
 				lang={lang}
-				name={seoContent?.name || data.name}
-				url={getTripDetailUrl(lang, id)}
-				image={data.image ? getAbsoluteShareImageUrl(data.image) : undefined}
+				isSaudi={isSaudi}
+				seo={seoContent}
+				related={await getRelatedExperiences(lang, data)}
+				canonical={getTripDetailUrl(lang, id)}
 			/>
-			<TripTrust lang={lang} />
-
-			{/* {data.locations && <Destinations lang={lang} data={data} />}
-			{data.tentatives && data.tentatives.length > 0 && (
-				<TimelineSection lang={lang} data={data} />
-			)} */}
-			{/* 			
-			{data.map_image && <MapSection lang={lang} data={data} />}
-			{Array.isArray(data.assimply_points) &&
-				data.assimply_points.length > 0 && (
-					<MultipleMap lang={lang} data={data} />
-				)} */}
 		</div>
 	);
 }

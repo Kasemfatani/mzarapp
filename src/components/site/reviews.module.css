@@ -5,6 +5,17 @@
 	font-family: var(--font-editorial, var(--font-readex)), var(--font-readex), system-ui, sans-serif;
 	color: #22302c;
 }
+.embedded {
+	margin: 48px 0 0;
+}
+.embedded .list {
+	grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 760px) {
+	.embedded .list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
 .title {
 	margin: 0 0 16px;
 	font-size: clamp(22px, calc(22px + 6 * (100vw - 360px) / 920), 28px);

@@ -30,7 +30,7 @@ function Stars({ value, size = 16 }) {
  * Real customer reviews of an experience: the average and count of every customer star rating, and the
  * written reviews an admin approved. Nothing is shown (and no markup is emitted) when there are none.
  */
-export default async function ExperienceReviews({ id, lang = "ar", name, url, image }) {
+export default async function ExperienceReviews({ id, lang = "ar", name, url, image, embedded = false }) {
 	const data = await getReviews(id, lang);
 	if (!data || !data.count || !data.average) return null;
 	const isAr = lang === "ar";
@@ -70,7 +70,7 @@ export default async function ExperienceReviews({ id, lang = "ar", name, url, im
 	};
 
 	return (
-		<section className={s.wrap} dir={isAr ? "rtl" : "ltr"} aria-labelledby={`reviews-${id}`} id="reviews">
+		<section className={embedded ? s.embedded : s.wrap} dir={isAr ? "rtl" : "ltr"} aria-labelledby={`reviews-${id}`} id="reviews">
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 			<h2 id={`reviews-${id}`} className={s.title}>
 				{isAr ? "آراء ضيوف التجربة" : "What guests say"}
