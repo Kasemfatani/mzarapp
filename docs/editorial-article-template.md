@@ -71,7 +71,7 @@ Every body image opens in a lightbox; images are lazy-loaded. The hero uses `nex
 
 ## SEO
 
-Unchanged: URL, canonical, robots, meta title/description, server rendering, FAQPage schema. Improved: BlogPosting gets `description`, `url`, `author`/`publisher` pointing at the site-wide Organization `@id`, and no longer emits a broken image URL when an article has no image; OpenGraph gets `article:published_time`/`modified_time` and `siteName`; the BreadcrumbList names match the visible breadcrumbs; related articles and experiences are now server-rendered links. hreflang still needs the translated slug from the API (existing TODO).
+Unchanged: URL, canonical, robots, meta title/description, server rendering, FAQPage schema. Improved: BlogPosting gets `description`, `url`, `author`/`publisher` pointing at the site-wide Organization `@id`, and no longer emits a broken image URL when an article has no image; OpenGraph gets `article:published_time`/`modified_time` and `siteName`; the BreadcrumbList names match the visible breadcrumbs; related articles and experiences are now server-rendered links. hreflang comes from the API field `alternates` (backend PR #3), with x-default pointing at the Arabic version.
 
 ## Analytics (dataLayer)
 

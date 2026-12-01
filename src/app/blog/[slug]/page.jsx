@@ -93,6 +93,26 @@ function descriptionFromContent(data) {
 	return text.length > 155 ? `${text.slice(0, 152).replace(/\s+\S*$/, "")}…` : text;
 }
 
+// { ar: url, en: url, "x-default": url } when the article has translations.
+function hreflang(lang, canonical, alternates) {
+	const list = Array.isArray(alternates) ? alternates : [];
+	const map = { [lang]: canonical };
+	for (const a of list) {
+		if (!a || !a.lang || !a.url || a.lang === lang) continue;
+		try {
+			const u = new URL(a.url);
+			const parts = u.pathname.split("/").filter(Boolean);
+			const slug = parts[parts.length - 1];
+			map[a.lang] = `${SITE_URL}/${a.lang}/blog/${encodeURIComponent(safeDecode(slug))}`;
+		} catch {
+			// ignore malformed URLs
+		}
+	}
+	if (Object.keys(map).length < 2) return null;
+	map["x-default"] = map.ar || canonical;
+	return map;
+}
+
 // Helper: detect language from slug (Arabic chars => "ar", else "en")
 function getLangFromSlug(slug) {
 	const decoded = safeDecode(slug);
@@ -115,8 +135,8 @@ export async function generateMetadata({ params }) {
 	// Self-referencing canonical on the language-prefixed URL that is actually
 	// served and listed in the sitemap (unprefixed /blog/* only redirects here).
 	const canonical = `${SITE_URL}/${lang}/blog/${encodeSlug(slug)}`;
-	// TODO: when the API exposes the translated article's slug, add
-	// alternates.languages = { ar: ..., en: ..., "x-default": ... } (hreflang).
+	// hreflang from the article's translations (API field `alternates`: [{lang, url}]).
+	const languages = hreflang(lang, canonical, data.alternates);
 	const image = data.featuredImage
 		? `${BLOG_URL.replace(/\/$/, "")}${data.featuredImage}`
 		: undefined;
@@ -124,7 +144,7 @@ export async function generateMetadata({ params }) {
 	return {
 		title,
 		description,
-		alternates: { canonical },
+		alternates: languages ? { canonical, languages } : { canonical },
 		openGraph: {
 			title,
 			description,
