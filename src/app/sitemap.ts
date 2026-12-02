@@ -1,12 +1,28 @@
 import { experiencePath } from "@/lib/experiences";
 import { PLACE_LOCALES } from "@/lib/places";
+import { LOCALES as SITE_LOCALES, isArEnOnlyPath } from "@/i18n/locales";
 import type { MetadataRoute } from "next";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
 export const revalidate = 3600;
 
 const SITE_URL = "https://www.mzarapp.com".replace(/\/$/, "");
-const LOCALES = ["en", "ar"] as const;
+// Every page in the site's seven languages, except articles and short campaigns (Arabic and English only).
+const LOCALES = SITE_LOCALES as readonly string[];
+const BLOG_LOCALES = ["en", "ar"] as const;
+
+function localesFor(path: string): readonly string[] {
+	return isArEnOnlyPath(path) ? BLOG_LOCALES : LOCALES;
+}
+
+// hreflang alternates for one page (path without the language prefix).
+function alternatesFor(path: string) {
+	const p = path === "/" ? "" : path;
+	const languages: Record<string, string> = {};
+	for (const l of localesFor(path)) languages[l] = `${SITE_URL}/${l}${p}`;
+	languages["x-default"] = `${SITE_URL}/ar${p}`;
+	return { languages };
+}
 
 type ChangeFrequency =
 	| "always"
@@ -62,7 +78,7 @@ async function getBlogEntries(): Promise<MetadataRoute.Sitemap> {
 	const seen = new Set<string>();
 	const entries: MetadataRoute.Sitemap = [];
 
-	for (const lang of LOCALES) {
+	for (const lang of BLOG_LOCALES) {
 		try {
 			const res = await fetch(`${BLOG_URL}/api/blogs`, {
 				headers: { lang },
@@ -156,6 +172,7 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 						lastModified: new Date(),
 						changeFrequency: "weekly",
 						priority: 0.8,
+						alternates: alternatesFor(basePath),
 					});
 				}
 			}
@@ -191,6 +208,7 @@ function getFullExperienceEntries(): MetadataRoute.Sitemap {
 					lastModified: new Date(),
 					changeFrequency: "weekly",
 					priority: 0.85,
+					alternates: alternatesFor(basePath),
 				});
 			}
 		}
@@ -230,8 +248,8 @@ async function getPlaceEntries(): Promise<MetadataRoute.Sitemap> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const staticEntries: MetadataRoute.Sitemap = LOCALES.flatMap((locale) =>
-		staticRoutes.map((route) => {
+	const staticEntries: MetadataRoute.Sitemap = staticRoutes.flatMap((route) =>
+		localesFor(route.path).map((locale) => {
 			const localizedPath =
 				route.path === "/" ? `/${locale}` : `/${locale}${route.path}`;
 			return {
@@ -239,6 +257,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 				lastModified: new Date(),
 				changeFrequency: route.changeFrequency,
 				priority: route.priority,
+				alternates: alternatesFor(route.path),
 			};
 		}),
 	);

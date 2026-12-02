@@ -3,8 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { usePathname } from "next/navigation";
 
-const LOCALE_PREFIX_REGEX = /^\/(en|ar)(\/|$)/;
-const DEFAULT_LOCALE = "en";
+import { LOCALE_PREFIX_REGEX, DEFAULT_LOCALE, LOCALES, isLocale, isRtl } from "@/i18n/locales";
 
 export function stripLocalePrefix(pathname) {
 	if (!pathname) {
@@ -50,6 +49,7 @@ export function useCurrentLocale() {
 	return {
 		locale,
 		isAr: locale === "ar",
+		isRtl: isRtl(locale),
 		barePath,
 		localizedHref,
 		getSwitchPath,

@@ -871,3 +871,26 @@ html[data-mz-theme="dark"] header .bg-white.shadow-md :where(a, button, span):no
 		padding: 0 12px;
 	}
 }
+
+/* ---------- Urdu: Jameel Noori Nastaleeq ----------
+   Only Urdu pages use it, so other visitors never download it. It covers the Arabic script only;
+   Latin letters and digits fall back to Readex Pro. Nastaliq needs taller lines. */
+@font-face {
+	font-family: "Mzar Urdu";
+	src: url("/fonts/JameelNooriNastaleeq-Urdu.woff2") format("woff2");
+	font-display: swap;
+	unicode-range: U+0600-06FF, U+200C-200F, U+FD3E-FD3F, U+FDF2, U+FDFA-FDFB, U+FDFD;
+}
+html[lang="ur"] body,
+html[lang="ur"] body :where(*:not(i):not(svg):not(svg *):not(code):not(pre):not([class*="fa-"]):not([data-font="quran"])) {
+	font-family: "Mzar Urdu", var(--font-readex), "ReadexPro", system-ui, sans-serif !important;
+}
+html[lang="ur"] body {
+	line-height: 2;
+}
+html[lang="ur"] :is(h1, h2, h3, h4, h5, h6) {
+	line-height: 1.75 !important;
+}
+html[lang="ur"] :is(p, li, a, button, label, span, small, dd, dt, td, th, input, textarea, select) {
+	line-height: 1.95 !important;
+}

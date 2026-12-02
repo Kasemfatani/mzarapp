@@ -20,6 +20,8 @@ import ScrollToTopOnPageChange from "@/components/ScrollToTopOnPageChange";
 import ContentGuard from "@/components/common/ContentGuard";
 import localFont from "next/font/local";
 import { getServerLocale } from "@/lib/localeServer";
+import { LOCALES, LOCALE_META, isArEnOnlyPath, pick } from "@/i18n/locales";
+import { LocaleProvider } from "@/i18n/LocaleContext";
 
 
 const readex = localFont({
@@ -43,25 +45,42 @@ const camel = localFont({
 	preload: true,
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-	
-	const lang = getServerLocale();
+const SITE_META = {
+	title: {
+		ar: "مزار: رحلتك إلى أعماق التاريخ والثقافة",
+		en: "Mzar: Your Journey into the Depths of History and Spirituality",
+		fr: "Mzar : votre voyage au cœur de l'histoire et de la spiritualité",
+		tr: "Mzar: Tarihin ve maneviyatın derinliklerine yolculuğunuz",
+		ur: "مزار: تاریخ اور روحانیت کی گہرائیوں میں آپ کا سفر",
+		ms: "Mzar: Perjalanan anda ke dalam sejarah dan kerohanian",
+		ru: "Mzar: ваше путешествие в глубины истории и духовности",
+	},
+	description: {
+		ar: "مزار منصة سعودية مرخّصة لجولات إثرائية في مكة المكرمة والمدينة المنورة: المسجد الحرام والمسجد النبوي والمشاعر المقدسة والمعالم التاريخية، بإرشاد متعدد اللغات وتطبيق يرافقك أثناء الزيارة.",
+		en: "Mzar is a licensed Saudi platform for guided enrichment tours in Makkah and Madinah: the Grand Mosque, the Prophet's Mosque, the holy sites and historic landmarks, with multilingual guidance and an app that accompanies your visit.",
+		fr: "Mzar est une plateforme saoudienne agréée de visites guidées à La Mecque et à Médine : la Grande Mosquée, la Mosquée du Prophète, les lieux saints et les sites historiques, avec un guidage multilingue et une application qui vous accompagne pendant la visite.",
+		tr: "Mzar, Mekke ve Medine'de rehberli zenginleştirici turlar sunan lisanslı bir Suudi platformudur: Mescid-i Haram, Mescid-i Nebevî, kutsal mekânlar ve tarihî yerler; çok dilli rehberlik ve ziyaretiniz boyunca size eşlik eden bir uygulama ile.",
+		ur: "مزار مکہ مکرمہ اور مدینہ منورہ میں رہنمائی کے ساتھ معلوماتی دوروں کا لائسنس یافتہ سعودی پلیٹ فارم ہے: مسجد الحرام، مسجد نبوی، مقدس مقامات اور تاریخی مقامات، کثیر لسانی رہنمائی اور ایک ایپ کے ساتھ جو زیارت کے دوران آپ کے ساتھ رہتی ہے۔",
+		ms: "Mzar ialah platform Saudi berlesen untuk lawatan berpanduan di Makkah dan Madinah: Masjidil Haram, Masjid Nabawi, tempat-tempat suci dan tapak bersejarah, dengan panduan pelbagai bahasa dan aplikasi yang menemani lawatan anda.",
+		ru: "Mzar — лицензированная саудовская платформа познавательных экскурсий по Мекке и Медине: Заповедная мечеть, Мечеть Пророка, священные места и исторические достопримечательности, с многоязычным сопровождением и приложением, которое помогает во время визита.",
+	},
+	siteName: { ar: "مزار", en: "Mzar", fr: "Mzar", tr: "Mzar", ur: "مزار", ms: "Mzar", ru: "Mzar" },
+};
 
+export async function generateMetadata(): Promise<Metadata> {
+	const lang = getServerLocale();
 	const siteUrl = process.env.APP_URL || "https://www.mzarapp.com/";
 
-	// Self canonical + hreflang (ar/en/x-default) for every page that does not set its own.
+	// Self canonical + hreflang for every page that does not set its own.
 	// Pages with language-specific URLs (blog articles) override `alternates` in their own metadata.
 	const base = "https://www.mzarapp.com";
 	const rawPath = headers().get("x-pathname") || "/";
 	const path = rawPath === "/" ? "" : rawPath.replace(/\/$/, "");
-	const alternates = {
-		canonical: `${base}/${lang}${path}`,
-		languages: {
-			ar: `${base}/ar${path}`,
-			en: `${base}/en${path}`,
-			"x-default": `${base}/ar${path}`,
-		},
-	};
+	const pageLocales = isArEnOnlyPath(rawPath) ? ["ar", "en"] : LOCALES;
+	const languages: Record<string, string> = {};
+	for (const l of pageLocales) languages[l] = `${base}/${l}${path}`;
+	languages["x-default"] = `${base}/ar${path}`;
+	const alternates = { canonical: `${base}/${lang}${path}`, languages };
 
 	// Public pages may be quoted in full by search and answer engines (spec §22.6). Pages that must not be
 	// indexed set their own `robots` (booking/success layouts), which replaces this default.
@@ -71,60 +90,24 @@ export async function generateMetadata(): Promise<Metadata> {
 		googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" as const, "max-video-preview": -1 },
 	};
 
-	return lang === "ar"
-		? {
-				alternates,
-				robots,
-				title: "مزار: رحلتك إلى أعماق التاريخ و الثقافه",
-				keywords:
-					"مزار, مزارات, رحلات سياحية, رحلات دينية, الخضارة الإسلامية, المعالم المشهورة, إرشاد سياحي, وسيلة مواصلات, برامج سياحية, الأماكن المقدسة, تطبيق سياحي",
-				description:
-					"مزار هو تطبيق مبتكر يقدم تجربة استثنائية لاستكشاف المعالم الدينية والتاريخية والثقافية في مكة المكرمة. اختر من بين أربعة مسارات مميزة، واستمتع بخدمة الإثراء المعرفي الصوتي والنصي بـ8 لغات، مع تخطيط سهل ومريح لرحلتك الروحانية",
-				openGraph: {
-					title: "مزار: رحلتك إلى أعماق التاريخ و الثقافه",
-					description:
-						"مزار هو تطبيق مبتكر يقدم تجربة استثنائية لاستكشاف المعالم الدينية والتاريخية والثقافية في مكة المكرمة. اختر من بين أربعة مسارات مميزة، واستمتع بخدمة الإثراء المعرفي الصوتي والنصي بـ8 لغات، مع تخطيط سهل ومريح لرحلتك الروحانية",
-					url: "https://www.mzarapp.com",
-					siteName: "مزار",
-					images: [
-						{
-							url: `${siteUrl}share.png`,
-							width: 1200,
-							height: 630,
-							alt: "مزار - واجهة ومسار",
-						},
-					],
-					type: "website",
-					locale: "ar_SA",
-				},
-			}
-		: {
-				alternates,
-				robots,
-				title: "Mzar: Your Journey into the Depths of History and Spirituality",
-				keywords:
-					"Mzar, Mazar, Religious Tourism, Islamic Civilization, Famous Landmarks, Tourist Guide, Transportation, Tour Programs, Holy Places, Tourism App",
-				description:
-					"Mzar is an innovative app offering an exceptional experience to explore religious, historical, and cultural landmarks in Mecca. Choose from four unique routes, enjoy audio and text enrichment in 8 languages, and plan your spiritual journey easily.",
-				openGraph: {
-					title:
-						"Mzar: Your Journey into the Depths of History and Spirituality",
-					description:
-						"Mzar is an innovative app offering an exceptional experience to explore religious, historical, and cultural landmarks in Mecca. Choose from four unique routes, enjoy audio and text enrichment in 8 languages, and plan your spiritual journey easily.",
-					url: "https://www.mzarapp.com",
-					siteName: "Mzar",
-					images: [
-						{
-							url: `${siteUrl}share.png`,
-							width: 1200,
-							height: 630,
-							alt: "Mzar - A destination and path",
-						},
-					],
-					type: "website",
-					locale: "en_US",
-				},
-			};
+	const title = pick(lang, SITE_META.title);
+	const description = pick(lang, SITE_META.description);
+	return {
+		alternates,
+		robots,
+		title,
+		description,
+		openGraph: {
+			title,
+			description,
+			url: "https://www.mzarapp.com",
+			siteName: pick(lang, SITE_META.siteName),
+			images: [{ url: `${siteUrl}share.png`, width: 1200, height: 630, alt: pick(lang, SITE_META.siteName) }],
+			type: "website",
+			locale: LOCALE_META[lang as keyof typeof LOCALE_META]?.og || "en_US",
+			alternateLocale: pageLocales.filter((l) => l !== lang).map((l) => LOCALE_META[l as keyof typeof LOCALE_META].og),
+		},
+	};
 }
 
 // Landing pages that have their own footer (same list as the old LazyFooter).
@@ -142,13 +125,10 @@ export default function RootLayout({
 	
 
 	const lang = getServerLocale() || "en"; // Default to 'en' if locale detection fails
-	// Landmark pages in the app's other languages: the document language is the page's language.
-	const contentLang = (headers().get("x-locale") || "").match(/^(ur|tr|ms|fr|ru|so|bn|de|am)$/)?.[0] || lang;
 
 	return (
 		<html
-			lang={contentLang}
-			dir={contentLang === "ur" ? "rtl" : contentLang !== lang ? "ltr" : undefined}
+			lang={lang}
 			id="root"
 			className={`${readex.variable} ${handicrafts.variable} ${camel.variable}`}
 			suppressHydrationWarning={true}
@@ -210,6 +190,7 @@ export default function RootLayout({
 						style={{ display: "none", visibility: "hidden" }}
 					></iframe>
 				</noscript>
+				<LocaleProvider locale={lang}>
 				<Header />
 				<Toaster position="top-center" />
 				<TrackingScripts />
@@ -217,8 +198,9 @@ export default function RootLayout({
 				<DeferredCssLinks />
 				{children}
 				{showSiteFooter(headers().get("x-pathname") || "/") ? (
-					<SiteFooter lang={lang === "ar" ? "ar" : "en"} />
+					<SiteFooter lang={lang} />
 				) : null}
+				</LocaleProvider>
 			</body>
 		</html>
 	);

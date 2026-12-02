@@ -14,7 +14,7 @@ const MAX_FEATURED = 8;
 
 export async function generateMetadata({ searchParams }) {
 	const lang = placeLang();
-	const brand = lang === "ar" ? "مزار" : "Mzar";
+	const brand = lang === "ar" || lang === "ur" ? "مزار" : "Mzar";
 	const title = `${g("guideTitle", lang)} | ${brand}`;
 	const description = `${g("tagline", lang)}. ${g("heroText", lang)}`;
 	const languages = Object.fromEntries(PLACE_LOCALES.map((l) => [l, `${SITE}/${l}/places`]));
@@ -43,7 +43,7 @@ function pickFeatured(places) {
 export default async function PlacesGuidePage({ searchParams }) {
 	const lang = placeLang();
 	const rtl = RTL_LOCALES.includes(lang);
-	const sl = lang === "ar" || lang === "ur" ? "ar" : "en"; // site pages exist in ar/en
+	const sl = lang; // the site exists in every guide language
 	const all = ((await getPlaces(lang)) || []).filter((p) => p && p.slug && p.name);
 	const packages = await getPackages(sl);
 
@@ -230,7 +230,7 @@ export default async function PlacesGuidePage({ searchParams }) {
 											<span className={s.expName}>{e.name}</span>
 											<span className={s.expMeta}>
 												{g("stopsN", lang, { n: stops.get(e.id) })}
-												{Number(e.start_price) > 0 ? ` · ${sl === "ar" ? "يبدأ من" : "From"} ${Math.round(Number(e.start_price))} ${sl === "ar" ? "ريال" : "SAR"}` : ""}
+												{Number(e.start_price) > 0 ? ` · ${t("from", lang)} ${Math.round(Number(e.start_price))} ${t("currency", lang)}` : ""}
 											</span>
 											<span className={s.expCta}>{g("expView", lang)}</span>
 										</span>

@@ -12,8 +12,9 @@ import { getArticlesAbout, getPackages, getPlace, getPlaces, placeLang } from "@
 export const revalidate = 1800;
 const SITE = "https://www.mzarapp.com";
 
+// The whole site now exists in every guide language.
 function siteLang(lang) {
-	return lang === "ar" || lang === "ur" ? "ar" : "en";
+	return lang;
 }
 
 function esc(s) {
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }) {
 	const place = await getPlace(params.slug, lang);
 	if (!place) return {};
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
-	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" ? "مزار" : "Mzar"}`;
+	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" || lang === "ur" ? "مزار" : "Mzar"}`;
 	const description = plainDescription(place);
 	const languages = Object.fromEntries(
 		(place.languages || []).filter((l) => PLACE_LOCALES.includes(l)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
