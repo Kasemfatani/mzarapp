@@ -14,6 +14,7 @@ export function stripLocalePrefix(pathname) {
 	return pathname.replace(LOCALE_PREFIX_REGEX, "/").replace(/\/$/, "") || "/";
 }
 
+/** @returns {string} */
 export function getServerLocale() {
 	const reqHeaders = headers();
 	const headerLocale = reqHeaders.get("x-locale");
