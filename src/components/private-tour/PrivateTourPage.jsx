@@ -13,7 +13,7 @@ const STORAGE_KEY = "path.selection";
 
 const localDate = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
+export default function PrivateTourPage({ lang = "en", trip, bookingData, bookingOnly = false }) {
   const t = copy[lang === "ar" ? "ar" : "en"];
   const isAr = lang === "ar";
   const [date, setDate] = useState("");
@@ -174,5 +174,9 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
       </fieldset>
     </form> : <p className="error">{t.unavailableBooking}</p>}
   </>;
+  if (bookingOnly) {
+    // Booking form only, inside the unified experience page.
+    return <div lang={lang} dir={isAr ? "rtl" : "ltr"} className={`private-tour-page${isAr ? "" : " english"}`}><aside id="booking">{booking}</aside></div>;
+  }
   return <PrivateTourLayout locale={lang} vehicle={vehicle} vehicleOptions={vehicleOptions} faqItems={faqItems} booking={booking} priceWithTicket={startingPrice} people={people} total={pricing.total} />;
 }

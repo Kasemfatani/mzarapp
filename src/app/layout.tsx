@@ -17,6 +17,7 @@ import TrackingScripts from "@/components/TrackingScripts";
 import AttributionCapture from "@/components/AttributionCapture";
 import DeferredCssLinks from "@/components/DeferredCssLinks"; // ADD
 import ScrollToTopOnPageChange from "@/components/ScrollToTopOnPageChange";
+import ContentGuard from "@/components/common/ContentGuard";
 import localFont from "next/font/local";
 import { getServerLocale } from "@/lib/localeServer";
 
@@ -197,6 +198,7 @@ export default function RootLayout({
 			</head>
 			<body className={`w-full ${editorialFont.variable}`} suppressHydrationWarning={true}>
 				<ScrollToTopOnPageChange />
+				<ContentGuard />
 				<noscript>
 					<iframe
 						src="https://www.googletagmanager.com/ns.html?id=GTM-WS294KJ"

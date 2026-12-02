@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Printer, AArrowDown, AArrowUp } from "lucide-react";
+import { ArrowUp, AArrowDown, AArrowUp } from "lucide-react";
 import { pushDataLayer } from "@/lib/analytics";
 import s from "./editorial.module.css";
 
@@ -68,7 +68,7 @@ export function ProgressAndTop({ isAr }) {
 	);
 }
 
-/** Font size (A− / A+) and print. The scale is a CSS variable on the article root. */
+/** Font size (A− / A+). The scale is a CSS variable on the article root. */
 export function ReadingControls({ isAr, rootId }) {
 	const [scale, setScale] = useState(1);
 
@@ -109,17 +109,6 @@ export function ReadingControls({ isAr, rootId }) {
 				aria-label={isAr ? "تكبير حجم الخط" : "Increase text size"}
 			>
 				<AArrowUp aria-hidden="true" />
-			</button>
-			<button
-				type="button"
-				className={s.iconBtn}
-				onClick={() => {
-					pushDataLayer({ event: "article_print" });
-					window.print();
-				}}
-				aria-label={isAr ? "طباعة المقال" : "Print article"}
-			>
-				<Printer aria-hidden="true" />
 			</button>
 		</div>
 	);

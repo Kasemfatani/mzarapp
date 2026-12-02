@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import EditorialArticle from "@/components/editorial/EditorialArticle";
+import PlaceExtras from "@/components/places/PlaceExtras";
 import { BLOG_URL } from "@/lib/apiConfig";
 import { CITY_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placePath, t } from "@/lib/places";
 import { getArticlesAbout, getPackages, getPlace, getPlaces, placeLang } from "@/components/places/data";
@@ -75,6 +76,17 @@ export async function generateMetadata({ params }) {
 	};
 }
 
+// Questions answered only from the landmark's own data (location, timing, the routes that visit it).
+function placeFaq(place, lang, city, trips) {
+	const name = place.name;
+	const out = [];
+	if (city) out.push({ q: t("qWhere", lang, { name }), a: t("aWhere", lang, { name, city }) });
+	if (place.best_time_visit) out.push({ q: t("qBest", lang, { name }), a: String(place.best_time_visit) });
+	if (place.stay_duration) out.push({ q: t("qStay", lang, { name }), a: String(place.stay_duration) });
+	if (trips.length) out.push({ q: t("qTour", lang, { name }), a: t("aTour", lang, { trips: trips.map((x) => x.name).join(lang === "ar" || lang === "ur" ? "، " : ", ") }) });
+	return out;
+}
+
 export default async function PlacePage({ params }) {
 	const lang = placeLang();
 	const [place, places] = await Promise.all([getPlace(params.slug, lang), getPlaces(lang)]);
@@ -104,7 +116,8 @@ export default async function PlacePage({ params }) {
 		featuredImage: place.images?.[0] || null,
 		caption: city ? `${place.name} — ${city}` : place.name,
 		bodyHtml: html,
-		faq: [],
+		faq: placeFaq(place, lang, city, trips),
+		faqTitle: t("faqTitle", lang),
 	};
 
 	const relatedSections = [
@@ -122,6 +135,14 @@ export default async function PlacePage({ params }) {
 	];
 
 	const jsonLd = [
+		...(blog.faq.length
+			? [{
+					"@context": "https://schema.org",
+					"@type": "FAQPage",
+					inLanguage: lang,
+					mainEntity: blog.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+				}]
+			: []),
 		{
 			"@context": "https://schema.org",
 			"@type": "TouristAttraction",
@@ -155,6 +176,8 @@ export default async function PlacePage({ params }) {
 				BLOG_URL={BLOG_URL}
 				canonical={canonical}
 				trips={trips}
+				tripsInBody
+				afterBody={<PlaceExtras trips={trips} lang={lang} siteLang={sl} />}
 				dir={RTL_LOCALES.includes(lang) ? "rtl" : "ltr"}
 				homeHref={`/${sl}`}
 				crumbParent={{ href: `/${lang}/places`, label: t("placesShort", lang), home: t("home", lang) }}

@@ -83,6 +83,13 @@ export function middleware(request: NextRequest) {
 			redirectUrl.hash = "booking";
 			return NextResponse.redirect(redirectUrl, 307);
 		}
+		// Older stand-alone copies of the same experiences -> the one experience page (one site, one URL).
+		const legacyMatch = pathname.match(/^\/(en|ar)\/(haram|mashair)\/?$/);
+		if (legacyMatch) {
+			const legacyUrl = request.nextUrl.clone();
+			legacyUrl.pathname = experiencePath(legacyMatch[2] === "haram" ? 88 : 45, locale);
+			return NextResponse.redirect(legacyUrl, 301);
+		}
 		// Old numeric experience URLs -> readable ones (permanent, same for every visitor).
 		const tripMatch = pathname.match(/^\/(en|ar)\/trip-detail\/(\d+)\/?$/);
 		if (tripMatch && experienceSlug(tripMatch[2])) {
@@ -149,6 +156,8 @@ export function middleware(request: NextRequest) {
 	if (/^\/book-haram\/?$/.test(pathname)) {
 		redirectUrl.pathname = experiencePath(88, locale);
 		redirectUrl.hash = "booking";
+	} else if (/^\/(haram|mashair)\/?$/.test(pathname)) {
+		redirectUrl.pathname = experiencePath(pathname.includes("haram") ? 88 : 45, locale);
 	} else if (bareTrip) {
 		redirectUrl.pathname = experiencePath(bareTrip[1], locale);
 	} else {

@@ -75,12 +75,12 @@ function InlineCta({ isAr, slug, href }) {
 	);
 }
 
-function Faq({ items, isAr }) {
+function Faq({ items, isAr, title }) {
 	if (!items.length) return null;
 	return (
 		<section id="faq" className={s.section} aria-labelledby="mz-faq-title">
 			<h2 id="mz-faq-title" className={s.sectionTitle}>
-				{isAr ? "أسئلة شائعة" : "Frequently asked questions"}
+				{title || (isAr ? "أسئلة شائعة" : "Frequently asked questions")}
 			</h2>
 			<div className={s.faq}>
 				{items.map((f, i) => (
@@ -168,6 +168,8 @@ export default function EditorialArticle({
 	dir = null, // "rtl" | "ltr" override for languages other than ar/en
 	relatedSections = null, // [{ title, items: [{ href, title, image, meta }] }] instead of related articles
 	countView = true,
+	afterBody = null, // extra block after the text, before the FAQ (landmark pages: routes + app features)
+	tripsInBody = false, // afterBody already lists the experiences (with id="related-experiences")
 }) {
 	const isAr = lang === "ar";
 	// Booking pages exist in ar/en only: links from other languages go to the nearest of the two.
@@ -180,7 +182,7 @@ export default function EditorialArticle({
 
 	const faq = Array.isArray(blog.faq) ? blog.faq.filter((f) => f && f.q && f.a) : [];
 	const tocItems = faq.length
-		? [...toc, { id: "faq", label: isAr ? "أسئلة شائعة" : "Frequently asked questions" }]
+		? [...toc, { id: "faq", label: blog.faqTitle || (isAr ? "أسئلة شائعة" : "Frequently asked questions") }]
 		: toc;
 
 	// Intro: the subtitle, else the excerpt — skipped when it just repeats the opening paragraph.
@@ -197,7 +199,7 @@ export default function EditorialArticle({
 	const views = formatCount(blog.views, lang);
 	const hero = mediaUrl(blog.featuredImage, BLOG_URL);
 	const category = typeof blog.category === "string" ? blog.category : blog.category?.name;
-	const hasTrips = trips.length > 0;
+	const hasTrips = trips.length > 0 || tripsInBody;
 
 	return (
 		<article
@@ -292,7 +294,9 @@ export default function EditorialArticle({
 							) : null}
 						</div>
 
-						<Faq items={faq} isAr={isAr} />
+						{afterBody}
+
+						<Faq items={faq} isAr={isAr} title={blog.faqTitle} />
 
 						<div className={`${s.shareEnd} ${s.noPrint}`}>
 							<strong>{isAr ? "شارك المقال" : "Share this article"}</strong>
@@ -312,7 +316,7 @@ export default function EditorialArticle({
 					) : null}
 				</div>
 
-				<RelatedExperiences trips={trips} lang={siteLang} isSaudi={isSaudi} />
+				{tripsInBody ? null : <RelatedExperiences trips={trips} lang={siteLang} isSaudi={isSaudi} />}
 				{relatedSections
 					? relatedSections.map((sec, i) => <RelatedLinks key={i} index={i} {...sec} />)
 					: <RelatedArticles items={related} lang={lang} BLOG_URL={BLOG_URL} />}

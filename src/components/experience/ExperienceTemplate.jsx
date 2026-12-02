@@ -41,7 +41,7 @@ const list = (a) => (Array.isArray(a) ? a.filter((x) => x && (x.title || x.name)
  * places, inclusions, meeting point, practical info, cancellation, reviews, FAQ, related, trust.
  * Server-rendered; the booking button leads to the experience's existing booking flow.
  */
-export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = true, seo, related = [], canonical }) {
+export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = true, seo, related = [], canonical, booking = null, meetingText = null }) {
 	const isAr = lang === "ar";
 	const c = COPY[isAr ? "ar" : "en"];
 	const kind = KIND[Number(data.type)] || "private";
@@ -50,7 +50,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	const price = money(data.start_price, isSaudi, lang);
 	const oldPrice = Number(data.old_price) > Number(data.start_price) * 1.01 ? money(data.old_price, isSaudi, lang) : null;
 	const currency = c.currency[isSaudi ? "SAR" : "USD"];
-	const href = bookingHref(data, lang);
+	const href = booking ? "#booking" : bookingHref(data, lang);
 	const available = Number(data.is_available) === 1;
 
 	const headers = list(data.headers);
@@ -71,7 +71,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	const images = [data.image, ...locations.map((l) => l.image)].filter(Boolean).slice(0, 5);
 	const facts = [
 		data.duration ? { Icon: Clock, label: c.facts.duration, value: cleanLine(data.duration) } : null,
-		startTime(data.trip_start_from, lang) && kind !== "bus" ? { Icon: CalendarClock, label: c.facts.start, value: startTime(data.trip_start_from, lang) } : null,
+		startTime(data.trip_start_from, lang) && kind === "private" ? { Icon: CalendarClock, label: c.facts.start, value: startTime(data.trip_start_from, lang) } : null,
 		{
 			Icon: Users,
 			label: c.facts.group,
@@ -122,7 +122,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 				))}
 			</ul>
 			{available ? (
-				<a className={s.bookBtn} href={href} data-cta="experience" data-position={id === "booking" ? "card" : "card-mobile"} data-service-id={data.id}>
+				<a className={s.bookBtn} href={href} data-cta="experience" data-position="card" data-service-id={data.id}>
 					{c.book}
 				</a>
 			) : (
@@ -169,7 +169,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 				) : null}
 
 				<div className={s.layout}>
-					<div className={s.main}>
+					<div className={s.top}>
 						<header className={s.head}>
 							<span className={s.badge}>{c.badge[kind]}</span>
 							<h1 className={s.title}>{name}</h1>
@@ -195,13 +195,19 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 							))}
 						</ul>
 
-						{/* Mobile: booking card right after the key facts */}
-						<div className={s.mobileCard}>
-							<BookingCard id="booking-mobile" />
-							<div className={s.trustWrap} style={{ marginTop: 12 }}>
+					</div>
+
+					{/* One booking block: beside the content on desktop, right after the key facts on phones. */}
+					<aside className={s.side} aria-label={c.book}>
+						<div className={s.sticky}>
+							{booking || <BookingCard id="booking" />}
+							<div className={s.trustWrap}>
 								<TrustBar lang={lang} />
 							</div>
 						</div>
+					</aside>
+
+					<div className={s.rest}>
 
 						{highlights.length || headers.length ? (
 							<section className={s.section} aria-labelledby="why">
@@ -329,7 +335,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 							<h2 id="meeting" className={s.h2}>
 								{c.meetingTitle}
 							</h2>
-							<p className={s.text}>{c.meetingText[kind]}</p>
+							<p className={s.text}>{meetingText || c.meetingText[kind]}</p>
 							{data.map_image ? (
 								<figure className={s.map}>
 									<Image src={data.map_image} alt={`${c.routeMap}: ${name}`} width={1200} height={700} sizes="(min-width: 1000px) 760px, 100vw" loading="lazy" style={{ width: "100%", height: "auto" }} />
@@ -379,15 +385,6 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 							</section>
 						) : null}
 					</div>
-
-					<aside className={s.side} aria-label={c.book}>
-						<div className={s.sticky}>
-							<BookingCard id="booking" />
-							<div className={s.trustWrap}>
-								<TrustBar lang={lang} />
-							</div>
-						</div>
-					</aside>
 				</div>
 
 				{related.length ? (

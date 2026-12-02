@@ -740,3 +740,30 @@ body {
 :where(html[lang="ar"]) :where(h1, h2, h3, h4) {
 	font-feature-settings: "salt" 1;
 }
+
+/* Content protection: no selecting, long-press copy or image dragging (form fields excepted). */
+:where(body) {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+:where(body) :where(img, svg, video) {
+	-webkit-user-drag: none;
+	user-drag: none;
+}
+:where(input, textarea, select, [contenteditable]) {
+	-webkit-user-select: text;
+	user-select: text;
+	-webkit-touch-callout: default;
+}
+@media print {
+	body > * {
+		display: none !important;
+	}
+	body::after {
+		content: "mzarapp.com";
+		display: block;
+		padding: 40px;
+		font-size: 18px;
+	}
+}

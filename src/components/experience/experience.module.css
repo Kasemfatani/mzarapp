@@ -94,39 +94,66 @@
 	}
 }
 
-/* Layout */
+/* Layout: top (title + facts), side (booking), rest (details).
+   Phones: top, booking, details. Desktop: booking column beside both. */
 .layout {
 	display: grid;
-	gap: 32px;
+	gap: 28px;
 	margin-top: 26px;
 	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "top" "side" "rest";
 }
-@media (min-width: 1000px) {
-	.layout {
-		grid-template-columns: minmax(0, 1fr) 360px;
-		gap: 48px;
-	}
-}
-.main {
+.top {
+	grid-area: top;
 	min-width: 0;
 	max-width: 760px;
 }
-.side {
-	display: none;
+.rest {
+	grid-area: rest;
+	min-width: 0;
+	max-width: 760px;
 }
-@media (min-width: 1000px) {
-	.side {
-		display: block;
-	}
-	.mobileCard {
-		display: none;
-	}
+.rest > :first-child {
+	margin-top: 0;
+}
+.side {
+	grid-area: side;
+	min-width: 0;
 }
 .sticky {
-	position: sticky;
-	top: 160px;
 	display: grid;
 	gap: 16px;
+}
+@media (min-width: 1000px) {
+	.layout {
+		grid-template-columns: minmax(0, 1fr) 380px;
+		grid-template-rows: auto 1fr;
+		grid-template-areas: "top side" "rest side";
+		column-gap: 48px;
+		row-gap: 0;
+	}
+	.rest {
+		padding-top: 44px;
+	}
+	.sticky {
+		position: sticky;
+		top: 160px;
+	}
+}
+/* Embedded booking forms from the dedicated flows (Grand Mosque, bus, private sacred sites). */
+.side :global(.private-tour-page) {
+	background: transparent;
+	padding: 0;
+}
+.side :global(.private-tour-page aside) {
+	position: static;
+	max-height: none;
+	margin: 0;
+	width: 100%;
+}
+.side :global(section#booking) {
+	position: static;
+	margin: 0;
 }
 
 /* Title block */
@@ -514,9 +541,6 @@
 	border-radius: 18px;
 	background: #fff;
 	box-shadow: 0 12px 34px rgba(20, 39, 53, 0.08);
-}
-.mobileCard {
-	margin-top: 22px;
 }
 .price {
 	display: flex;
