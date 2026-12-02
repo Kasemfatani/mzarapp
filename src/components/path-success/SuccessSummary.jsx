@@ -9,7 +9,7 @@ import { API_BETA_URL } from "@/lib/apiConfig";
 import { toast } from "sonner";
 // import DownloadButtons from "./DownloadButtons"
 // add purchase analytics import
-import { trackPurchase } from "@/lib/analytics";
+import { trackPurchase, experienceTypeName } from "@/lib/analytics";
 
 const STORAGE_KEY = "path.selection";
 
@@ -264,8 +264,11 @@ export default function SuccessSummary({ initialLang = "en" }) {
 					const purchaseTax = Number(stored.tax || 0);
 					const coupon = stored.promoCode || undefined;
 					const itemObj = {
-						item_id: String(stored.bus_id || stored.trip_id || ""),
-						item_name: stored.bus_name || "",
+						// package id (same id as view_item), not the booking's trip id
+						item_id: String(stored.tour_id || stored.bus_id || stored.package_id || stored.trip_id || ""),
+						item_name: stored.bus_name || stored.tour_name || "",
+						item_brand: "Mzar",
+						item_category: stored.bus_type ? experienceTypeName(stored.bus_type) : "private_tour",
 						// GA4 multiplies price × quantity, so price must be per person
 						price: Number((purchaseValue / Math.max(Number(stored.people || 1), 1)).toFixed(2)),
 						quantity: Number(stored.people || 1),

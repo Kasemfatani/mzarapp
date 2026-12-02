@@ -41,7 +41,7 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData, bookin
   const maxDate = bookingData?.max_date || undefined;
 
   useEffect(() => {
-    trackViewItem({ id: trip.id, type: trip.type, city: trip.city, name: trip.name, rating: trip.rating, start_price: trip.start_price, currency: "SAR" });
+    if (!bookingOnly) trackViewItem({ id: trip.id, type: trip.type, city: trip.city, name: trip.name, rating: trip.rating, start_price: trip.start_price, currency: "SAR" });
   }, [trip.id]);
 
   useEffect(() => {
@@ -126,7 +126,7 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData, bookin
       }
       const cartId = `${ref_no}_${Date.now()}`;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...selection, trip_id, customer_id, ref_no, cart_id: cartId, customer_name: name.trim(), customer_whatsapp: countryCode + whatsapp, bus_id: 45, bus_name: bookingData.name, finalTotal: bookedTotal, promoCode: promo?.code || "", tax: Number(json.data.tax_amount || 0) }));
-      try { trackBeginCheckout({ busData: bookingData, finalTotal: pricing.total, promoCode: promo?.code || "", quantity: people, currency: "SAR" }); } catch {}
+      try { trackBeginCheckout({ busData: { ...bookingData, id: bookingData?.id ?? trip.id, name: bookingData?.name ?? trip.name, type: bookingData?.type ?? trip.type }, finalTotal: pricing.total, promoCode: promo?.code || "", quantity: people, currency: "SAR" }); } catch {}
       if (pricing.total === 0 || payment === "cash") {
         window.location.assign(`/book-path-success?status=success&tranRef=${pricing.total === 0 ? "free" : "cash"}`);
         return;

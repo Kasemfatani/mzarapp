@@ -402,6 +402,7 @@ export default function BookTourPage({
 								...storedPrev,
 								bus_id: busData?.id ?? storedPrev.bus_id,
 								bus_name: busData?.name ?? storedPrev.bus_name,
+								bus_type: busData?.type ?? storedPrev.bus_type,
 								finalTotal,
 								promoCode: promoCode || storedPrev.promoCode || "",
 								tax: taxAmount,

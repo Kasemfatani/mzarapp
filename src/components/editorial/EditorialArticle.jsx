@@ -7,6 +7,7 @@ import { ArticleBody } from "./ArticleBody";
 import { Toc } from "./Toc";
 import { ShareTools } from "./ShareTools";
 import { ProgressAndTop, ReadingControls, ReadingPrefsScript } from "./ReadingTools";
+import ContentTracker from "./ContentTracker";
 import { ArticleEnhancements } from "./ArticleEnhancements";
 import { RelatedArticles, RelatedExperiences, RelatedLinks } from "./RelatedSections";
 import {
@@ -169,7 +170,8 @@ export default function EditorialArticle({
 	relatedSections = null, // [{ title, items: [{ href, title, image, meta }] }] instead of related articles
 	countView = true,
 	afterBody = null, // extra block after the text, before the FAQ (landmark pages: routes + app features)
-	tripsInBody = false, // afterBody already lists the experiences (with id="related-experiences")
+	tripsInBody = false,
+	contentKind = "article", // "article" | "landmark" — for interest audiences // afterBody already lists the experiences (with id="related-experiences")
 }) {
 	const isAr = lang === "ar";
 	// Booking pages exist in ar/en only: links from other languages go to the nearest of the two.
@@ -209,6 +211,7 @@ export default function EditorialArticle({
 			className={`${s.root} ${editorialFont.variable} ${quranFont.variable} ${quranBracketsFont.variable}`}
 		>
 			<ReadingPrefsScript />
+			<ContentTracker kind={contentKind} title={title} category={category || crumbParent?.label || ""} slug={blog.slug || ""} />
 			<a className={s.skip} href={`#${BODY_ID}`}>
 				{isAr ? "انتقل إلى نص المقال" : "Skip to article"}
 			</a>

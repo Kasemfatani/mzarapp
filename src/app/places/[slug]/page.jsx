@@ -177,6 +177,7 @@ export default async function PlacePage({ params }) {
 				canonical={canonical}
 				trips={trips}
 				tripsInBody
+				contentKind="landmark"
 				afterBody={<PlaceExtras trips={trips} lang={lang} siteLang={sl} />}
 				dir={RTL_LOCALES.includes(lang) ? "rtl" : "ltr"}
 				homeHref={`/${sl}`}

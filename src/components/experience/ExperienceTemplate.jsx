@@ -5,6 +5,7 @@ import { placePath } from "@/lib/places";
 import { getPlaces } from "@/components/places/data";
 import ExperienceReviews from "@/components/site/ExperienceReviews";
 import TrustBar from "@/components/site/TrustBar";
+import ExperienceTracker from "./ExperienceTracker";
 import { COPY, KIND, cleanLine, cleanParagraphs, meetingFor } from "./copy";
 import s from "./experience.module.css";
 
@@ -138,6 +139,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 
 	return (
 		<article className={s.page} lang={lang} dir={isAr ? "rtl" : "ltr"}>
+			<ExperienceTracker id={data.id} type={data.type} city={data.city} name={name} price={Number(data.start_price) || 0} />
 			<div className={s.container}>
 				<nav className={s.crumbs} aria-label={isAr ? "مسار التنقل" : "Breadcrumb"}>
 					<a href={`/${lang}`}>{c.home}</a>

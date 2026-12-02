@@ -2,6 +2,7 @@
 import Script from "next/script";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const SCRIPT_PATHS = [
 	"/",
@@ -29,6 +30,23 @@ const DYNAMIC_PATTERNS = [/^\/hotel\/[^/]+$/]; // hotel/<slug> (one segment afte
 
 export default function TrackingScripts() {
 	const pathname = usePathname();
+
+	// In-app navigation does not reload the page, so the pixels never see the new page.
+	// Send PageView on every route change after the first (the base code sends the first).
+	const firstPath = useRef(true);
+	useEffect(() => {
+		if (firstPath.current) {
+			firstPath.current = false;
+			return;
+		}
+		const w = window as any;
+		try {
+			if (typeof w.fbq === "function") w.fbq("trackSingle", "985385120627401", "PageView");
+		} catch {}
+		try {
+			if (w.ttq && typeof w.ttq.page === "function") w.ttq.page();
+		} catch {}
+	}, [pathname]);
 
 	// Blog pages skip the heavy third-party scripts (Clarity, Hotjar, Pixel) for
 	// page speed, but MUST keep GTM/GA4: articles are the main organic entry
