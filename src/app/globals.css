@@ -782,3 +782,92 @@ html[data-mz-theme="dark"] header .bg-white.shadow-md {
 html[data-mz-theme="dark"] header .bg-white.shadow-md :where(a, button, span):not([class*="bg-"]) {
 	color: #e9e3d7;
 }
+
+/* Top bar: one slim row on every screen size. */
+.mz-topbar {
+	background: #1f4a3a;
+	color: #f3ede2;
+	font-size: 13px;
+	line-height: 1;
+}
+.mz-topbar__in {
+	max-width: 80rem;
+	margin-inline: auto;
+	padding: 0 16px;
+	min-height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.mz-topbar__contact,
+.mz-topbar__end {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+.mz-topbar__label {
+	color: #e7d3af;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.mz-topbar__item,
+.mz-topbar__lang,
+.mz-topbar__license {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: inherit;
+	white-space: nowrap;
+	text-decoration: none;
+}
+.mz-topbar__item:hover,
+.mz-topbar__lang:hover,
+.mz-topbar__social a:hover {
+	color: #e7d3af;
+}
+.mz-topbar__item i {
+	font-size: 13px;
+	color: #e7d3af;
+}
+.mz-topbar__license {
+	color: rgba(243, 237, 226, 0.85);
+}
+.mz-topbar__license i {
+	color: #8ec8ac;
+}
+.mz-topbar__social {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-inline-start: 14px;
+	border-inline-start: 1px solid rgba(243, 237, 226, 0.2);
+}
+.mz-topbar__social a {
+	color: rgba(243, 237, 226, 0.85);
+	font-size: 14px;
+}
+.mz-topbar__lang {
+	min-height: 30px;
+	padding: 0 10px;
+	border: 1px solid rgba(243, 237, 226, 0.3);
+	border-radius: 999px;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+/* Phones: phone number, WhatsApp, language — the rest lives in the footer. */
+@media (max-width: 1023px) {
+	.mz-topbar__wide {
+		display: none !important;
+	}
+}
+@media (max-width: 520px) {
+	.mz-topbar__label {
+		display: none;
+	}
+	.mz-topbar__in {
+		padding: 0 12px;
+	}
+}

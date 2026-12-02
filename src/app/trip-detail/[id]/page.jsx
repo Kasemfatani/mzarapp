@@ -382,7 +382,6 @@ export default async function TourPage({ params }) {
 					lang={lang}
 					isSaudi={(countryCode || "SA") === "SA"}
 					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "88", lang: isAr ? "ar" : "en", bookingData, schedule: initialSchedule }) }}
-					meetingText={staticFaq(haramTripCopy[isAr ? "ar" : "en"].faq).find(([q]) => /نقطة التجمع|meeting point/i.test(q))?.[1]}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
 					canonical={getTripDetailUrl(lang, id)}
 					booking={<HaramBookingPanel lang={lang} bookingData={bookingData} initialSchedule={initialSchedule} countryCode={countryCode || "SA"} />}
@@ -416,7 +415,6 @@ export default async function TourPage({ params }) {
 					lang={lang}
 					isSaudi={isSaudi}
 					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: isAr ? "ar" : "en" }) }}
-					meetingText={busTripCopy[isAr ? "ar" : "en"].faqs[0]?.answer}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 96, type: 3 })}
 					canonical={getTripDetailUrl(lang, id)}
 					booking={<BusBookingPanel lang={lang} busData={busData} isSaudi={isSaudi} countryCode={countryCode || "SA"} />}

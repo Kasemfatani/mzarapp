@@ -251,7 +251,7 @@ function buildSpecialTripStructuredData({
 				: {
 						"@type": "Place",
 						name: id === "88"
-							? (lang === "ar" ? "بوابة الملك عبدالله، المسجد الحرام" : "King Abdullah Gate, Al-Masjid Al-Haram")
+							? (lang === "ar" ? "باب رقم 114 بجوار توسعة الملك عبدالله، المسجد الحرام" : "Gate 114, next to the King Abdullah expansion, Al-Masjid Al-Haram")
 							: (lang === "ar" ? "مقر الإقامة المتفق عليه في مكة" : "Agreed accommodation in Makkah"),
 					},
 			itinerary: {

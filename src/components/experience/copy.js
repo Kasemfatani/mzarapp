@@ -164,3 +164,49 @@ export function cleanParagraphs(text) {
 		.map(cleanLine)
 		.filter(Boolean);
 }
+
+/**
+ * Where each experience starts. Fixed meeting points for the mosque tours and the bus;
+ * every other experience picks the guest up from their accommodation.
+ */
+const MEETING = {
+	grandMosque: {
+		ar: { fact: "باب 114 – توسعة الملك عبدالله", points: [{ name: "باب رقم 114 بجوار توسعة الملك عبدالله، المسجد الحرام", map: "Gate 114 King Abdullah Expansion Masjid Al Haram" }], text: "يستقبلك المرشد عند باب رقم 114 بجوار توسعة الملك عبدالله في المسجد الحرام. احضر قبل موعد الجولة بعشر دقائق، وستجد تفاصيل الموعد في تأكيد الحجز." },
+		en: { fact: "Gate 114 – King Abdullah expansion", points: [{ name: "Gate 114, next to the King Abdullah expansion, Al-Masjid Al-Haram", map: "Gate 114 King Abdullah Expansion Masjid Al Haram" }], text: "Your guide meets you at Gate 114, next to the King Abdullah expansion of Al-Masjid Al-Haram. Please arrive ten minutes before the tour; the time is in your booking confirmation." },
+	},
+	prophetsMosque: {
+		ar: { fact: "معرض عمارة المسجد النبوي", points: [{ name: "معرض عمارة المسجد النبوي، المدينة المنورة", map: "Al Masjid an Nabawi Architecture Exhibition" }], text: "يستقبلك المرشد عند معرض عمارة المسجد النبوي، وهو المحطة الأولى في الجولة. احضر قبل الموعد بعشر دقائق." },
+		en: { fact: "Prophet's Mosque Architecture Exhibition", points: [{ name: "Al-Masjid An-Nabawi Architecture Exhibition, Madinah", map: "Al Masjid an Nabawi Architecture Exhibition" }], text: "Your guide meets you at the Al-Masjid An-Nabawi Architecture Exhibition, the first stop of the tour. Please arrive ten minutes early." },
+	},
+	bus: {
+		ar: {
+			fact: "فيرمونت برج الساعة أو أنجم",
+			points: [
+				{ name: "فندق فيرمونت برج الساعة", time: "الانطلاق 2:30 عصرًا", map: "Fairmont Makkah Clock Royal Tower" },
+				{ name: "فندق أنجم مكة", time: "الانطلاق 3:00 عصرًا", map: "Anjum Hotel Makkah" },
+			],
+			text: "اختر نقطة التجمع الأقرب لك عند الحجز. المواعيد بتوقيت مكة المكرمة، ونوصي بالحضور قبل الانطلاق بعشر دقائق.",
+		},
+		en: {
+			fact: "Fairmont Clock Tower or Anjum",
+			points: [
+				{ name: "Fairmont Makkah Clock Royal Tower", time: "Departs 2:30 PM", map: "Fairmont Makkah Clock Royal Tower" },
+				{ name: "Anjum Hotel Makkah", time: "Departs 3:00 PM", map: "Anjum Hotel Makkah" },
+			],
+			text: "Choose the meeting point closest to you when booking. Times are Makkah time; please arrive ten minutes before departure.",
+		},
+	},
+	accommodation: {
+		ar: { fact: "من مقر إقامتك", points: [], text: "يصل السائق إلى مقر إقامتك قبل الموعد بخمس دقائق، ويعيدك إليه بعد نهاية الجولة. لا حاجة إلى البحث عن نقطة تجمّع." },
+		en: { fact: "Your accommodation", points: [], text: "Your driver arrives at your accommodation five minutes before the start and brings you back after the tour. No meeting point to find." },
+	},
+};
+
+export function meetingFor(id, type, lang) {
+	const l = lang === "ar" ? "ar" : "en";
+	const n = Number(id);
+	if (n === 88 || n === 122) return MEETING.grandMosque[l];
+	if (n === 87) return MEETING.prophetsMosque[l];
+	if (Number(type) === 3) return MEETING.bus[l];
+	return MEETING.accommodation[l];
+}

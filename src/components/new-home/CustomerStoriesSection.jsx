@@ -185,8 +185,8 @@ export default function CustomerStoriesSection({ lang = "ar" }) {
             </div>
           </div>
           <div className={styles.storyMetric}>
-            <strong>+10,000</strong>
-            <span>{isAr ? "زائر خاض التجربة" : "Visitors Experienced"}</span>
+            <strong>+50,000</strong>
+            <span>{isAr ? "مستفيد" : "Beneficiaries"}</span>
           </div>
           <div className={styles.storyMetric}>
             <strong>96%</strong>

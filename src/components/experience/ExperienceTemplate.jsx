@@ -5,7 +5,7 @@ import { placePath } from "@/lib/places";
 import { getPlaces } from "@/components/places/data";
 import ExperienceReviews from "@/components/site/ExperienceReviews";
 import TrustBar from "@/components/site/TrustBar";
-import { COPY, KIND, cleanLine, cleanParagraphs } from "./copy";
+import { COPY, KIND, cleanLine, cleanParagraphs, meetingFor } from "./copy";
 import s from "./experience.module.css";
 
 const SAR_PER_USD = 3.75;
@@ -68,6 +68,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	const places = (await getPlaces(isAr ? "ar" : "en")) || [];
 	const placeSlug = new Map((Array.isArray(places) ? places : []).map((p) => [Number(p.id), p.slug]));
 
+	const meet = meetingFor(data.id, data.type, lang);
 	const images = [data.image, ...locations.map((l) => l.image)].filter(Boolean).slice(0, 5);
 	const facts = [
 		data.duration ? { Icon: Clock, label: c.facts.duration, value: cleanLine(data.duration) } : null,
@@ -78,11 +79,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 			value: kind === "private" ? c.facts.groupPrivate(data.min_people_count, data.max_people_count) : c.facts.groupShared(data.max_people_count),
 		},
 		{ Icon: Languages, label: c.facts.languages, value: c.facts.languagesValue },
-		{
-			Icon: MapPin,
-			label: c.facts.meeting,
-			value: kind === "private" ? c.facts.meetingPrivate : kind === "haram" ? c.facts.meetingHaram : c.facts.meetingBus,
-		},
+		{ Icon: MapPin, label: c.facts.meeting, value: meet.fact },
 		data.city ? { Icon: Building2, label: c.facts.city, value: data.city } : null,
 	].filter(Boolean);
 
@@ -335,7 +332,23 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 							<h2 id="meeting" className={s.h2}>
 								{c.meetingTitle}
 							</h2>
-							<p className={s.text}>{meetingText || c.meetingText[kind]}</p>
+							{meet.points.length ? (
+								<ul className={s.meetList}>
+									{meet.points.map((pt) => (
+										<li key={pt.name}>
+											<MapPin aria-hidden="true" />
+											<span>
+												<strong>{pt.name}</strong>
+												{pt.time ? <small>{pt.time}</small> : null}
+											</span>
+											<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pt.map)}`} target="_blank" rel="noopener noreferrer" className={s.link}>
+												{isAr ? "الخريطة" : "Map"}
+											</a>
+										</li>
+									))}
+								</ul>
+							) : null}
+							<p className={s.text}>{meet.text}</p>
 							{data.map_image ? (
 								<figure className={s.map}>
 									<Image src={data.map_image} alt={`${c.routeMap}: ${name}`} width={1200} height={700} sizes="(min-width: 1000px) 760px, 100vw" loading="lazy" style={{ width: "100%", height: "auto" }} />

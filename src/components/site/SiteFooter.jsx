@@ -116,18 +116,24 @@ export default function SiteFooter({ lang = "ar" }) {
 					<Col title={t("مزار", "Mzar")} items={mzar} />
 					<Col title={t("المساعدة والسياسات", "Help and policies")} items={help} />
 					<div>
-						<h2 className={s.footerTitle}>{t("تواصل معنا", "Contact us")}</h2>
+						<h2 className={s.footerTitle}>{t("المبيعات وخدمة العملاء", "Sales & customer service")}</h2>
 						<ul className={s.footerList}>
 							<li>
 								<a href="tel:920005785">
 									<Phone width={15} height={15} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} />{" "}
-									<bdi dir="ltr">920005785</bdi> {t("(خدمة العملاء)", "(customer service)")}
+									<bdi dir="ltr">920005785</bdi>
 								</a>
 							</li>
 							<li>
 								<a href="https://wa.me/966580121025" target="_blank" rel="noopener noreferrer">
 									<MessageCircle width={15} height={15} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} />{" "}
-									<bdi dir="ltr">+966 58 012 1025</bdi> {t("(المبيعات)", "(sales)")}
+									<bdi dir="ltr">+966 58 012 1025</bdi>
+								</a>
+							</li>
+							<li>
+								<a href="https://wa.me/966549177484" target="_blank" rel="noopener noreferrer">
+									<MessageCircle width={15} height={15} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} />{" "}
+									<bdi dir="ltr">+966 54 917 7484</bdi>
 								</a>
 							</li>
 							<li>
@@ -140,11 +146,17 @@ export default function SiteFooter({ lang = "ar" }) {
 						<h2 className={s.footerTitle} style={{ marginTop: 18 }}>
 							{t("الدفع", "Payment")}
 						</h2>
-						<div className={s.payments}>
-							<span>{t("مدى", "mada")}</span>
-							<span>Visa</span>
-							<span>Mastercard</span>
-						</div>
+						<ul className={s.payments} aria-label={t("طرق الدفع المقبولة", "Accepted payment methods")}>
+							{[
+								["mada", t("مدى", "mada")],
+								["visa", "Visa"],
+								["mastercard", "Mastercard"],
+							].map(([file, label]) => (
+								<li key={file}>
+									<img src={`/payments/${file}.svg`} alt={label} width={50} height={30} loading="lazy" decoding="async" />
+								</li>
+							))}
+						</ul>
 					</div>
 				</div>
 				<div className={s.footerBottom}>

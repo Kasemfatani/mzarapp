@@ -267,15 +267,18 @@
 .payments {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
-	margin-top: 10px;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
 }
-.payments span {
-	padding: 3px 10px;
-	border-radius: 6px;
-	background: rgba(255, 255, 255, 0.1);
-	font-size: 13px;
-	color: #fff;
+.payments img {
+	display: block;
+	width: 50px;
+	height: 30px;
+	border-radius: 5px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 .footerBottom {
 	border-top: 1px solid rgba(255, 255, 255, 0.15);

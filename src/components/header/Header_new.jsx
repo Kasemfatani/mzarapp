@@ -113,112 +113,61 @@ export default function Header() {
 
 	return (
 		<header className="md:sticky md:top-0 md:z-50 w-full">
-			{/* Top Bar */}
+			{/* Top Bar: one slim row. Contact (sales and customer service), licence, social, language. */}
 			{showTopBar && (
-				<div
-					className="bg-[#3C6652] text-white py-2"
-					dir={isAr ? "rtl" : "ltr"}
-				>
-					<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex flex-col md:flex-row items-center justify-between text-sm">
-							<div className="flex items-center justify-center gap-2 flex-wrap mb-2 md:mb-0">
-								<a
-									href="mailto:contact@mzarapp.com"
-									className="flex items-center gap-1 hover:underline"
-								>
-									<i className="fa-solid fa-envelope"></i>
-									contact@mzarapp.com
-								</a>
-								<a
-									href="tel:920005785"
-									className="flex items-center gap-1 hover:underline"
-								>
-									<i className="fa-solid fa-phone"></i>
-									920005785
-								</a>
-								<a
-									href="https://wa.me/+966580121025"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="flex items-center gap-1 hover:underline"
-									onClick={openWhatsAppModal}
-								>
-									<i className="fa-brands fa-whatsapp"></i>
-									+966580121025
-								</a>
-								{/* second number */}
-								<a
-									href="https://wa.me/+966549177484"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="flex items-center gap-1 hover:underline"
-									onClick={openWhatsAppModal}
-								>
-									<i className="fa-brands fa-whatsapp"></i>
-									+966549177484
-								</a>
-							</div>
-							<div className="flex flex-col md:flex-row items-center gap-3 md:gap-6">
-								<div className="flex items-center gap-4">
-									<a
-										href="https://www.youtube.com/@mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-youtube text-white"></i>
+				<div className="mz-topbar" dir={isAr ? "rtl" : "ltr"}>
+					<div className="mz-topbar__in">
+						<div className="mz-topbar__contact">
+							<span className="mz-topbar__label">{isAr ? "المبيعات وخدمة العملاء" : "Sales & customer service"}</span>
+							<a href="tel:920005785" className="mz-topbar__item" aria-label={isAr ? "اتصل بالرقم الموحد 920005785" : "Call 920005785"}>
+								<i className="fa-solid fa-phone" aria-hidden="true"></i>
+								<bdi dir="ltr">920005785</bdi>
+							</a>
+							<a
+								href="https://wa.me/966580121025"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="mz-topbar__item"
+								onClick={openWhatsAppModal}
+								aria-label={isAr ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
+							>
+								<i className="fa-brands fa-whatsapp" aria-hidden="true"></i>
+								<span>{isAr ? "واتساب" : "WhatsApp"}</span>
+							</a>
+							<a href="mailto:contact@mzarapp.com" className="mz-topbar__item mz-topbar__wide">
+								<i className="fa-solid fa-envelope" aria-hidden="true"></i>
+								<span>contact@mzarapp.com</span>
+							</a>
+						</div>
+						<div className="mz-topbar__end">
+							<span className="mz-topbar__license mz-topbar__wide">
+								<i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+								{isAr ? "مرخّصة من وزارة السياحة" : "Licensed by the Ministry of Tourism"}
+							</span>
+							<nav className="mz-topbar__social mz-topbar__wide" aria-label={isAr ? "حسابات مزار" : "Mzar social accounts"}>
+								{[
+									["https://www.youtube.com/@mzarapp", "fa-youtube", "YouTube"],
+									["https://www.instagram.com/mzarapp/", "fa-instagram", "Instagram"],
+									["https://x.com/mzarapp", "fa-x-twitter", "X"],
+									["https://www.tiktok.com/@mzarapp", "fa-tiktok", "TikTok"],
+									["https://www.linkedin.com/company/mzarapp", "fa-linkedin", "LinkedIn"],
+									["https://www.facebook.com/mzarapp", "fa-facebook", "Facebook"],
+								].map(([href, icon, label]) => (
+									<a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+										<i className={`fa-brands ${icon}`} aria-hidden="true"></i>
 									</a>
-									<a
-										href="https://www.instagram.com/mzarapp/"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-instagram text-white"></i>
-									</a>
-									<a
-										href="https://www.facebook.com/mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-facebook text-white"></i>
-									</a>
-									<a
-										href="https://www.linkedin.com/company/mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-linkedin text-white"></i>
-									</a>
-									<a
-										href="https://www.tiktok.com/@mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-tiktok text-white"></i>
-									</a>
-									<a
-										href="https://x.com/mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-x-twitter text-white"></i>
-									</a>
-								</div>
-								<div className="flex items-start gap-2">
-									<button
-										className="flex items-center gap-2 px-3 py-1 bg-transparent hover:text-[#E7D3AF] transition-colors rounded"
-										onClick={switchLang}
-										aria-label={
-											isAr ? "Switch to English" : "التبديل إلى العربية"
-										}
-										aria-pressed={isAr}
-									>
-										<Globe size={18} />
-										<span className="font-medium text-base">
-											{isAr ? "العربية" : "EN"}
-										</span>
-									</button>
-								</div>
-							</div>
+								))}
+							</nav>
+							<button
+								type="button"
+								className="mz-topbar__lang"
+								onClick={switchLang}
+								aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+								lang={isAr ? "en" : "ar"}
+							>
+								<Globe size={15} aria-hidden="true" />
+								<span>{isAr ? "English" : "العربية"}</span>
+							</button>
 						</div>
 					</div>
 				</div>
@@ -272,7 +221,7 @@ export default function Header() {
 									{isAr ? "تواصل معنا عبر واتساب" : "Contact us on WhatsApp"}
 								</h3>
 								<p className="text-xs text-gray-500 mt-1">
-									{isAr ? "اختر أحد أرقامنا المتاحة لبدء المحادثة" : "Select one of our active lines to start chatting"}
+									{isAr ? "كلا الرقمين للمبيعات وخدمة العملاء، اختر أيهما لبدء المحادثة" : "Both numbers handle sales and customer service. Pick either to start chatting"}
 								</p>
 							</div>
 							<button 
@@ -309,7 +258,7 @@ export default function Header() {
 									</div>
 									<div className="text-start">
 										<span className="block text-sm font-bold text-gray-800">
-											{isAr ? "الدعم والمبيعات 1" : "Support & Sales 1"}
+											{isAr ? "المبيعات وخدمة العملاء" : "Sales & customer service"}
 										</span>
 										<span className="block text-xs text-gray-500 mt-1 font-mono tracking-wider" dir="ltr">
 											+966 58 012 1025
@@ -348,7 +297,7 @@ export default function Header() {
 									</div>
 									<div className="text-start">
 										<span className="block text-sm font-bold text-gray-800">
-											{isAr ? "الدعم والمبيعات 2" : "Support & Sales 2"}
+											{isAr ? "المبيعات وخدمة العملاء" : "Sales & customer service"}
 										</span>
 										<span className="block text-xs text-gray-500 mt-1 font-mono tracking-wider" dir="ltr">
 											+966 54 917 7484

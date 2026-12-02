@@ -1,74 +1,53 @@
-"use client";
+import Image from "next/image";
+import { MapPin } from "lucide-react";
 
-import Image from 'next/image'
-import { MapPin} from 'lucide-react';
+// Arabic counted noun: 1 تجربة واحدة, 2 تجربتان, 3–10 تجارب, 11+ تجربة.
+function countLabel(n, isAr) {
+	if (!isAr) return `${n} ${n === 1 ? "experience" : "experiences"} available`;
+	if (n === 1) return "تجربة واحدة متاحة";
+	if (n === 2) return "تجربتان متاحتان";
+	if (n >= 3 && n <= 10) return `${n} تجارب متاحة`;
+	return `${n} تجربة متاحة`;
+}
 
-export default function HeroSection({ lang , totalResults }) {
+export default function HeroSection({ lang, totalResults }) {
 	const isAr = lang === "ar";
-	const totalTrips = totalResults || 0;
+	const total = Number(totalResults) || 0;
 
 	return (
-		<section className="relative h-[400px] bg-gradient-to-b from-[#F1F5F9] to-white overflow-hidden">
-			{/* Background Image */}
+		<section className="relative min-h-[400px] overflow-hidden" dir={isAr ? "rtl" : "ltr"}>
 			<div className="absolute inset-0">
 				<Image
 					src="/all-trips/haram-bg.webp"
-					alt="Mecca Background"
-					className="w-full h-full object-cover"
+					alt={isAr ? "المسجد الحرام في مكة المكرمة" : "The Grand Mosque in Makkah"}
+					className="object-cover"
 					fill
 					priority
+					sizes="100vw"
 				/>
-				<div className="absolute inset-0 bg-black/50" />
+				<div className="absolute inset-0 bg-gradient-to-b from-black/45 to-black/65" />
 			</div>
 
-			
-
-
-
-			{/* Content Container */}
-			<div className="relative h-full flex flex-col justify-center px-6 pt-10 max-w-7xl mx-auto">
-				{/* Title */}
-				<h1
-					className="text-[40px] text-white mb-4 animate-fade-up"
-					style={{
-						fontFamily: "Tajawal, sans-serif",
-						letterSpacing: "0.02em",
-						lineHeight: "1.3",
-					}}
-				>
-				{isAr ? "جولات وتجارب في مكة المكرمة والمدينة المنورة" : "Tours and experiences in Makkah and Madinah"}
+			<div className="relative flex min-h-[400px] max-w-7xl mx-auto flex-col justify-center px-5 py-12 md:px-6">
+				<h1 className="mb-4 max-w-[760px] text-[30px] leading-[1.35] text-white md:text-[42px]" style={{ fontWeight: 700 }}>
+					{isAr ? "جولات وتجارب في مكة المكرمة والمدينة المنورة" : "Tours and experiences in Makkah and Madinah"}
 				</h1>
 
-				{/* Description */}
-				<p
-					className="text-[18px] text-white leading-[160%] mb-6 max-w-[520px]"
-					style={{ fontFamily: "Tajawal, sans-serif" }}
-				>
+				<p className="mb-6 max-w-[560px] text-[17px] leading-[1.8] text-white/90 md:text-[18px]">
 					{isAr
 						? "استكشف جميع الجولات والتجارب المتوفّرة في مكة والمدينة من خلال رحلات معتمدة، مرشدين متخصصين، وحجوزات فورية بسهولة تامة."
-						: "Explore all available tours and experiences in Mecca and Medina through certified trips, specialized guides, and instant bookings with ease."}
+						: "Explore all available tours and experiences in Makkah and Madinah: licensed trips, specialist guides and instant booking."}
 				</p>
 
-				{/* Dynamic Counter Badge */}
-				<div className="mb-6 inline-flex w-fit">
-					<div className="bg-white rounded-[24px] px-5 py-3 flex items-center gap-3 shadow-[0_4px_14px_rgba(0,0,0,0.08)] animate-fade-in">
-						<div className="w-8 h-8 bg-[#006064]/10 rounded-full flex items-center justify-center">
-							<MapPin className="w-4 h-4 text-[#006064]" strokeWidth={2} />
-						</div>
-						<span
-							className="text-[15px] text-[#006064]"
-							style={{ fontFamily: "Tajawal, sans-serif", fontWeight: 500 }}
-						>
-							{isAr ? "عدد التجارب المتاحة: " : "Available Experiences: "}
-						
-							<span className="font-semibold">{totalTrips}  {isAr ? "تجربة" : "Experiences"}</span>
+				{total > 0 ? (
+					<p className="inline-flex w-fit items-center gap-3 rounded-full bg-white py-2 pe-5 ps-2 text-[15px] text-[#1f4a3a] shadow-[0_4px_14px_rgba(0,0,0,0.12)]">
+						<span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2d6952]/10" aria-hidden="true">
+							<MapPin className="h-4 w-4 text-[#2d6952]" strokeWidth={2} />
 						</span>
-						
-					</div>
-				</div>
+						<strong style={{ fontWeight: 700 }}>{countLabel(total, isAr)}</strong>
+					</p>
+				) : null}
 			</div>
-
-			
 		</section>
 	);
 }
