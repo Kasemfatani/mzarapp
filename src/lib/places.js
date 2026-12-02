@@ -19,8 +19,9 @@ export const LOCALE_NAMES = {
 export const CITY_NAMES = {
 	1: { ar: "مكة المكرمة", en: "Makkah", ur: "مکہ مکرمہ", tr: "Mekke", ms: "Makkah", fr: "La Mecque", ru: "Мекка" },
 	2: { ar: "المدينة المنورة", en: "Madinah", ur: "مدینہ منورہ", tr: "Medine", ms: "Madinah", fr: "Médine", ru: "Медина" },
-	4: { ar: "الطائف", en: "Taif", ur: "طائف", tr: "Taif", ms: "Taif", fr: "Taëf", ru: "Таиф" },
-	5: { ar: "جدة", en: "Jeddah", ur: "جدہ", tr: "Cidde", ms: "Jeddah", fr: "Djeddah", ru: "Джидда" },
+	// IDs from the backend cities table (country_cities): 4 = Jeddah, 5 = Taif.
+	4: { ar: "جدة", en: "Jeddah", ur: "جدہ", tr: "Cidde", ms: "Jeddah", fr: "Djeddah", ru: "Джидда" },
+	5: { ar: "الطائف", en: "Taif", ur: "طائف", tr: "Taif", ms: "Taif", fr: "Taëf", ru: "Таиф" },
 };
 
 const T = {
