@@ -74,3 +74,16 @@ export function pickf(locale, texts, args) {
 export function intlLocale(locale) {
 	return (LOCALE_META[locale] || LOCALE_META.en).bcp47;
 }
+
+// Open Graph locale (ar_SA, en_US, fr_FR…).
+export function ogLocale(locale) {
+	return (LOCALE_META[locale] || LOCALE_META.en).og;
+}
+
+// Intl locale: keeps the exact Arabic / English variants a component already used, and the
+// standard locale for the other languages.
+export function intlFor(locale, arValue, enValue) {
+	if (locale === "ar") return arValue;
+	if (locale === "en") return enValue;
+	return intlLocale(locale);
+}
