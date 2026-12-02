@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { TripSummaryCard } from "@/components/book-components/TripSummaryCard";
 import { BookingForm } from "@/components/book-components/BookingForm";
 import { PriceCalculationBox } from "@/components/book-components/PriceCalculationBox";
@@ -148,11 +148,16 @@ export default function BookTourPage({
 		if (lang) getQueryParams();
 	}, []);
 
+	// On the booking page, opening it is the add_to_cart. Inside the experience page
+	// (sidebar form), it counts only once the visitor starts using the form.
+	const cartTracked = useRef(false);
+	const trackCartOnce = () => {
+		if (cartTracked.current || !busData) return;
+		cartTracked.current = true;
+		trackAddToCart({ busData, finalTotal: Number(busData?.start_price) || 0 });
+	};
 	useEffect(() => {
-		if (!busData) return;
-		trackAddToCart({
-			busData,
-		});
+		if (!isSidebar) trackCartOnce();
 	}, []);
 
 	// store promo_code from URL params (overwrites existing partnerPromoCode)
@@ -620,6 +625,7 @@ export default function BookTourPage({
 
 	if (isSidebar) {
 		return (
+			<div onFocusCapture={trackCartOnce} onPointerDownCapture={trackCartOnce}>
 			<BusTripBookingCard
 				busData={busData}
 				lang={lang}
@@ -651,6 +657,7 @@ export default function BookTourPage({
 				onSubmitBooking={onConfirm(paymentMethod)}
 				loading={loading}
 			/>
+			</div>
 		);
 	}
 
