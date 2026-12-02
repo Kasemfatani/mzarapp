@@ -62,8 +62,11 @@ export async function generateMetadata({ params }) {
 	const lang = placeLang();
 	const place = await getPlace(params.slug, lang);
 	if (!place) return {};
-	// Redirect here as well: metadata resolves before the page streams, so this is a real 307.
-	if (isUntranslated(place, lang)) redirect(placePath(place.slug, "en"));
+	// Not translated yet: the page itself forwards to /en (a streamed, client-side redirect
+	// because of the root loading state), so keep this URL out of the index meanwhile.
+	if (isUntranslated(place, lang)) {
+		return { robots: { index: false, follow: true }, alternates: { canonical: `${SITE}${placePath(place.slug, "en")}` } };
+	}
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
 	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" || lang === "ur" ? "مزار" : "Mzar"}`;
 	const description = plainDescription(place);
