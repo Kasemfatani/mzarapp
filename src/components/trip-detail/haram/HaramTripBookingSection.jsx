@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttributionPayload } from "@/lib/attribution";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics";
 import { PhoneInput } from "react-international-phone";
@@ -263,7 +264,7 @@ export default function HaramTripBookingSection({
 			const bookingResponse = await fetch(`${API_BASE_URL_NEW}/landing/landing-guided-tour/booking`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json", lang },
-				body: JSON.stringify(bookingPayload),
+				body: JSON.stringify({ ...bookingPayload, attribution: getAttributionPayload() }),
 			});
 			const bookingJson = await readJson(bookingResponse);
 			if (!bookingResponse.ok || !bookingJson?.status || !bookingJson?.data) {

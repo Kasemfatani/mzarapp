@@ -52,11 +52,13 @@ export function captureTouch() {
 		if (v) utm[k] = v.slice(0, 120);
 	}
 	const hasGclid = params.has("gclid") || params.has("gbraid") || params.has("wbraid");
+	// Ad clicks from Meta, TikTok and Snapchat carry their own click ids.
+	const socialClick = params.has("fbclid") ? "meta" : params.has("ttclid") ? "tiktok" : params.has("ScCid") || params.has("sccid") ? "snapchat" : "";
 	const refHost = hostOf(document.referrer);
 	const externalReferrer = refHost && !isIgnoredHost(refHost) ? refHost : "";
 
 	// Internal navigation or return from payment: not a new touch.
-	if (!externalReferrer && !Object.keys(utm).length && !hasGclid) {
+	if (!externalReferrer && !Object.keys(utm).length && !hasGclid && !socialClick) {
 		const data = read();
 		if (!data.first) {
 			// First ever page with no referrer = direct visit.
@@ -66,20 +68,21 @@ export function captureTouch() {
 		return;
 	}
 
-	const touch = makeTouch(externalReferrer, utm, hasGclid);
+	const touch = makeTouch(externalReferrer, utm, hasGclid, socialClick);
 	const data = read();
 	const firstExpired =
 		!data.first?.ts || Date.now() - data.first.ts > FIRST_TOUCH_DAYS * 864e5;
 	write({ ...data, first: firstExpired ? touch : data.first, last: touch });
 }
 
-function makeTouch(referrerHost, utm, hasGclid) {
+function makeTouch(referrerHost, utm, hasGclid, socialClick = "") {
 	return {
 		ts: Date.now(),
 		referrer: referrerHost, // host only, never the full URL
 		landing_page: window.location.pathname, // no query string (may hold personal data)
 		...utm,
 		gclid: hasGclid || undefined,
+		social_click: socialClick || undefined,
 	};
 }
 
@@ -109,7 +112,9 @@ export function classifyChannel(touch) {
 	const src = (touch.utm_source || "").toLowerCase();
 	const med = (touch.utm_medium || "").toLowerCase();
 	const ref = touch.referrer || "";
+	if (touch.social_click || ["paid_social", "paidsocial", "social_paid", "paid-social", "cpm"].includes(med)) return "paid_social";
 	if (touch.gclid || ["cpc", "ppc", "paid", "paidsearch"].includes(med)) return "paid";
+	if (med === "email" || src === "newsletter") return "email";
 	if (src.includes("chatgpt") || ref.includes("chatgpt.com") || ref.includes("chat.openai.com")) return "ai_chatgpt";
 	if (ref.includes("gemini.google.com")) return "ai_gemini";
 	if (/perplexity\.ai|copilot\.microsoft\.com|claude\.ai/.test(ref)) return "ai_other";
