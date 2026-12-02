@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import EditorialArticle from "@/components/editorial/EditorialArticle";
 import PlaceExtras from "@/components/places/PlaceExtras";
+import { categoryLabel, g } from "@/lib/placesGuideI18n";
 import { BLOG_URL } from "@/lib/apiConfig";
 import { CITY_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placePath, t } from "@/lib/places";
 import { getArticlesAbout, getPackages, getPlace, getPlaces, placeLang } from "@/components/places/data";
@@ -87,6 +88,13 @@ function placeFaq(place, lang, city, trips) {
 	return out;
 }
 
+// schema.org type that matches the landmark (TouristAttraction plus a more specific type when clear).
+function schemaTypes(categories = []) {
+	const c = categories[0];
+	const specific = { mosque: "Mosque", museum: "Museum", cemetery: "Cemetery", mountain: "Mountain", palace: "LandmarksOrHistoricalBuildings", historic_site: "LandmarksOrHistoricalBuildings", district: "LandmarksOrHistoricalBuildings", well: "LandmarksOrHistoricalBuildings", haram: "PlaceOfWorship", nature: "Place" }[c];
+	return specific ? ["TouristAttraction", specific] : "TouristAttraction";
+}
+
 export default async function PlacePage({ params }) {
 	const lang = placeLang();
 	const [place, places] = await Promise.all([getPlace(params.slug, lang), getPlaces(lang)]);
@@ -97,10 +105,23 @@ export default async function PlacePage({ params }) {
 	const [packages, articles] = await Promise.all([getPackages(sl), getArticlesAbout(place.name, lang)]);
 	const byId = new Map(packages.map((p) => [Number(p.id), p]));
 	const trips = (place.experiences || []).map((e) => byId.get(Number(e.id))).filter(Boolean);
+	// Nearby landmarks by straight-line distance (shown as such), same city.
+	const km = (a, b) => {
+		const R = 6371, d = (x) => (x * Math.PI) / 180;
+		const h = Math.sin(d(b.lat - a.lat) / 2) ** 2 + Math.cos(d(a.lat)) * Math.cos(d(b.lat)) * Math.sin(d(b.lng - a.lng) / 2) ** 2;
+		return 2 * R * Math.asin(Math.sqrt(h));
+	};
 	const nearby = (Array.isArray(places) ? places : [])
 		.filter((p) => p.city_id === place.city_id && p.slug && p.slug !== place.slug && p.image)
+		.map((p) => ({ p, d: place.lat && place.lng && p.lat && p.lng ? km(place, p) : null }))
+		.sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9))
 		.slice(0, 6)
-		.map((p) => ({ href: placePath(p.slug, lang), title: p.name, image: p.image, meta: city }));
+		.map(({ p, d }) => ({
+			href: placePath(p.slug, lang),
+			title: p.name,
+			image: p.image,
+			meta: [p.categories?.[0] ? categoryLabel(p.categories[0], lang) : city, d !== null ? `≈ ${d < 10 ? d.toFixed(1) : Math.round(d)} km` : ""].filter(Boolean).join(" · "),
+		}));
 	const html = placeHtml(place, lang);
 	const words = html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
 	const canonical = `${SITE}${placePath(place.slug, lang)}`;
@@ -111,7 +132,7 @@ export default async function PlacePage({ params }) {
 		title: place.name,
 		h1: place.name,
 		subtitle: place.short_description || "",
-		category: city,
+		category: [city, place.categories?.[0] ? categoryLabel(place.categories[0], lang) : ""].filter(Boolean).join(" · "),
 		readTime: Math.max(1, Math.round(words / 200)),
 		featuredImage: place.images?.[0] || null,
 		caption: city ? `${place.name} — ${city}` : place.name,
@@ -145,7 +166,7 @@ export default async function PlacePage({ params }) {
 			: []),
 		{
 			"@context": "https://schema.org",
-			"@type": "TouristAttraction",
+			"@type": schemaTypes(place.categories),
 			"@id": `${SITE}/places/${place.slug}#place`,
 			name: place.name,
 			description: plainDescription(place),
@@ -154,13 +175,15 @@ export default async function PlacePage({ params }) {
 			...(place.images?.length ? { image: place.images.slice(0, 4) } : {}),
 			...(place.lat && place.lng ? { geo: { "@type": "GeoCoordinates", latitude: place.lat, longitude: place.lng } } : {}),
 			...(city ? { containedInPlace: { "@type": "City", name: city } } : {}),
+			...(place.categories?.length ? { keywords: place.categories.map((c) => categoryLabel(c, lang)).join(", ") } : {}),
+			isAccessibleForFree: place.has_ticket ? false : undefined,
 		},
 		{
 			"@context": "https://schema.org",
 			"@type": "BreadcrumbList",
 			itemListElement: [
 				{ "@type": "ListItem", position: 1, name: t("home", lang), item: `${SITE}/${sl}` },
-				{ "@type": "ListItem", position: 2, name: t("placesShort", lang), item: `${SITE}/${lang}/places` },
+				{ "@type": "ListItem", position: 2, name: g("guideShort", lang), item: `${SITE}/${lang}/places` },
 				{ "@type": "ListItem", position: 3, name: place.name, item: canonical },
 			],
 		},
@@ -178,10 +201,10 @@ export default async function PlacePage({ params }) {
 				trips={trips}
 				tripsInBody
 				contentKind="landmark"
-				afterBody={<PlaceExtras trips={trips} lang={lang} siteLang={sl} />}
+				afterBody={<PlaceExtras trips={trips} lang={lang} siteLang={sl} hasAudio={!!place.has_audio} />}
 				dir={RTL_LOCALES.includes(lang) ? "rtl" : "ltr"}
 				homeHref={`/${sl}`}
-				crumbParent={{ href: `/${lang}/places`, label: t("placesShort", lang), home: t("home", lang) }}
+				crumbParent={{ href: `/${lang}/places`, label: g("guideShort", lang), home: t("home", lang) }}
 				relatedSections={relatedSections}
 				countView={false}
 			/>

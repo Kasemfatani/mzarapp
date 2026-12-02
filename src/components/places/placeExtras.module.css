@@ -152,3 +152,34 @@
 .appBtn:hover {
 	background: var(--mz-green-dark, #1f4a3a);
 }
+
+.listen {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin: 0 0 18px;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--mz-paper, #fff);
+	border: 1px solid var(--mz-sand, #eccea2);
+}
+.listen svg {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	margin-top: 2px;
+	color: var(--mz-green, #2d6952);
+}
+.listen strong {
+	display: block;
+	font-size: 17px;
+	color: var(--mz-ink, #142735);
+	line-height: 1.5;
+}
+.listen small {
+	display: block;
+	margin-top: 2px;
+	font-size: 14px;
+	line-height: 1.7;
+	color: var(--mz-muted, #5a6670);
+}
