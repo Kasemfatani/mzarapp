@@ -151,6 +151,8 @@ export function cleanLine(text) {
 	return normalizeLanguages(String(text || ""))
 		.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
 		.replace(/(\d)([\u0621-\u064A])/g, "$1 $2")
+		.replace(/(^|\s)1\s*ساعات/g, "$1ساعة")
+		.replace(/(^|\s)2\s*ساعات/g, "$1ساعتان")
 		.replace(/\s{2,}/g, " ")
 		.trim();
 }
