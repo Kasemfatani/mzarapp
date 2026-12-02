@@ -8,6 +8,7 @@ import ExperienceReviews from "@/components/site/ExperienceReviews";
 import TrustBar from "@/components/site/TrustBar";
 import ExperienceTracker from "./ExperienceTracker";
 import { COPY, KIND, cleanLine, cleanParagraphs, meetingFor } from "./copy";
+import { localizeDuration } from "@/lib/text";
 import s from "./experience.module.css";
 
 const SAR_PER_USD = 3.75;
@@ -73,7 +74,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	const meet = meetingFor(data.id, data.type, lang);
 	const images = [data.image, ...locations.map((l) => l.image)].filter(Boolean).slice(0, 5);
 	const facts = [
-		data.duration ? { Icon: Clock, label: c.facts.duration, value: cleanLine(data.duration) } : null,
+		data.duration ? { Icon: Clock, label: c.facts.duration, value: localizeDuration(cleanLine(data.duration), lang) } : null,
 		startTime(data.trip_start_from, lang) && kind === "private" ? { Icon: CalendarClock, label: c.facts.start, value: startTime(data.trip_start_from, lang) } : null,
 		{
 			Icon: Users,
