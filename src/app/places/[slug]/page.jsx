@@ -61,7 +61,9 @@ function placeHtml(place, lang) {
 export async function generateMetadata({ params }) {
 	const lang = placeLang();
 	const place = await getPlace(params.slug, lang);
-	if (!place || isUntranslated(place, lang)) return {};
+	if (!place) return {};
+	// Redirect here as well: metadata resolves before the page streams, so this is a real 307.
+	if (isUntranslated(place, lang)) redirect(placePath(place.slug, "en"));
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
 	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" || lang === "ur" ? "مزار" : "Mzar"}`;
 	const description = plainDescription(place);
