@@ -228,11 +228,13 @@ async function getPlaceEntries(): Promise<MetadataRoute.Sitemap> {
 			});
 			if (!res.ok) continue;
 			const json = await res.json();
-			const places: Array<{ slug?: string; has_description?: boolean }> = Array.isArray(json?.data) ? json.data : [];
+			const places: Array<{ slug?: string; name?: string; has_description?: boolean }> = Array.isArray(json?.data) ? json.data : [];
 			if (!places.length) continue;
 			entries.push({ url: `${SITE_URL}/${locale}/places`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 });
 			for (const p of places) {
 				if (!p?.slug || !p.has_description) continue;
+				// Latin-script locales: places still only in Arabic redirect to /en, keep them out.
+				if (!["ar", "en", "ur"].includes(locale) && /[\u0600-\u06FF]/.test(p.name || "")) continue;
 				entries.push({
 					url: `${SITE_URL}/${locale}/places/${p.slug}`,
 					lastModified: new Date(),
