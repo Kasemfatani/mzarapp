@@ -3,7 +3,8 @@
 import { pick as mzPick } from "@/i18n/locales";
 import { useState } from "react";
 import styles from "./UmrahPackageDetailMainLayout.module.css";
-import { commonInclusions } from "@/data/umrahPackagesData";
+import { commonInclusions as commonInclusionsSource } from "@/data/umrahPackagesData";
+import { localizeUmrah } from "@/data/umrahPackagesI18n";
 import { 
   Check, 
   X, 
@@ -51,10 +52,11 @@ export default function UmrahPackageDetailMainLayout({ lang = "ar", packageData 
     mzPick(lang, { ar: `السلام عليكم، أود حجز ${tierLabel} - المغادرة من (${airportLabel}). أرجو تأكيد التوفر والمواعيد.`, en: `Hello, I would like to book ${tierLabel} - Departure from (${airportLabel}). Please confirm availability and dates.`, fr: `Bonjour, je souhaite réserver ${tierLabel} - départ de (${airportLabel}). Merci de confirmer la disponibilité et les dates.`, tr: `Merhaba, ${tierLabel} rezervasyonu yapmak istiyorum - dönüş (${airportLabel}). Lütfen müsaitliği ve tarihleri teyit edin.`, ur: `السلام علیکم، میں ${tierLabel} بُک کرنا چاہتا ہوں - روانگی (${airportLabel}) سے۔ براہ کرم دستیابی اور تاریخوں کی تصدیق کریں۔`, ms: `Assalamualaikum, saya ingin menempah ${tierLabel} - berlepas dari (${airportLabel}). Sila sahkan ketersediaan dan tarikh.`, ru: `Здравствуйте, хочу забронировать ${tierLabel} — вылет из (${airportLabel}). Подтвердите, пожалуйста, наличие мест и даты.` })
   )}`;
 
+  const commonInclusions = localizeUmrah(commonInclusionsSource, lang);
   const standardInclusions = isAr ? commonInclusions.standard : commonInclusions.standardEn;
   const plusBonus = isAr ? commonInclusions.plusBonus : commonInclusions.plusBonusEn;
   const excludedItems = isAr ? commonInclusions.excluded : commonInclusions.excludedEn;
-  const bookingPolicyText = isAr ? commonInclusions.bookingPolicy.ar : commonInclusions.bookingPolicy.en;
+  const bookingPolicyText = commonInclusions.bookingPolicy[lang] || commonInclusions.bookingPolicy.en;
 
   return (
     <section className={styles.mainSection}>

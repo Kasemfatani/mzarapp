@@ -3,8 +3,19 @@ import Image from "next/image";
 import { MapPin } from "lucide-react";
 
 // Arabic counted noun: 1 تجربة واحدة, 2 تجربتان, 3–10 تجارب, 11+ تجربة.
-function countLabel(n, isAr) {
-	if (!isAr) return `${n} ${n === 1 ? "experience" : "experiences"} available`;
+function countLabel(n, isAr, lang) {
+	if (!isAr) {
+		const one = n === 1;
+		const ruForm = n % 10 === 1 && n % 100 !== 11 ? "программа доступна" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "программы доступны" : "программ доступно";
+		return mzPick(lang, {
+			en: `${n} ${one ? "experience" : "experiences"} available`,
+			fr: `${n} ${one ? "expérience disponible" : "expériences disponibles"}`,
+			tr: `${n} deneyim mevcut`,
+			ur: `${n} ${one ? "تجربہ دستیاب ہے" : "تجربات دستیاب ہیں"}`,
+			ms: `${n} pengalaman tersedia`,
+			ru: `${n} ${ruForm}`,
+		});
+	}
 	if (n === 1) return "تجربة واحدة متاحة";
 	if (n === 2) return "تجربتان متاحتان";
 	if (n >= 3 && n <= 10) return `${n} تجارب متاحة`;
@@ -43,7 +54,7 @@ export default function HeroSection({ lang, totalResults }) {
 						<span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2d6952]/10" aria-hidden="true">
 							<MapPin className="h-4 w-4 text-[#2d6952]" strokeWidth={2} />
 						</span>
-						<strong style={{ fontWeight: 700 }}>{countLabel(total, isAr)}</strong>
+						<strong style={{ fontWeight: 700 }}>{countLabel(total, isAr, lang)}</strong>
 					</p>
 				) : null}
 			</div>

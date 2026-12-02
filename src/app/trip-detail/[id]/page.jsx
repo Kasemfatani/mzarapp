@@ -1,3 +1,4 @@
+import { LOCALES as MZ_LOCALES } from "@/i18n/locales";
 import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -189,10 +190,18 @@ function getBusMetadataDescription(busData, lang) {
 	}).unitGrossSAR;
 	const priceText = formatMetadataPrice(personPrice, lang);
 
-	return lang === "ar"
-		? `اكتشف معالم مكة في جولتين مسائيتين بإرشاد سياحي صوتي بلغتك. الانطلاق الساعة ٢:٣٠ عصرًا من فندق فيرمونت مكة أو ٣:٠٠ عصرًا من فندق أنجم مكة${priceText ? `، ابتداءً من ${priceText} للشخص` : ""}. الأطفال دون ١٢ سنة مجانًا، والدفع أونلاين أو نقدًا.`
-		: `Discover Makkah on the Makkah sightseeing Bus tour with multilingual audio guidance. Depart at 2:30 PM from Fairmont Hotel or 3:00 PM from Anjum Hotel${priceText ? `, from ${priceText} per paying adult` : ""}. Children under 12 are free; pay online or in cash.`;
+	const pp = priceText;
+	return mzPick(lang, {
+		ar: `اكتشف معالم مكة في جولتين مسائيتين بإرشاد سياحي صوتي بلغتك. الانطلاق الساعة ٢:٣٠ عصرًا من فندق فيرمونت مكة أو ٣:٠٠ عصرًا من فندق أنجم مكة${pp ? `، ابتداءً من ${pp} للشخص` : ""}. الأطفال دون ١٢ سنة مجانًا، والدفع أونلاين أو نقدًا.`,
+		en: `Discover Makkah on the Makkah sightseeing Bus tour with multilingual audio guidance. Depart at 2:30 PM from Fairmont Hotel or 3:00 PM from Anjum Hotel${pp ? `, from ${pp} per paying adult` : ""}. Children under 12 are free; pay online or in cash.`,
+		fr: `Découvrez La Mecque à bord du bus touristique avec un guidage audio multilingue. Départ à 14 h 30 de l'hôtel Fairmont ou à 15 h de l'hôtel Anjum${pp ? `, à partir de ${pp} par adulte payant` : ""}. Gratuit pour les moins de 12 ans ; paiement en ligne ou en espèces.`,
+		tr: `Çok dilli sesli rehberlikle Mekke şehir turu otobüsünde Mekke'yi keşfedin. Fairmont Otel'den 14:30'da veya Anjum Otel'den 15:00'te hareket${pp ? `; ücretli yetişkin başı ${pp}'dan başlayan fiyatlarla` : ""}. 12 yaş altı ücretsiz; çevrimiçi veya nakit ödeme.`,
+		ur: `کثیر لسانی آڈیو رہنمائی کے ساتھ مکہ سیاحتی بس ٹور میں مکہ دیکھیں۔ روانگی 2:30 بجے فیئرمونٹ ہوٹل یا 3:00 بجے انجم ہوٹل سے${pp ? `، فی بالغ ${pp} سے شروع` : ""}۔ 12 سال سے کم عمر بچے مفت؛ آن لائن یا نقد ادائیگی۔`,
+		ms: `Terokai Makkah dengan lawatan bas bersiar-siar dan panduan audio pelbagai bahasa. Bertolak 2:30 petang dari Hotel Fairmont atau 3:00 petang dari Hotel Anjum${pp ? `, dari ${pp} setiap dewasa` : ""}. Kanak-kanak bawah 12 tahun percuma; bayar dalam talian atau tunai.`,
+		ru: `Обзорный автобусный тур по Мекке с многоязычным аудиогидом. Отправление в 14:30 от отеля Fairmont или в 15:00 от отеля Anjum${pp ? `, от ${pp} за взрослого` : ""}. Дети до 12 лет — бесплатно; оплата онлайн или наличными.`,
+	});
 }
+
 
 function getHaramMetadataDescription(bookingData, lang, schedule) {
 	const time = formatHaramTime(schedule?.time?.time || "20:30:00", lang, { longPeriod: true });
@@ -203,10 +212,18 @@ function getHaramMetadataDescription(bookingData, lang, schedule) {
 	}).currentPrice;
 	const priceText = formatMetadataPrice(personPrice, lang);
 
-	return lang === "ar"
-		? `اكتشف قصص الكعبة ومعالم المسجد الحرام مع مرشد معتمد. ${dateText ? `موعد الجولة القادمة ${dateText}، ` : ""}الساعة ${time} بتوقيت السعودية، لمدة 90 دقيقة${priceText ? `. ${priceText} للشخص شامل الضريبة` : ""}. احجز بثلاث بيانات فقط.`
-		: `Discover the stories of the Kaaba and the Grand Mosque with a certified guide. ${dateText ? `Next tour: ${dateText} at ` : "Tours depart at "}${time} Saudi time (UTC+3), for 90 minutes${priceText ? `. ${priceText} per person, VAT included` : ""}. Book in three details.`;
+	const pp = priceText;
+	return mzPick(lang, {
+		ar: `اكتشف قصص الكعبة ومعالم المسجد الحرام مع مرشد معتمد. ${dateText ? `موعد الجولة القادمة ${dateText}، ` : ""}الساعة ${time} بتوقيت السعودية، لمدة 90 دقيقة${pp ? `. ${pp} للشخص شامل الضريبة` : ""}. احجز بثلاث بيانات فقط.`,
+		en: `Discover the stories of the Kaaba and the Grand Mosque with a certified guide. ${dateText ? `Next tour: ${dateText} at ` : "Tours depart at "}${time} Saudi time (UTC+3), for 90 minutes${pp ? `. ${pp} per person, VAT included` : ""}. Book in three details.`,
+		fr: `Découvrez les récits de la Kaaba et de la Grande Mosquée avec un guide certifié. ${dateText ? `Prochaine visite : ${dateText} à ` : "Départ à "}${time}, heure saoudienne (UTC+3), pour 90 minutes${pp ? `. ${pp} par personne, TVA incluse` : ""}. Réservez en trois informations.`,
+		tr: `Sertifikalı bir rehberle Kâbe'nin ve Mescid-i Haram'ın hikâyelerini keşfedin. ${dateText ? `Sonraki tur: ${dateText}, ` : "Hareket saati "}${time} Suudi saati (UTC+3), 90 dakika${pp ? `. Kişi başı ${pp}, KDV dahil` : ""}. Üç bilgiyle rezervasyon yapın.`,
+		ur: `مصدقہ گائیڈ کے ساتھ خانہ کعبہ اور مسجد الحرام کی کہانیاں جانیں۔ ${dateText ? `اگلا دورہ: ${dateText}، ` : ""}${time} سعودی وقت (UTC+3)، 90 منٹ${pp ? `۔ فی فرد ${pp}، VAT سمیت` : ""}۔ صرف تین معلومات سے بُک کریں۔`,
+		ms: `Terokai kisah Kaabah dan Masjidil Haram bersama pemandu bertauliah. ${dateText ? `Lawatan seterusnya: ${dateText} pada ` : "Bertolak pada "}${time} waktu Saudi (UTC+3), selama 90 minit${pp ? `. ${pp} seorang, termasuk VAT` : ""}. Tempah dengan tiga butiran.`,
+		ru: `Истории Каабы и Заповедной мечети с сертифицированным гидом. ${dateText ? `Ближайшая экскурсия: ${dateText} в ` : "Начало в "}${time} по саудовскому времени (UTC+3), 90 минут${pp ? `. ${pp} с человека, с НДС` : ""}. Бронирование — три поля.`,
+	});
 }
+
 
 function getHaramMetadataTitle(bookingData, lang) {
 	const currentPrice = getHaramOfferPrices({
@@ -218,7 +235,14 @@ function getHaramMetadataTitle(bookingData, lang) {
 		const titlePrice = priceText ? priceText.replace(/ ريالًا$/, " ريال") : "";
 		return `جولة معالم المسجد الحرام${titlePrice ? ` | عرض ${titlePrice}` : ""} | مزار`;
 	}
-	return `Grand Mosque Guided Tour${priceText ? ` | ${priceText} Special Offer` : ""} | Mzar`;
+	return mzPick(lang, {
+		en: `Grand Mosque Guided Tour${priceText ? ` | ${priceText} Special Offer` : ""} | Mzar`,
+		fr: `Visite guidée de la Grande Mosquée${priceText ? ` | Offre ${priceText}` : ""} | Mzar`,
+		tr: `Mescid-i Haram Rehberli Turu${priceText ? ` | ${priceText} özel teklif` : ""} | Mzar`,
+		ur: `مسجد الحرام کا گائیڈڈ دورہ${priceText ? ` | خصوصی پیشکش ${priceText}` : ""} | مزار`,
+		ms: `Lawatan Berpandu Masjidil Haram${priceText ? ` | Tawaran ${priceText}` : ""} | Mzar`,
+		ru: `Экскурсия по Заповедной мечети${priceText ? ` | Спецпредложение ${priceText}` : ""} | Mzar`,
+	});
 }
 
 function getPrivateTourMetadataDescription(data, bookingData, lang) {
@@ -227,10 +251,18 @@ function getPrivateTourMetadataDescription(data, bookingData, lang) {
 		bookingData?.price_per_person ?? data?.price_with_ticket,
 		lang,
 	);
-	return lang === "ar"
-		? `جولة خاصة لمدة ٤ ساعات في مكة، مع الاستقبال من مقر الإقامة، وإرشاد صوتي ونصي بثماني لغات، وتذكرة معرض الوحي لكل مشارك${priceText ? `. ابتداءً من ${priceText} للفرد` : ""}. الحد الأدنى ${new Intl.NumberFormat("ar-SA").format(minGuests)} أشخاص.`
-		: `Private 4-hour Makkah tour with accommodation pickup, audio and text guidance in eight languages, and a Revelation Exhibition ticket for every guest${priceText ? `. From ${priceText} per person` : ""}. Minimum ${minGuests} guests.`;
+	const pp = priceText;
+	return mzPick(lang, {
+		ar: `جولة خاصة لمدة ٤ ساعات في مكة، مع الاستقبال من مقر الإقامة، وإرشاد صوتي ونصي بثماني لغات، وتذكرة معرض الوحي لكل مشارك${pp ? `. ابتداءً من ${pp} للفرد` : ""}. الحد الأدنى ${new Intl.NumberFormat("ar-SA").format(minGuests)} أشخاص.`,
+		en: `Private 4-hour Makkah tour with accommodation pickup, audio and text guidance in eight languages, and a Revelation Exhibition ticket for every guest${pp ? `. From ${pp} per person` : ""}. Minimum ${minGuests} guests.`,
+		fr: `Visite privée de 4 heures à La Mecque avec prise en charge à l'hébergement, guidage audio et texte en huit langues et billet pour l'exposition de la Révélation pour chaque participant${pp ? `. À partir de ${pp} par personne` : ""}. Minimum ${minGuests} personnes.`,
+		tr: `Konaklama yerinden alınışlı, sekiz dilde sesli ve yazılı rehberlikli ve her misafire Vahiy Sergisi biletli 4 saatlik özel Mekke turu${pp ? `. Kişi başı ${pp}'dan başlayan fiyatlarla` : ""}. En az ${minGuests} misafir.`,
+		ur: `مکہ میں 4 گھنٹے کا نجی دورہ، رہائش گاہ سے پک اپ، آٹھ زبانوں میں آڈیو اور تحریری رہنمائی، اور ہر مہمان کے لیے نمائشِ وحی کا ٹکٹ${pp ? `۔ فی فرد ${pp} سے شروع` : ""}۔ کم از کم ${minGuests} مہمان۔`,
+		ms: `Lawatan persendirian 4 jam di Makkah dengan pengambilan dari penginapan, panduan audio dan teks dalam lapan bahasa, dan tiket Pameran Wahyu untuk setiap tetamu${pp ? `. Dari ${pp} seorang` : ""}. Minimum ${minGuests} tetamu.`,
+		ru: `Частный четырёхчасовой тур по Мекке с трансфером от места проживания, аудио- и текстовым гидом на восьми языках и билетом на выставку Откровения для каждого гостя${pp ? `. От ${pp} с человека` : ""}. Минимум ${minGuests} гостя.`,
+	});
 }
+
 
 export async function generateMetadata({ params }) {
 	const id = String(params?.id || "");
@@ -269,7 +301,6 @@ export async function generateMetadata({ params }) {
 	const canonicalUrl = getTripDetailUrl(lang, id);
 	const imageUrl = getAbsoluteShareImageUrl(asset?.image || data?.image);
 	const imageAlt = asset?.alt?.[lang] || getMetadataText(data?.name) || title;
-	const englishUrl = getTripDetailUrl("en", id);
 	const arabicUrl = getTripDetailUrl("ar", id);
 
 	return {
@@ -278,8 +309,8 @@ export async function generateMetadata({ params }) {
 		alternates: {
 			canonical: canonicalUrl,
 			languages: {
-				en: englishUrl,
-				ar: arabicUrl,
+				...Object.fromEntries(MZ_LOCALES.map((l) => [l, getTripDetailUrl(l, id)])),
+				"x-default": arabicUrl,
 			},
 		},
 		openGraph: {
@@ -288,7 +319,7 @@ export async function generateMetadata({ params }) {
 			url: canonicalUrl,
 			siteName: mzPick(lang, { ar: "تطبيق مزار", en: "MzarApp", fr: "MzarApp", tr: "MzarApp", ur: "MzarApp", ms: "MzarApp", ru: "MzarApp" }),
 			locale: mzOg(lang),
-			alternateLocale: isArabic ? "en_US" : "ar_SA",
+			alternateLocale: MZ_LOCALES.filter((l) => l !== lang).map((l) => mzOg(l)),
 			type: "website",
 			images: [{
 				url: imageUrl,

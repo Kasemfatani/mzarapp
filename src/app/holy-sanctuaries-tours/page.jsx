@@ -27,6 +27,7 @@ export async function generateMetadata() {
       languages: {
         ar: `${siteUrl}/ar/holy-sanctuaries-tours`,
         en: `${siteUrl}/en/holy-sanctuaries-tours`, fr: `${siteUrl}/fr/holy-sanctuaries-tours`, tr: `${siteUrl}/tr/holy-sanctuaries-tours`, ur: `${siteUrl}/ur/holy-sanctuaries-tours`, ms: `${siteUrl}/ms/holy-sanctuaries-tours`, ru: `${siteUrl}/ru/holy-sanctuaries-tours`,
+        "x-default": `${siteUrl}/ar/holy-sanctuaries-tours`,
       },
     },
     openGraph: {

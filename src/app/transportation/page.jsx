@@ -28,6 +28,7 @@ export async function generateMetadata() {
       languages: {
         ar: `${siteUrl}/ar/transportation`,
         en: `${siteUrl}/en/transportation`, fr: `${siteUrl}/fr/transportation`, tr: `${siteUrl}/tr/transportation`, ur: `${siteUrl}/ur/transportation`, ms: `${siteUrl}/ms/transportation`, ru: `${siteUrl}/ru/transportation`,
+        "x-default": `${siteUrl}/ar/transportation`,
       },
     },
     openGraph: {

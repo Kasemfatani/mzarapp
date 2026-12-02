@@ -4,40 +4,126 @@
 // dates are deliberately left out: they live in the dashboard and change.
 // Writing rules: the brand is "مزار" in Arabic (no diacritics) and "Mzar" in English.
 
-const pickupAr = "يصل السائق إلى موقعك في مكة أينما كنت، فلا حاجة إلى الذهاب إلى نقطة تجمّع.";
-const pickupEn = "Your driver picks you up from your location, so there is no meeting point to find.";
+const PICKUP = {
+	ar: "يصل السائق إلى موقعك في مكة أينما كنت، فلا حاجة إلى الذهاب إلى نقطة تجمّع.",
+	en: "Your driver picks you up from your location, so there is no meeting point to find.",
+	fr: "Votre chauffeur vient vous chercher là où vous êtes : pas de point de rendez-vous à trouver.",
+	tr: "Sürücünüz sizi bulunduğunuz yerden alır; bulmanız gereken bir buluşma noktası yoktur.",
+	ur: "ڈرائیور آپ کو آپ کی جگہ سے لیتا ہے، اس لیے کسی ملاقات کی جگہ تلاش کرنے کی ضرورت نہیں۔",
+	ms: "Pemandu anda mengambil anda dari lokasi anda, jadi tiada tempat pertemuan yang perlu dicari.",
+	ru: "Водитель заберёт вас с вашего адреса — искать место встречи не нужно.",
+};
+const pickupAr = PICKUP.ar;
+const pickupEn = PICKUP.en;
 
-const smallGroupAr = [
-	"محتوى إثرائي بثماني لغات عالمية.",
-	"قصص إثرائية معتمدة وروايات موثوقة.",
-	"تحقق ذكي من الوصول إلى كل وجهة تلقائيًا.",
-	"شهادة إتمام الزيارة وفلاتر تصوير لتوثيق التجربة.",
-	"تأكيد فوري وإلغاء مجاني حتى 24 ساعة قبل الموعد.",
-];
-const smallGroupEn = [
-	"Enrichment content in eight international languages.",
-	"Approved enrichment stories based on reliable accounts.",
-	"Smart check-in confirms your arrival at each stop automatically.",
-	"A visit completion certificate and photo filters to keep the memory.",
-	"Instant confirmation and free cancellation up to 24 hours before the tour.",
-];
+const SMALL_GROUP = {
+	ar: [
+		"محتوى إثرائي بثماني لغات عالمية.",
+		"قصص إثرائية معتمدة وروايات موثوقة.",
+		"تحقق ذكي من الوصول إلى كل وجهة تلقائيًا.",
+		"شهادة إتمام الزيارة وفلاتر تصوير لتوثيق التجربة.",
+		"تأكيد فوري وإلغاء مجاني حتى 24 ساعة قبل الموعد.",
+	],
+	en: [
+		"Enrichment content in eight international languages.",
+		"Approved enrichment stories based on reliable accounts.",
+		"Smart check-in confirms your arrival at each stop automatically.",
+		"A visit completion certificate and photo filters to keep the memory.",
+		"Instant confirmation and free cancellation up to 24 hours before the tour.",
+	],
+	fr: [
+		"Un contenu enrichissant en huit langues internationales.",
+		"Des récits enrichissants validés, fondés sur des sources fiables.",
+		"Une vérification intelligente confirme automatiquement votre arrivée à chaque étape.",
+		"Un certificat de visite et des filtres photo pour garder le souvenir.",
+		"Confirmation instantanée et annulation gratuite jusqu'à 24 heures avant la visite.",
+	],
+	tr: [
+		"Sekiz uluslararası dilde zenginleştirici içerik.",
+		"Güvenilir rivayetlere dayanan onaylı zenginleştirici anlatılar.",
+		"Akıllı doğrulama her durağa varışınızı otomatik olarak onaylar.",
+		"Hatırayı saklamak için ziyaret tamamlama sertifikası ve fotoğraf filtreleri.",
+		"Anında onay ve turdan 24 saat öncesine kadar ücretsiz iptal.",
+	],
+	ur: [
+		"آٹھ بین الاقوامی زبانوں میں معلوماتی مواد۔",
+		"مستند روایات پر مبنی منظور شدہ معلوماتی کہانیاں۔",
+		"اسمارٹ تصدیق ہر پڑاؤ پر آپ کی آمد خود بخود درج کرتی ہے۔",
+		"یاد محفوظ رکھنے کے لیے زیارت کی تکمیل کا سرٹیفکیٹ اور فوٹو فلٹرز۔",
+		"فوری تصدیق اور دورے سے 24 گھنٹے پہلے تک مفت منسوخی۔",
+	],
+	ms: [
+		"Kandungan pengayaan dalam lapan bahasa antarabangsa.",
+		"Kisah pengayaan yang diluluskan berdasarkan riwayat yang dipercayai.",
+		"Pengesahan pintar mengesahkan ketibaan anda di setiap hentian secara automatik.",
+		"Sijil penyertaan lawatan dan penapis foto untuk menyimpan kenangan.",
+		"Pengesahan segera dan pembatalan percuma sehingga 24 jam sebelum lawatan.",
+	],
+	ru: [
+		"Познавательный контент на восьми международных языках.",
+		"Выверенные рассказы на основе достоверных источников.",
+		"Умная отметка автоматически подтверждает прибытие в каждую точку.",
+		"Сертификат о посещении и фотофильтры на память.",
+		"Мгновенное подтверждение и бесплатная отмена за 24 часа до экскурсии.",
+	],
+};
+const smallGroupAr = SMALL_GROUP.ar;
+const smallGroupEn = SMALL_GROUP.en;
+
+const FAQ = {
+	ar: (d, m) => [
+		["كم مدة الرحلة وكم عدد المشاركين؟", `مدة الرحلة ${d}، والحد الأقصى ${m} أشخاص في المجموعة.`],
+		["أين نقطة اللقاء؟", PICKUP.ar],
+		["هل يمكنني إلغاء الحجز؟", "نعم، الإلغاء مجاني حتى 24 ساعة قبل الموعد، والتأكيد فوري عند الحجز."],
+		["بأي لغات يتوفر المحتوى؟", "يتوفر المحتوى الإثرائي بثماني لغات عالمية عبر تطبيق مزار."],
+		["ماذا أحصل عليه في نهاية الزيارة؟", "شهادة إتمام الزيارة، وفلاتر تصوير لتوثيق التجربة."],
+	],
+	en: (d, m) => [
+		["How long is the tour and how many guests can join?", `The tour lasts ${d}, for up to ${m} guests.`],
+		["Where is the meeting point?", PICKUP.en],
+		["Can I cancel my booking?", "Yes. Cancellation is free up to 24 hours before the tour, and confirmation is instant."],
+		["Which languages is the content available in?", "Enrichment content is available in eight international languages through the Mzar app."],
+		["What do I receive at the end?", "A visit completion certificate and photo filters to document the experience."],
+	],
+	fr: (d, m) => [
+		["Combien de temps dure la visite et combien de personnes peuvent participer ?", `La visite dure ${d}, pour ${m} personnes maximum.`],
+		["Où se trouve le point de rendez-vous ?", PICKUP.fr],
+		["Puis-je annuler ma réservation ?", "Oui. L'annulation est gratuite jusqu'à 24 heures avant la visite, et la confirmation est instantanée."],
+		["En quelles langues le contenu est-il disponible ?", "Le contenu enrichissant est disponible en huit langues internationales dans l'application Mzar."],
+		["Que vais-je recevoir à la fin ?", "Un certificat de visite et des filtres photo pour immortaliser l'expérience."],
+	],
+	tr: (d, m) => [
+		["Tur ne kadar sürüyor ve kaç misafir katılabilir?", `Tur ${d} sürer, en fazla ${m} misafir katılabilir.`],
+		["Buluşma noktası nerede?", PICKUP.tr],
+		["Rezervasyonumu iptal edebilir miyim?", "Evet. Turdan 24 saat öncesine kadar iptal ücretsizdir ve onay anında verilir."],
+		["İçerik hangi dillerde mevcut?", "Zenginleştirici içerik Mzar uygulamasında sekiz uluslararası dilde mevcuttur."],
+		["Sonunda ne alacağım?", "Deneyimi belgelemek için ziyaret tamamlama sertifikası ve fotoğraf filtreleri."],
+	],
+	ur: (d, m) => [
+		["دورہ کتنا لمبا ہے اور کتنے مہمان شامل ہو سکتے ہیں؟", `دورہ ${d} کا ہے، زیادہ سے زیادہ ${m} مہمانوں کے لیے۔`],
+		["ملاقات کی جگہ کہاں ہے؟", PICKUP.ur],
+		["کیا میں اپنی بُکنگ منسوخ کر سکتا ہوں؟", "جی ہاں۔ دورے سے 24 گھنٹے پہلے تک منسوخی مفت ہے، اور تصدیق فوری ہوتی ہے۔"],
+		["مواد کن زبانوں میں دستیاب ہے؟", "معلوماتی مواد مزار ایپ میں آٹھ بین الاقوامی زبانوں میں دستیاب ہے۔"],
+		["آخر میں مجھے کیا ملے گا؟", "تجربے کو محفوظ کرنے کے لیے زیارت کی تکمیل کا سرٹیفکیٹ اور فوٹو فلٹرز۔"],
+	],
+	ms: (d, m) => [
+		["Berapa lama lawatan dan berapa ramai tetamu boleh menyertai?", `Lawatan mengambil masa ${d}, untuk sehingga ${m} tetamu.`],
+		["Di manakah tempat pertemuan?", PICKUP.ms],
+		["Bolehkah saya membatalkan tempahan?", "Ya. Pembatalan percuma sehingga 24 jam sebelum lawatan, dan pengesahan adalah segera."],
+		["Dalam bahasa apakah kandungan tersedia?", "Kandungan pengayaan tersedia dalam lapan bahasa antarabangsa melalui aplikasi Mzar."],
+		["Apakah yang saya terima di akhir lawatan?", "Sijil penyertaan lawatan dan penapis foto untuk mendokumenkan pengalaman."],
+	],
+	ru: (d, m) => [
+		["Сколько длится экскурсия и сколько гостей может участвовать?", `Экскурсия длится ${d}, до ${m} гостей.`],
+		["Где место встречи?", PICKUP.ru],
+		["Можно ли отменить бронирование?", "Да. Бесплатная отмена — не позднее чем за 24 часа до экскурсии, подтверждение мгновенное."],
+		["На каких языках доступен контент?", "Познавательный контент доступен в приложении Mzar на восьми международных языках."],
+		["Что я получу в конце?", "Сертификат о посещении и фотофильтры на память."],
+	],
+};
 
 function smallGroupFaq(lang, { duration, maxGuests }) {
-	return lang === "ar"
-		? [
-				["كم مدة الرحلة وكم عدد المشاركين؟", `مدة الرحلة ${duration}، والحد الأقصى ${maxGuests} أشخاص في المجموعة.`],
-				["أين نقطة اللقاء؟", pickupAr],
-				["هل يمكنني إلغاء الحجز؟", "نعم، الإلغاء مجاني حتى 24 ساعة قبل الموعد، والتأكيد فوري عند الحجز."],
-				["بأي لغات يتوفر المحتوى؟", "يتوفر المحتوى الإثرائي بثماني لغات عالمية عبر تطبيق مزار."],
-				["ماذا أحصل عليه في نهاية الزيارة؟", "شهادة إتمام الزيارة، وفلاتر تصوير لتوثيق التجربة."],
-			]
-		: [
-				["How long is the tour and how many guests can join?", `The tour lasts ${duration}, for up to ${maxGuests} guests.`],
-				["Where is the meeting point?", pickupEn],
-				["Can I cancel my booking?", "Yes. Cancellation is free up to 24 hours before the tour, and confirmation is instant."],
-				["Which languages is the content available in?", "Enrichment content is available in eight international languages through the Mzar app."],
-				["What do I receive at the end?", "A visit completion certificate and photo filters to document the experience."],
-			];
+	return (FAQ[lang] || FAQ.en)(duration, maxGuests);
 }
 
 export const tripSeoContent = {
@@ -74,8 +160,8 @@ export const tripSeoContent = {
 				"Elle convient aux visiteurs intéressés par la Sîra et l'histoire islamique qui préfèrent une expérience calme et approfondie, en petit groupe de 7 personnes maximum.",
 			],
 			sections: [
-				{ h: "Déroulement de la visite", p: `The tour lasts 4 hours. ${pickupEn} During the visit, the app confirms your arrival at each stop automatically, so you can focus on listening.` },
-				{ h: "Pourquoi avec Mzar", list: smallGroupEn },
+				{ h: "Déroulement de la visite", p: `La visite dure 4 heures. ${PICKUP.fr} Pendant la visite, l'application confirme automatiquement votre arrivée à chaque étape, pour que vous puissiez vous consacrer à l'écoute.` },
+				{ h: "Pourquoi avec Mzar", list: SMALL_GROUP.fr },
 			],
 			faq: smallGroupFaq("fr", { duration: "4 heures", maxGuests: 7 }),
 			stops: ["Lieu de la première révélation"],
@@ -86,8 +172,8 @@ export const tripSeoContent = {
 				"Siyer ve İslam tarihiyle ilgilenen, sakin ve derinlikli bir deneyimi tercih eden ziyaretçiler için, en fazla 7 kişilik küçük gruplarla uygundur.",
 			],
 			sections: [
-				{ h: "Tur nasıl ilerliyor", p: `The tour lasts 4 hours. ${pickupEn} During the visit, the app confirms your arrival at each stop automatically, so you can focus on listening.` },
-				{ h: "Neden Mzar ile", list: smallGroupEn },
+				{ h: "Tur nasıl ilerliyor", p: `Tur 4 saat sürer. ${PICKUP.tr} Ziyaret sırasında uygulama her durağa varışınızı otomatik olarak onaylar; siz de dinlemeye odaklanırsınız.` },
+				{ h: "Neden Mzar ile", list: SMALL_GROUP.tr },
 			],
 			faq: smallGroupFaq("tr", { duration: "4 saat", maxGuests: 7 }),
 			stops: ["İlk vahyin indiği yer"],
@@ -98,8 +184,8 @@ export const tripSeoContent = {
 				"یہ ان زائرین کے لیے موزوں ہے جو سیرتِ نبوی اور اسلامی تاریخ میں دلچسپی رکھتے ہیں اور زیادہ سے زیادہ 7 مہمانوں کے چھوٹے گروپ میں پُرسکون اور گہرا تجربہ چاہتے ہیں۔",
 			],
 			sections: [
-				{ h: "دورہ کیسے ہوتا ہے", p: `The tour lasts 4 hours. ${pickupEn} During the visit, the app confirms your arrival at each stop automatically, so you can focus on listening.` },
-				{ h: "مزار کے ساتھ کیوں", list: smallGroupEn },
+				{ h: "دورہ کیسے ہوتا ہے", p: `دورہ 4 گھنٹے کا ہے۔ ${PICKUP.ur} زیارت کے دوران ایپ ہر پڑاؤ پر آپ کی آمد خود بخود درج کرتی ہے، تاکہ آپ سننے پر توجہ دے سکیں۔` },
+				{ h: "مزار کے ساتھ کیوں", list: SMALL_GROUP.ur },
 			],
 			faq: smallGroupFaq("ur", { duration: "4 گھنٹے", maxGuests: 7 }),
 			stops: ["پہلی وحی کا مقام"],
@@ -110,8 +196,8 @@ export const tripSeoContent = {
 				"Ia sesuai untuk pengunjung yang meminati sirah Nabi dan sejarah Islam serta lebih suka pengalaman yang tenang dan mendalam, dalam kumpulan kecil sehingga 7 tetamu.",
 			],
 			sections: [
-				{ h: "Bagaimana lawatan berjalan", p: `The tour lasts 4 hours. ${pickupEn} During the visit, the app confirms your arrival at each stop automatically, so you can focus on listening.` },
-				{ h: "Mengapa bersama Mzar", list: smallGroupEn },
+				{ h: "Bagaimana lawatan berjalan", p: `Lawatan mengambil masa 4 jam. ${PICKUP.ms} Semasa lawatan, aplikasi mengesahkan ketibaan anda di setiap hentian secara automatik supaya anda boleh fokus mendengar.` },
+				{ h: "Mengapa bersama Mzar", list: SMALL_GROUP.ms },
 			],
 			faq: smallGroupFaq("ms", { duration: "4 jam", maxGuests: 7 }),
 			stops: ["Tapak wahyu pertama"],
@@ -122,8 +208,8 @@ export const tripSeoContent = {
 				"Подходит тем, кто интересуется жизнеописанием Пророка и историей ислама и предпочитает спокойный, глубокий формат, в небольшой группе до 7 человек.",
 			],
 			sections: [
-				{ h: "Как проходит экскурсия", p: `The tour lasts 4 hours. ${pickupEn} During the visit, the app confirms your arrival at each stop automatically, so you can focus on listening.` },
-				{ h: "Почему с Mzar", list: smallGroupEn },
+				{ h: "Как проходит экскурсия", p: `Экскурсия длится 4 часа. ${PICKUP.ru} Во время поездки приложение автоматически отмечает ваше прибытие в каждую точку, и вы можете спокойно слушать.` },
+				{ h: "Почему с Mzar", list: SMALL_GROUP.ru },
 			],
 			faq: smallGroupFaq("ru", { duration: "4 часа", maxGuests: 7 }),
 			stops: ["Место первого откровения"],
@@ -162,8 +248,8 @@ export const tripSeoContent = {
 				"Elle convient aux visiteurs qui souhaitent découvrir ces sites de façon organisée et flexible, en petit groupe de 7 personnes maximum.",
 			],
 			sections: [
-				{ h: "Déroulement de la visite", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Pourquoi avec Mzar", list: smallGroupEn },
+				{ h: "Déroulement de la visite", p: `La visite dure 4 heures. ${PICKUP.fr} Réservation flexible, confirmation instantanée et annulation gratuite jusqu'à 24 heures avant la visite.` },
+				{ h: "Pourquoi avec Mzar", list: SMALL_GROUP.fr },
 			],
 			faq: smallGroupFaq("fr", { duration: "4 heures", maxGuests: 7 }),
 			stops: ["Wadi Dhi Tuwa"],
@@ -174,8 +260,8 @@ export const tripSeoContent = {
 				"Bu mekânları düzenli ve esnek bir şekilde ziyaret etmek isteyenler için, en fazla 7 kişilik küçük gruplarla uygundur.",
 			],
 			sections: [
-				{ h: "Tur nasıl ilerliyor", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Neden Mzar ile", list: smallGroupEn },
+				{ h: "Tur nasıl ilerliyor", p: `Tur 4 saat sürer. ${PICKUP.tr} Rezervasyon esnektir, onay anında verilir ve turdan 24 saat öncesine kadar iptal ücretsizdir.` },
+				{ h: "Neden Mzar ile", list: SMALL_GROUP.tr },
 			],
 			faq: smallGroupFaq("tr", { duration: "4 saat", maxGuests: 7 }),
 			stops: ["Zî Tuvâ Vadisi"],
@@ -186,8 +272,8 @@ export const tripSeoContent = {
 				"یہ ان زائرین کے لیے موزوں ہے جو ان مقامات کو منظم اور لچکدار انداز میں دیکھنا چاہتے ہیں، زیادہ سے زیادہ 7 مہمانوں کے چھوٹے گروپ میں۔",
 			],
 			sections: [
-				{ h: "دورہ کیسے ہوتا ہے", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "مزار کے ساتھ کیوں", list: smallGroupEn },
+				{ h: "دورہ کیسے ہوتا ہے", p: `دورہ 4 گھنٹے کا ہے۔ ${PICKUP.ur} بُکنگ لچکدار، تصدیق فوری اور دورے سے 24 گھنٹے پہلے تک منسوخی مفت ہے۔` },
+				{ h: "مزار کے ساتھ کیوں", list: SMALL_GROUP.ur },
 			],
 			faq: smallGroupFaq("ur", { duration: "4 گھنٹے", maxGuests: 7 }),
 			stops: ["وادیٔ ذی طویٰ"],
@@ -198,8 +284,8 @@ export const tripSeoContent = {
 				"Ia sesuai untuk pengunjung yang mahukan cara teratur dan fleksibel melawat tapak-tapak ini, dalam kumpulan kecil sehingga 7 tetamu.",
 			],
 			sections: [
-				{ h: "Bagaimana lawatan berjalan", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Mengapa bersama Mzar", list: smallGroupEn },
+				{ h: "Bagaimana lawatan berjalan", p: `Lawatan mengambil masa 4 jam. ${PICKUP.ms} Tempahan fleksibel, pengesahan segera dan pembatalan percuma sehingga 24 jam sebelum lawatan.` },
+				{ h: "Mengapa bersama Mzar", list: SMALL_GROUP.ms },
 			],
 			faq: smallGroupFaq("ms", { duration: "4 jam", maxGuests: 7 }),
 			stops: ["Wadi Dhi Tuwa"],
@@ -210,8 +296,8 @@ export const tripSeoContent = {
 				"Подходит тем, кто хочет посетить эти места организованно и гибко, в небольшой группе до 7 человек.",
 			],
 			sections: [
-				{ h: "Как проходит экскурсия", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Почему с Mzar", list: smallGroupEn },
+				{ h: "Как проходит экскурсия", p: `Экскурсия длится 4 часа. ${PICKUP.ru} Гибкое бронирование, мгновенное подтверждение и бесплатная отмена за 24 часа.` },
+				{ h: "Почему с Mzar", list: SMALL_GROUP.ru },
 			],
 			faq: smallGroupFaq("ru", { duration: "4 часа", maxGuests: 7 }),
 			stops: ["Долина Зу-Тува"],
@@ -259,8 +345,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Ce que vous verrez", list: ["Le Jabal Thawr et la façade culturelle de La Mecque.", "Le Jabal al-Rahma à Arafat.", "La source de Zubayda.", "La mosquée al-Khayf à Mina.", "Le pont des Jamarat.", "Une pause repas mecquoise au restaurant Heritage Council."] },
-				{ h: "Déroulement de la visite", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Pourquoi avec Mzar", list: smallGroupEn },
+				{ h: "Déroulement de la visite", p: `La visite dure 4 heures. ${PICKUP.fr} Réservation flexible, confirmation instantanée et annulation gratuite jusqu'à 24 heures avant la visite.` },
+				{ h: "Pourquoi avec Mzar", list: SMALL_GROUP.fr },
 			],
 			faq: [
 				...smallGroupFaq("fr", { duration: "4 heures", maxGuests: 7 }),
@@ -275,8 +361,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Neler göreceksiniz", list: ["Sevr Dağı ve Mekke'nin kültürel cephesi.", "Arafat'taki Cebel-i Rahme.", "Zübeyde Çeşmesi.", "Mina'daki Hayf Mescidi.", "Cemerat Köprüsü.", "Heritage Council Restoranı'nda Mekke yemeği molası."] },
-				{ h: "Tur nasıl ilerliyor", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Neden Mzar ile", list: smallGroupEn },
+				{ h: "Tur nasıl ilerliyor", p: `Tur 4 saat sürer. ${PICKUP.tr} Rezervasyon esnektir, onay anında verilir ve turdan 24 saat öncesine kadar iptal ücretsizdir.` },
+				{ h: "Neden Mzar ile", list: SMALL_GROUP.tr },
 			],
 			faq: [
 				...smallGroupFaq("tr", { duration: "4 saat", maxGuests: 7 }),
@@ -291,8 +377,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "آپ کیا دیکھیں گے", list: ["جبلِ ثور اور مکہ کا ثقافتی محاذ۔", "عرفات میں جبلِ رحمت۔", "نہرِ زبیدہ۔", "منیٰ میں مسجدِ خیف۔", "جمرات پل۔", "ہیریٹیج کونسل ریسٹورنٹ میں مکی کھانے کا وقفہ۔"] },
-				{ h: "دورہ کیسے ہوتا ہے", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "مزار کے ساتھ کیوں", list: smallGroupEn },
+				{ h: "دورہ کیسے ہوتا ہے", p: `دورہ 4 گھنٹے کا ہے۔ ${PICKUP.ur} بُکنگ لچکدار، تصدیق فوری اور دورے سے 24 گھنٹے پہلے تک منسوخی مفت ہے۔` },
+				{ h: "مزار کے ساتھ کیوں", list: SMALL_GROUP.ur },
 			],
 			faq: [
 				...smallGroupFaq("ur", { duration: "4 گھنٹے", maxGuests: 7 }),
@@ -307,8 +393,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Apa yang anda lihat", list: ["Gunung Thur dan hadapan budaya Makkah.", "Jabal Rahmah di Arafah.", "Ain Zubaidah.", "Masjid al-Khaif di Mina.", "Jambatan Jamrah.", "Rehat makan masakan Makkah di Restoran Heritage Council."] },
-				{ h: "Bagaimana lawatan berjalan", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Mengapa bersama Mzar", list: smallGroupEn },
+				{ h: "Bagaimana lawatan berjalan", p: `Lawatan mengambil masa 4 jam. ${PICKUP.ms} Tempahan fleksibel, pengesahan segera dan pembatalan percuma sehingga 24 jam sebelum lawatan.` },
+				{ h: "Mengapa bersama Mzar", list: SMALL_GROUP.ms },
 			],
 			faq: [
 				...smallGroupFaq("ms", { duration: "4 jam", maxGuests: 7 }),
@@ -323,8 +409,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Что вы увидите", list: ["Гора Саур и культурный фасад Мекки.", "Гора Джабаль ар-Рахма на Арафате.", "Источник Зубайды.", "Мечеть аль-Хайф в Мине.", "Мост Джамарат.", "Обед с мекканской кухней в ресторане Heritage Council."] },
-				{ h: "Как проходит экскурсия", p: `The tour lasts 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Почему с Mzar", list: smallGroupEn },
+				{ h: "Как проходит экскурсия", p: `Экскурсия длится 4 часа. ${PICKUP.ru} Гибкое бронирование, мгновенное подтверждение и бесплатная отмена за 24 часа.` },
+				{ h: "Почему с Mzar", list: SMALL_GROUP.ru },
 			],
 			faq: [
 				...smallGroupFaq("ru", { duration: "4 часа", maxGuests: 7 }),
@@ -369,8 +455,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Ce que vous verrez", list: ["Les sites historiques, palais et musées de La Mecque.", "Des vues uniques sur la Grande Mosquée.", "Du temps réservé au shopping et à la détente."] },
-				{ h: "Déroulement de la visite", p: `An evening tour of 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Pourquoi avec Mzar", list: smallGroupEn },
+				{ h: "Déroulement de la visite", p: `Une visite du soir de 4 heures. ${PICKUP.fr} Réservation flexible, confirmation instantanée et annulation gratuite jusqu'à 24 heures avant la visite.` },
+				{ h: "Pourquoi avec Mzar", list: SMALL_GROUP.fr },
 			],
 			faq: smallGroupFaq("fr", { duration: "4 heures en soirée", maxGuests: 7 }),
 			stops: ["Sites historiques de La Mecque", "Palais historiques", "Musées", "Vues sur la Grande Mosquée"],
@@ -382,8 +468,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Neler göreceksiniz", list: ["Mekke'nin tarihî mekânları, sarayları ve müzeleri.", "Mescid-i Haram'ın eşsiz manzaraları.", "Alışveriş ve dinlenmeye ayrılmış zaman."] },
-				{ h: "Tur nasıl ilerliyor", p: `An evening tour of 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Neden Mzar ile", list: smallGroupEn },
+				{ h: "Tur nasıl ilerliyor", p: `4 saatlik bir akşam turu. ${PICKUP.tr} Rezervasyon esnektir, onay anında verilir ve turdan 24 saat öncesine kadar iptal ücretsizdir.` },
+				{ h: "Neden Mzar ile", list: SMALL_GROUP.tr },
 			],
 			faq: smallGroupFaq("tr", { duration: "Akşam 4 saat", maxGuests: 7 }),
 			stops: ["Mekke'nin tarihî mekânları", "Tarihî saraylar", "Müzeler", "Mescid-i Haram manzaraları"],
@@ -395,8 +481,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "آپ کیا دیکھیں گے", list: ["مکہ کے تاریخی مقامات، محلات اور عجائب گھر۔", "مسجد الحرام کے منفرد نظارے۔", "خریداری اور آرام کے لیے مخصوص وقت۔"] },
-				{ h: "دورہ کیسے ہوتا ہے", p: `An evening tour of 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "مزار کے ساتھ کیوں", list: smallGroupEn },
+				{ h: "دورہ کیسے ہوتا ہے", p: `شام کا 4 گھنٹے کا دورہ۔ ${PICKUP.ur} بُکنگ لچکدار، تصدیق فوری اور دورے سے 24 گھنٹے پہلے تک منسوخی مفت ہے۔` },
+				{ h: "مزار کے ساتھ کیوں", list: SMALL_GROUP.ur },
 			],
 			faq: smallGroupFaq("ur", { duration: "شام میں 4 گھنٹے", maxGuests: 7 }),
 			stops: ["مکہ کے تاریخی مقامات", "تاریخی محلات", "عجائب گھر", "مسجد الحرام کے نظارے"],
@@ -408,8 +494,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Apa yang anda lihat", list: ["Mercu tanda sejarah, istana dan muzium Makkah.", "Pemandangan unik Masjidil Haram.", "Masa diperuntukkan untuk membeli-belah dan berehat."] },
-				{ h: "Bagaimana lawatan berjalan", p: `An evening tour of 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Mengapa bersama Mzar", list: smallGroupEn },
+				{ h: "Bagaimana lawatan berjalan", p: `Lawatan petang selama 4 jam. ${PICKUP.ms} Tempahan fleksibel, pengesahan segera dan pembatalan percuma sehingga 24 jam sebelum lawatan.` },
+				{ h: "Mengapa bersama Mzar", list: SMALL_GROUP.ms },
 			],
 			faq: smallGroupFaq("ms", { duration: "4 jam pada waktu petang", maxGuests: 7 }),
 			stops: ["Mercu tanda sejarah Makkah", "Istana bersejarah", "Muzium", "Pemandangan Masjidil Haram"],
@@ -421,8 +507,8 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Что вы увидите", list: ["Исторические места, дворцы и музеи Мекки.", "Уникальные виды на Заповедную мечеть.", "Время для покупок и отдыха."] },
-				{ h: "Как проходит экскурсия", p: `An evening tour of 4 hours. ${pickupEn} Booking is flexible, confirmation is instant and cancellation is free up to 24 hours before the tour.` },
-				{ h: "Почему с Mzar", list: smallGroupEn },
+				{ h: "Как проходит экскурсия", p: `Вечерняя экскурсия на 4 часа. ${PICKUP.ru} Гибкое бронирование, мгновенное подтверждение и бесплатная отмена за 24 часа.` },
+				{ h: "Почему с Mzar", list: SMALL_GROUP.ru },
 			],
 			faq: smallGroupFaq("ru", { duration: "4 часа вечером", maxGuests: 7 }),
 			stops: ["Исторические места Мекки", "Исторические дворцы", "Музеи", "Виды на Заповедную мечеть"],
@@ -726,7 +812,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Déroulement de la visite", p: "Votre chauffeur vient vous chercher à votre adresse à Médine. Réservation flexible, confirmation instantanée et annulation gratuite jusqu'à 24 heures avant la visite." },
-				{ h: "Pourquoi avec Mzar", list: smallGroupEn },
+				{ h: "Pourquoi avec Mzar", list: SMALL_GROUP.fr },
 			],
 			faq: smallGroupFaq("fr", { duration: "2 h 05", maxGuests: 7 }).map(([q, a]) =>
 				q === "Où se trouve le point de rendez-vous ?" ? [q, "Votre chauffeur vient vous chercher à votre adresse à Médine."] : [q, a],
@@ -740,7 +826,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Tur nasıl ilerliyor", p: "Sürücünüz sizi Medine'deki bulunduğunuz yerden alır. Rezervasyon esnektir, onay anında verilir ve turdan 24 saat öncesine kadar iptal ücretsizdir." },
-				{ h: "Neden Mzar ile", list: smallGroupEn },
+				{ h: "Neden Mzar ile", list: SMALL_GROUP.tr },
 			],
 			faq: smallGroupFaq("tr", { duration: "2 saat 5 dakika", maxGuests: 7 }).map(([q, a]) =>
 				q === "Buluşma noktası nerede?" ? [q, "Sürücünüz sizi Medine'deki bulunduğunuz yerden alır."] : [q, a],
@@ -754,7 +840,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "دورہ کیسے ہوتا ہے", p: "آپ کا ڈرائیور آپ کو مدینہ میں آپ کی جگہ سے لیتا ہے۔ بُکنگ لچکدار، تصدیق فوری اور دورے سے 24 گھنٹے پہلے تک منسوخی مفت ہے۔" },
-				{ h: "مزار کے ساتھ کیوں", list: smallGroupEn },
+				{ h: "مزار کے ساتھ کیوں", list: SMALL_GROUP.ur },
 			],
 			faq: smallGroupFaq("ur", { duration: "2 گھنٹے 5 منٹ", maxGuests: 7 }).map(([q, a]) =>
 				q === "ملاقات کی جگہ کہاں ہے؟" ? [q, "آپ کا ڈرائیور آپ کو مدینہ میں آپ کی جگہ سے لیتا ہے۔"] : [q, a],
@@ -768,7 +854,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Bagaimana lawatan berjalan", p: "Pemandu anda akan mengambil anda dari lokasi anda di Madinah. Tempahan fleksibel, pengesahan segera dan pembatalan percuma sehingga 24 jam sebelum lawatan." },
-				{ h: "Mengapa bersama Mzar", list: smallGroupEn },
+				{ h: "Mengapa bersama Mzar", list: SMALL_GROUP.ms },
 			],
 			faq: smallGroupFaq("ms", { duration: "2 jam 5 minit", maxGuests: 7 }).map(([q, a]) =>
 				q === "Di manakah tempat pertemuan?" ? [q, "Pemandu anda akan mengambil anda dari lokasi anda di Madinah."] : [q, a],
@@ -782,7 +868,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Как проходит экскурсия", p: "Водитель заберёт вас с вашего адреса в Медине. Гибкое бронирование, мгновенное подтверждение и бесплатная отмена за 24 часа." },
-				{ h: "Почему с Mzar", list: smallGroupEn },
+				{ h: "Почему с Mzar", list: SMALL_GROUP.ru },
 			],
 			faq: smallGroupFaq("ru", { duration: "2 часа 5 минут", maxGuests: 7 }).map(([q, a]) =>
 				q === "Где место встречи?" ? [q, "Водитель заберёт вас с вашего адреса в Медине."] : [q, a],
@@ -828,7 +914,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Déroulement de la visite", p: "Votre chauffeur vient vous chercher à votre adresse à Médine. Réservation flexible, confirmation instantanée et annulation gratuite jusqu'à 24 heures avant la visite." },
-				{ h: "Pourquoi avec Mzar", list: smallGroupEn },
+				{ h: "Pourquoi avec Mzar", list: SMALL_GROUP.fr },
 			],
 			faq: smallGroupFaq("fr", { duration: "3 heures", maxGuests: 7 }).map(([q, a]) =>
 				q === "Où se trouve le point de rendez-vous ?" ? [q, "Votre chauffeur vient vous chercher à votre adresse à Médine."] : [q, a],
@@ -842,7 +928,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Tur nasıl ilerliyor", p: "Sürücünüz sizi Medine'deki bulunduğunuz yerden alır. Rezervasyon esnektir, onay anında verilir ve turdan 24 saat öncesine kadar iptal ücretsizdir." },
-				{ h: "Neden Mzar ile", list: smallGroupEn },
+				{ h: "Neden Mzar ile", list: SMALL_GROUP.tr },
 			],
 			faq: smallGroupFaq("tr", { duration: "3 saat", maxGuests: 7 }).map(([q, a]) =>
 				q === "Buluşma noktası nerede?" ? [q, "Sürücünüz sizi Medine'deki bulunduğunuz yerden alır."] : [q, a],
@@ -856,7 +942,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "دورہ کیسے ہوتا ہے", p: "آپ کا ڈرائیور آپ کو مدینہ میں آپ کی جگہ سے لیتا ہے۔ بُکنگ لچکدار، تصدیق فوری اور دورے سے 24 گھنٹے پہلے تک منسوخی مفت ہے۔" },
-				{ h: "مزار کے ساتھ کیوں", list: smallGroupEn },
+				{ h: "مزار کے ساتھ کیوں", list: SMALL_GROUP.ur },
 			],
 			faq: smallGroupFaq("ur", { duration: "3 گھنٹے", maxGuests: 7 }).map(([q, a]) =>
 				q === "ملاقات کی جگہ کہاں ہے؟" ? [q, "آپ کا ڈرائیور آپ کو مدینہ میں آپ کی جگہ سے لیتا ہے۔"] : [q, a],
@@ -870,7 +956,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Bagaimana lawatan berjalan", p: "Pemandu anda akan mengambil anda dari lokasi anda di Madinah. Tempahan fleksibel, pengesahan segera dan pembatalan percuma sehingga 24 jam sebelum lawatan." },
-				{ h: "Mengapa bersama Mzar", list: smallGroupEn },
+				{ h: "Mengapa bersama Mzar", list: SMALL_GROUP.ms },
 			],
 			faq: smallGroupFaq("ms", { duration: "3 jam", maxGuests: 7 }).map(([q, a]) =>
 				q === "Di manakah tempat pertemuan?" ? [q, "Pemandu anda akan mengambil anda dari lokasi anda di Madinah."] : [q, a],
@@ -884,7 +970,7 @@ export const tripSeoContent = {
 			],
 			sections: [
 				{ h: "Как проходит экскурсия", p: "Водитель заберёт вас с вашего адреса в Медине. Гибкое бронирование, мгновенное подтверждение и бесплатная отмена за 24 часа." },
-				{ h: "Почему с Mzar", list: smallGroupEn },
+				{ h: "Почему с Mzar", list: SMALL_GROUP.ru },
 			],
 			faq: smallGroupFaq("ru", { duration: "3 часа", maxGuests: 7 }).map(([q, a]) =>
 				q === "Где место встречи?" ? [q, "Водитель заберёт вас с вашего адреса в Медине."] : [q, a],

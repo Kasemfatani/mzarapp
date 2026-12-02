@@ -33,6 +33,7 @@ export async function generateMetadata() {
 			languages: {
 				ar: `${siteUrl}/ar`,
 				en: `${siteUrl}/en`, fr: `${siteUrl}/fr`, tr: `${siteUrl}/tr`, ur: `${siteUrl}/ur`, ms: `${siteUrl}/ms`, ru: `${siteUrl}/ru`,
+				"x-default": `${siteUrl}/ar`,
 			},
 		},
 		openGraph: {

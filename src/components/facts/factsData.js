@@ -1,3 +1,4 @@
+import { factsFor } from "./factsI18n";
 // «حقائق عن مزار» — the official, verifiable reference about Mzar for search and answer engines
 // (SEO-GEO-AEO Master Spec §22.4 / §23.1). Keep these facts identical to the Organization JSON-LD,
 // llms.txt and the About page. Update LAST_UPDATED whenever a fact changes.
@@ -208,5 +209,6 @@ const en = {
 };
 
 export function getFacts(lang) {
-	return lang !== "ar" ? en : ar;
+	if (lang === "ar") return ar;
+	return factsFor(lang, en, ORG);
 }

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
   const lang = getServerLocale();
   const isAr = lang === "ar";
   const siteUrl = "https://www.mzarapp.com";
-  const pkg = getUmrahPackageByIdOrSlug(id);
+  const pkg = getUmrahPackageByIdOrSlug(id, getServerLocale());
 
   if (pkg) {
     const title = `${isAr ? pkg.name : pkg.nameEn} (${isAr ? pkg.duration : pkg.durationEn}) | ${mzPick(lang, { ar: "مزار", en: "Mzar" })}`;
@@ -31,6 +31,7 @@ export async function generateMetadata({ params }) {
         languages: {
           ar: `${siteUrl}/ar/umrah-package/${pkg.slug}`,
           en: `${siteUrl}/en/umrah-package/${pkg.slug}`, fr: `${siteUrl}/fr/umrah-package/${pkg.slug}`, tr: `${siteUrl}/tr/umrah-package/${pkg.slug}`, ur: `${siteUrl}/ur/umrah-package/${pkg.slug}`, ms: `${siteUrl}/ms/umrah-package/${pkg.slug}`, ru: `${siteUrl}/ru/umrah-package/${pkg.slug}`,
+          "x-default": `${siteUrl}/ar/umrah-package/${pkg.slug}`,
         },
       },
       openGraph: {
@@ -71,13 +72,13 @@ export default async function UmrahPackageDetailPage({ params }) {
   const isAr = lang === "ar";
   const siteUrl = "https://www.mzarapp.com";
 
-  const packageData = getUmrahPackageByIdOrSlug(id);
+  const packageData = getUmrahPackageByIdOrSlug(id, getServerLocale());
 
   if (!packageData) {
     notFound();
   }
 
-  const allPackages = getAllUmrahPackages();
+  const allPackages = getAllUmrahPackages(getServerLocale());
 
   // JSON-LD Product & TouristTrip Schema
   const tripSchema = {

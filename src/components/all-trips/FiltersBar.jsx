@@ -431,16 +431,16 @@ function DurationFilter({ value, onChange, onClear, isAr }) {
 	const isActive = !!value;
 
 	const options = [
-		{ val: "1-2", labelEn: "1–2 hours", labelAr: "1–2 ساعات" },
-		{ val: "2-3", labelEn: "2–3 hours", labelAr: "2–3 ساعات" },
-		{ val: "3-4", labelEn: "3–4 hours", labelAr: "3–4 ساعات" },
-		{ val: "4-6", labelEn: "4–6 hours", labelAr: "4–6 ساعات" },
+		{ val: "1-2", labelEn: "1–2 hours", labelAr: "1–2 ساعات", label_fr: "1–2 heures", label_tr: "1–2 saat", label_ur: "1–2 گھنٹے", label_ms: "1–2 jam", label_ru: "1–2 часа" },
+		{ val: "2-3", labelEn: "2–3 hours", labelAr: "2–3 ساعات", label_fr: "2–3 heures", label_tr: "2–3 saat", label_ur: "2–3 گھنٹے", label_ms: "2–3 jam", label_ru: "2–3 часа" },
+		{ val: "3-4", labelEn: "3–4 hours", labelAr: "3–4 ساعات", label_fr: "3–4 heures", label_tr: "3–4 saat", label_ur: "3–4 گھنٹے", label_ms: "3–4 jam", label_ru: "3–4 часа" },
+		{ val: "4-6", labelEn: "4–6 hours", labelAr: "4–6 ساعات", label_fr: "4–6 heures", label_tr: "4–6 saat", label_ur: "4–6 گھنٹے", label_ms: "4–6 jam", label_ru: "4–6 часа" },
 	];
 
 	const currentLabel = value
 		? (isAr
 				? options.find((o) => o.val === value)?.labelAr
-				: options.find((o) => o.val === value)?.labelEn) || value
+				: options.find((o) => o.val === value)?.[`label_${__loc}`] || options.find((o) => o.val === value)?.labelEn) || value
 		: mzPick(__loc, { ar: "المدة", en: "Duration", fr: "Durée", tr: "Süre", ur: "دورانیہ", ms: "Tempoh", ru: "Длительность" });
 
 	return (
@@ -486,7 +486,7 @@ function DurationFilter({ value, onChange, onClear, isAr }) {
 								}}
 								className="w-full px-4 py-2 hover:bg-[#F1F5F9] transition-colors text-sm text-[#0F172A]"
 							>
-								{isAr ? opt.labelAr : opt.labelEn}
+								{isAr ? opt.labelAr : opt[`label_${__loc}`] || opt.labelEn}
 							</button>
 						))}
 					</div>

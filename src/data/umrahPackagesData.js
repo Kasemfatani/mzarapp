@@ -1,3 +1,4 @@
+import { localizeUmrah } from "./umrahPackagesI18n";
 /**
  * Centralized, verified Umrah Packages Data Model
  * Based directly on the official Mzar 8-page PDF brochure.
@@ -943,14 +944,19 @@ export const commonInclusions = {
 /**
  * Retrieve all 3 packages
  */
-export function getAllUmrahPackages() {
-  return umrahPackagesData;
+export function getAllUmrahPackages(lang) {
+  return lang ? localizeUmrah(umrahPackagesData, lang) : umrahPackagesData;
 }
 
 /**
  * Find a package by slug or legacy numeric ID
  */
-export function getUmrahPackageByIdOrSlug(idOrSlug) {
+export function getUmrahPackageByIdOrSlug(idOrSlug, lang) {
+  const pkg = findUmrahPackage(idOrSlug);
+  return lang ? localizeUmrah(pkg, lang) : pkg;
+}
+
+function findUmrahPackage(idOrSlug) {
   if (!idOrSlug) return umrahPackagesData[0];
   const query = String(idOrSlug).toLowerCase().trim();
 

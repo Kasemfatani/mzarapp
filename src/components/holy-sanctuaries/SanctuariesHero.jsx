@@ -32,7 +32,14 @@ export default function SanctuariesHero({ lang = "ar" }) {
                   لاكتشاف قصص الحرمين
                 </>
               ) : (
-                "Two Enriching Tours to Discover the Stories of the Two Holy Mosques"
+                mzPick(lang, {
+                  en: "Two Enriching Tours to Discover the Stories of the Two Holy Mosques",
+                  fr: "Deux visites enrichissantes pour découvrir les récits des deux Saintes Mosquées",
+                  tr: "İki Harem'in hikâyelerini keşfetmek için iki zenginleştirici tur",
+                  ur: "حرمین شریفین کی کہانیاں جاننے کے لیے دو معلوماتی دورے",
+                  ms: "Dua Lawatan Pengayaan untuk Meneroka Kisah Dua Tanah Suci",
+                  ru: "Две познавательные экскурсии об истории двух Священных мечетей",
+                })
               )}
             </h1>
 

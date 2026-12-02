@@ -27,6 +27,7 @@ export async function generateMetadata() {
       languages: {
         ar: `${siteUrl}/ar/umrah-packages`,
         en: `${siteUrl}/en/umrah-packages`, fr: `${siteUrl}/fr/umrah-packages`, tr: `${siteUrl}/tr/umrah-packages`, ur: `${siteUrl}/ur/umrah-packages`, ms: `${siteUrl}/ms/umrah-packages`, ru: `${siteUrl}/ru/umrah-packages`,
+        "x-default": `${siteUrl}/ar/umrah-packages`,
       },
     },
     openGraph: {
@@ -59,7 +60,7 @@ export default async function UmrahPackagesPage() {
   const lang = resolvedLocale;
   const isAr = lang === "ar";
   const siteUrl = "https://www.mzarapp.com";
-  const packages = getAllUmrahPackages();
+  const packages = getAllUmrahPackages(getServerLocale());
 
   // JSON-LD ItemList Schema
   const itemListSchema = {
