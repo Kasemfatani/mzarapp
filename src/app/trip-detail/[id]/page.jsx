@@ -381,7 +381,7 @@ export default async function TourPage({ params }) {
 					data={(await getData(id, lang)) || { id: 88, type: 2, name: tripTitle, is_available: 1 }}
 					lang={lang}
 					isSaudi={(countryCode || "SA") === "SA"}
-					seo={{ name: tripTitle.replace(/\s*\|\s*مزار$|\s*\|\s*Mzar$/, ""), faq: getFaqItems({ id: "88", lang: isAr ? "ar" : "en", bookingData, schedule: initialSchedule }) }}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "88", lang: isAr ? "ar" : "en", bookingData, schedule: initialSchedule }) }}
 					meetingText={staticFaq(haramTripCopy[isAr ? "ar" : "en"].faq).find(([q]) => /نقطة التجمع|meeting point/i.test(q))?.[1]}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
 					canonical={getTripDetailUrl(lang, id)}
@@ -415,7 +415,7 @@ export default async function TourPage({ params }) {
 					data={(await getData(id, lang)) || { id: 96, type: 3, name: tripTitle, is_available: 1 }}
 					lang={lang}
 					isSaudi={isSaudi}
-					seo={{ name: tripTitle.replace(/\s*\|\s*مزار$|\s*\|\s*Mzar$/, ""), faq: getFaqItems({ id: "96", lang: isAr ? "ar" : "en" }) }}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: isAr ? "ar" : "en" }) }}
 					meetingText={busTripCopy[isAr ? "ar" : "en"].faqs[0]?.answer}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 96, type: 3 })}
 					canonical={getTripDetailUrl(lang, id)}
@@ -452,7 +452,7 @@ export default async function TourPage({ params }) {
 					lang={lang}
 					isSaudi={(await getIsSaudiFromHeaders(headers())).isSaudi}
 					seo={{
-						name: tripTitle.replace(/\s*\|\s*مزار$|\s*\|\s*Mzar$/, ""),
+						name: tripTitle.split("|")[0].trim(),
 						faq: getFaqItems({ id: "45", lang: isAr ? "ar" : "en", bookingData: privateBookingData, tripData: data }),
 					}}
 					related={await getRelatedExperiences(lang, data)}
