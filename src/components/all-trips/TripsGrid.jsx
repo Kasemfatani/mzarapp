@@ -2,6 +2,7 @@
 
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
+import { localizeDuration } from "@/lib/text";
 import { experiencePath, realRating } from "@/lib/experiences";
 import { MapPin, Users, Clock, Star } from "lucide-react";
 import { Pagination } from "./Pagination";
@@ -214,7 +215,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 					{/* Duration */}
 					<div className="flex items-start gap-1.5">
 						<Clock className="w-4 h-4 text-[#867957]" />
-						<span>{trip.duration} </span>
+						<span>{localizeDuration(trip.duration, __loc)} </span>
 					</div>
 
 					{/* Rating: real customer ratings only */}

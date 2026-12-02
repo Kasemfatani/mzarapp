@@ -4,6 +4,7 @@ import { pick as mzPick, isRtl as mzIsRtl, dirOf as mzDir } from "@/i18n/locales
 import { useEffect } from "react";
 import { realRating } from "@/lib/experiences";
 import { trackViewItem } from "@/lib/analytics";
+import { localizeDuration } from "@/lib/text";
 
 import { Star, Clock, Users } from "lucide-react";
 import { motion } from "motion/react";
@@ -113,7 +114,7 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 										{mzPick(lang, { ar: "المدة", en: "Duration", fr: "Durée", tr: "Süre", ur: "دورانیہ", ms: "Tempoh", ru: "Длительность" })}
 									</p>
 									<p className="text-[10px] md:text-[18px] leading-[1.4] text-[#0f3d2e]">
-										{data.duration}
+										{localizeDuration(data.duration, lang)}
 									</p>
 								</div>
 							</motion.div>
