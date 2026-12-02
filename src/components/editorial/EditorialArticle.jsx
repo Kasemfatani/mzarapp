@@ -6,7 +6,7 @@ import s from "./editorial.module.css";
 import { ArticleBody } from "./ArticleBody";
 import { Toc } from "./Toc";
 import { ShareTools } from "./ShareTools";
-import { ProgressAndTop, ReadingControls } from "./ReadingTools";
+import { ProgressAndTop, ReadingControls, ReadingPrefsScript } from "./ReadingTools";
 import { ArticleEnhancements } from "./ArticleEnhancements";
 import { RelatedArticles, RelatedExperiences, RelatedLinks } from "./RelatedSections";
 import {
@@ -208,6 +208,7 @@ export default function EditorialArticle({
 			dir={dir || (isAr ? "rtl" : "ltr")}
 			className={`${s.root} ${editorialFont.variable} ${quranFont.variable} ${quranBracketsFont.variable}`}
 		>
+			<ReadingPrefsScript />
 			<a className={s.skip} href={`#${BODY_ID}`}>
 				{isAr ? "انتقل إلى نص المقال" : "Skip to article"}
 			</a>

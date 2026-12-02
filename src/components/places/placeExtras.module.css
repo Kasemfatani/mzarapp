@@ -1,26 +1,26 @@
 .block {
 	margin: 48px 0 0;
 	padding: 24px;
-	border: 1px solid #e6dccb;
+	border: 1px solid var(--mz-line, #e6dccb);
 	border-radius: 18px;
-	background: #fff;
+	background: var(--mz-paper, #fff);
 }
 .block + .block {
-	background: #f8f1e6;
-	border-color: #eccea2;
+	background: var(--mz-sand-soft, #f8f1e6);
+	border-color: var(--mz-sand, #eccea2);
 }
 .title {
 	margin: 0 0 8px;
 	font-size: clamp(22px, calc(22px + 6 * (100vw - 360px) / 920), 28px);
 	line-height: 1.45;
 	font-weight: 700;
-	color: #142735;
+	color: var(--mz-ink, #142735);
 }
 .intro {
 	margin: 0 0 18px;
 	font-size: 17px;
 	line-height: 1.85;
-	color: #5a6670;
+	color: var(--mz-muted, #5a6670);
 }
 .routes {
 	display: grid;
@@ -34,7 +34,7 @@
 	grid-template-columns: minmax(0, 1fr);
 	gap: 12px;
 	padding: 10px;
-	border: 1px solid #e6dccb;
+	border: 1px solid var(--mz-line, #e6dccb);
 	border-radius: 14px;
 	color: inherit;
 	text-decoration: none !important;
@@ -55,7 +55,7 @@
 	aspect-ratio: 16 / 10;
 	border-radius: 10px;
 	overflow: hidden;
-	background: #f8f1e6;
+	background: var(--mz-sand-soft, #f8f1e6);
 }
 .routeBody {
 	display: grid;
@@ -64,14 +64,14 @@
 .routeBody strong {
 	font-size: 18px;
 	line-height: 1.5;
-	color: #142735;
+	color: var(--mz-ink, #142735);
 }
 .routeMeta {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px 16px;
 	font-size: 15px;
-	color: #5a6670;
+	color: var(--mz-muted, #5a6670);
 }
 .routeMeta span {
 	display: inline-flex;
@@ -81,17 +81,17 @@
 .routeMeta svg {
 	width: 16px;
 	height: 16px;
-	color: #877952;
+	color: var(--mz-khaki, #877952);
 }
 .routeCta {
 	font-size: 15px;
 	font-weight: 700;
-	color: #2d6952;
+	color: var(--mz-link, #2d6952);
 }
 .allLink {
 	display: inline-block;
 	margin-top: 16px;
-	color: #2d6952;
+	color: var(--mz-link, #2d6952);
 	font-size: 16px;
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
@@ -114,19 +114,19 @@
 	gap: 12px;
 	padding: 14px;
 	border-radius: 14px;
-	background: #fff;
+	background: var(--mz-paper, #fff);
 }
 .features svg {
 	flex: none;
 	width: 24px;
 	height: 24px;
 	margin-top: 2px;
-	color: #2d6952;
+	color: var(--mz-link, #2d6952);
 }
 .features strong {
 	display: block;
 	font-size: 16px;
-	color: #142735;
+	color: var(--mz-ink, #142735);
 	line-height: 1.6;
 }
 .features small {
@@ -134,7 +134,7 @@
 	margin-top: 2px;
 	font-size: 14px;
 	line-height: 1.7;
-	color: #5a6670;
+	color: var(--mz-muted, #5a6670);
 }
 .appBtn {
 	display: inline-flex;
@@ -143,12 +143,12 @@
 	min-height: 48px;
 	padding: 0 24px;
 	border-radius: 999px;
-	background: #2d6952;
+	background: var(--mz-green, #2d6952);
 	color: #fff !important;
 	font-size: 16px;
 	font-weight: 700;
 	text-decoration: none !important;
 }
 .appBtn:hover {
-	background: #1f4a3a;
+	background: var(--mz-green-dark, #1f4a3a);
 }

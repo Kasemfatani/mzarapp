@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, AArrowDown, AArrowUp } from "lucide-react";
+import { ArrowUp, AArrowDown, AArrowUp, Moon, Sun, Type, RotateCcw } from "lucide-react";
 import { pushDataLayer } from "@/lib/analytics";
 import s from "./editorial.module.css";
 
@@ -68,48 +68,168 @@ export function ProgressAndTop({ isAr }) {
 	);
 }
 
-/** Font size (A− / A+). The scale is a CSS variable on the article root. */
+export const SCALE_KEY = KEY;
+export const THEME_KEY = "mzar:reading-theme";
+export const LH_KEY = "mzar:reading-lh";
+const THEMES = ["light", "warm", "dark"];
+const LHS = { tight: 1.75, normal: 1.95, loose: 2.2 };
+
+function read(key, allowed, fallback) {
+	try {
+		const v = window.localStorage.getItem(key);
+		return allowed.includes(v) ? v : fallback;
+	} catch {
+		return fallback;
+	}
+}
+function save(key, value) {
+	try {
+		window.localStorage.setItem(key, String(value));
+	} catch {}
+}
+function applyTheme(theme) {
+	const html = document.documentElement;
+	if (theme === "light") delete html.dataset.mzTheme;
+	else html.dataset.mzTheme = theme;
+}
+
+/**
+ * Runs while the page is parsed (before paint) so saved reading settings never flash.
+ * Rendered as the first child of the article root.
+ */
+export function ReadingPrefsScript() {
+	const code = `(function(){try{var ls=window.localStorage,a=document.currentScript&&document.currentScript.parentElement;var t=ls.getItem("${THEME_KEY}");if(t==="dark"||t==="warm")document.documentElement.setAttribute("data-mz-theme",t);var s=Number(ls.getItem("${KEY}"));if(a&&[${SCALES.join(",")}].indexOf(s)>-1)a.style.setProperty("--mz-scale",String(s));var l=ls.getItem("${LH_KEY}"),m=${JSON.stringify(LHS)};if(a&&m[l])a.style.setProperty("--mz-lh",String(m[l]));}catch(e){}})();`;
+	return <script dangerouslySetInnerHTML={{ __html: code }} />;
+}
+
+/**
+ * Reading settings, kept in this browser: text size (A− / A+), day / warm / night mode, line spacing.
+ * A quick day/night toggle sits next to the settings button.
+ */
 export function ReadingControls({ isAr, rootId }) {
 	const [scale, setScale] = useState(1);
+	const [theme, setTheme] = useState("light");
+	const [lh, setLh] = useState("normal");
+	const [open, setOpen] = useState(false);
+	const wrap = useRef(null);
 
 	useEffect(() => {
-		const v = readScale();
-		setScale(v);
-		document.getElementById(rootId)?.style.setProperty("--mz-scale", String(v));
-	}, [rootId]);
+		setScale(readScale());
+		const th = read(THEME_KEY, THEMES, "light");
+		setTheme(th);
+		applyTheme(th);
+		setLh(read(LH_KEY, Object.keys(LHS), "normal"));
+		// The theme belongs to reading pages only: other pages stay as designed.
+		return () => applyTheme("light");
+	}, []);
 
-	const apply = (dir) => {
-		const i = SCALES.indexOf(scale);
-		const next = SCALES[Math.min(SCALES.length - 1, Math.max(0, i + dir))];
-		if (next === scale) return;
+	useEffect(() => {
+		if (!open) return;
+		const onDown = (e) => {
+			if (wrap.current && !wrap.current.contains(e.target)) setOpen(false);
+		};
+		const onKey = (e) => e.key === "Escape" && setOpen(false);
+		document.addEventListener("pointerdown", onDown);
+		document.addEventListener("keydown", onKey);
+		return () => {
+			document.removeEventListener("pointerdown", onDown);
+			document.removeEventListener("keydown", onKey);
+		};
+	}, [open]);
+
+	const root = () => document.getElementById(rootId);
+	const setSize = (next) => {
 		setScale(next);
-		document.getElementById(rootId)?.style.setProperty("--mz-scale", String(next));
-		try {
-			window.localStorage.setItem(KEY, String(next));
-		} catch {}
+		root()?.style.setProperty("--mz-scale", String(next));
+		save(KEY, next);
 		pushDataLayer({ event: "article_font_size", font_scale: next });
 	};
+	const step = (dir) => {
+		const i = SCALES.indexOf(scale);
+		const next = SCALES[Math.min(SCALES.length - 1, Math.max(0, i + dir))];
+		if (next !== scale) setSize(next);
+	};
+	const pickTheme = (next) => {
+		setTheme(next);
+		applyTheme(next);
+		save(THEME_KEY, next);
+		pushDataLayer({ event: "article_theme", reading_theme: next });
+	};
+	const pickLh = (next) => {
+		setLh(next);
+		root()?.style.setProperty("--mz-lh", String(LHS[next]));
+		save(LH_KEY, next);
+		pushDataLayer({ event: "article_line_height", line_height: next });
+	};
+	const reset = () => {
+		setSize(1);
+		pickLh("normal");
+		pickTheme("light");
+	};
+
+	const L = isAr
+		? { tools: "إعدادات القراءة", size: "حجم الخط", smaller: "تصغير الخط", larger: "تكبير الخط", mode: "وضع القراءة", light: "نهاري", warm: "دافئ", dark: "ليلي", spacing: "تباعد الأسطر", tight: "متقارب", normal: "مريح", loose: "واسع", reset: "استعادة الإعدادات", night: "الوضع الليلي", day: "الوضع النهاري" }
+		: { tools: "Reading settings", size: "Text size", smaller: "Smaller text", larger: "Larger text", mode: "Reading mode", light: "Day", warm: "Warm", dark: "Night", spacing: "Line spacing", tight: "Compact", normal: "Comfortable", loose: "Airy", reset: "Reset settings", night: "Night mode", day: "Day mode" };
 
 	return (
-		<div className={`${s.iconBtns} ${s.noPrint}`} role="group" aria-label={isAr ? "أدوات القراءة" : "Reading tools"}>
+		<div ref={wrap} className={`${s.readWrap} ${s.noPrint}`} role="group" aria-label={L.tools}>
 			<button
 				type="button"
 				className={s.iconBtn}
-				onClick={() => apply(-1)}
-				disabled={scale === SCALES[0]}
-				aria-label={isAr ? "تصغير حجم الخط" : "Decrease text size"}
+				onClick={() => pickTheme(theme === "dark" ? "light" : "dark")}
+				aria-pressed={theme === "dark"}
+				aria-label={theme === "dark" ? L.day : L.night}
+				title={theme === "dark" ? L.day : L.night}
 			>
-				<AArrowDown aria-hidden="true" />
+				{theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
 			</button>
 			<button
 				type="button"
 				className={s.iconBtn}
-				onClick={() => apply(1)}
-				disabled={scale === SCALES[SCALES.length - 1]}
-				aria-label={isAr ? "تكبير حجم الخط" : "Increase text size"}
+				onClick={() => setOpen((v) => !v)}
+				aria-expanded={open}
+				aria-controls="mz-reading-panel"
+				aria-label={L.tools}
+				title={L.tools}
 			>
-				<AArrowUp aria-hidden="true" />
+				<Type aria-hidden="true" />
 			</button>
+			{open ? (
+				<div id="mz-reading-panel" className={s.readPanel} role="dialog" aria-label={L.tools}>
+					<p className={s.readLabel}>{L.size}</p>
+					<div className={s.readRow}>
+						<button type="button" className={s.readBtn} onClick={() => step(-1)} disabled={scale === SCALES[0]} aria-label={L.smaller}>
+							<AArrowDown aria-hidden="true" />
+						</button>
+						<output className={s.readValue} aria-live="polite">
+							{Math.round(scale * 100)}%
+						</output>
+						<button type="button" className={s.readBtn} onClick={() => step(1)} disabled={scale === SCALES[SCALES.length - 1]} aria-label={L.larger}>
+							<AArrowUp aria-hidden="true" />
+						</button>
+					</div>
+					<p className={s.readLabel}>{L.mode}</p>
+					<div className={s.readSeg} role="radiogroup" aria-label={L.mode}>
+						{THEMES.map((th) => (
+							<button key={th} type="button" role="radio" aria-checked={theme === th} className={s.readOpt} data-swatch={th} onClick={() => pickTheme(th)}>
+								<span className={s.swatch} aria-hidden="true" />
+								{L[th]}
+							</button>
+						))}
+					</div>
+					<p className={s.readLabel}>{L.spacing}</p>
+					<div className={s.readSeg} role="radiogroup" aria-label={L.spacing}>
+						{Object.keys(LHS).map((k) => (
+							<button key={k} type="button" role="radio" aria-checked={lh === k} className={s.readOpt} onClick={() => pickLh(k)}>
+								{L[k]}
+							</button>
+						))}
+					</div>
+					<button type="button" className={s.readReset} onClick={reset}>
+						<RotateCcw aria-hidden="true" /> {L.reset}
+					</button>
+				</div>
+			) : null}
 		</div>
 	);
 }

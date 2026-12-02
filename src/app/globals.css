@@ -767,3 +767,18 @@ body {
 		font-size: 18px;
 	}
 }
+
+/* Night / warm reading mode (articles and landmark pages only; set by the reading settings). */
+html[data-mz-theme="dark"] body {
+	background: #0f1d18;
+}
+html[data-mz-theme="warm"] body {
+	background: #fbf5ea;
+}
+html[data-mz-theme="dark"] header .bg-white.shadow-md {
+	background: #13241d !important;
+	box-shadow: 0 1px 0 #26392f !important;
+}
+html[data-mz-theme="dark"] header .bg-white.shadow-md :where(a, button, span):not([class*="bg-"]) {
+	color: #e9e3d7;
+}
