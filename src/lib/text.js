@@ -14,28 +14,49 @@ export function decodeDeep(value) {
 	return value;
 }
 
-const HOUR_UNITS = {
-	fr: ["heure", "heures"],
-	tr: ["saat", "saat"],
-	ur: ["گھنٹہ", "گھنٹے"],
-	ms: ["jam", "jam"],
-	ru: ["час", "часа", "часов"],
+const UNITS = {
+	fr: { h: ["heure", "heures"], m: "minutes", join: " " },
+	tr: { h: ["saat", "saat"], m: "dakika", join: " " },
+	ur: { h: ["گھنٹہ", "گھنٹے"], m: "منٹ", join: " " },
+	ms: { h: ["jam", "jam"], m: "minit", join: " " },
+	ru: { h: ["час", "часа", "часов"], m: "минут", join: " " },
 };
+const HOUR_WORD = /(hours?|hrs?|h\b|heures?|saat|jam|ساعات|ساعة|ساعه|گھنٹے|گھنٹہ|час\S*)/i;
+const MIN_WORD = /(minutes?|mins?|dakika|minit|دقائق|دقيقة|منٹ|мин\S*)/i;
+const toNum = (x) => Number(String(x).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",", "."));
 
-// Backend durations come as "5Heures", "5 ساعات", "1.5 hours"…; rebuild the
-// unit in the page language when the value is a plain number of hours.
+function ruHours(n, u) {
+	if (!Number.isInteger(n)) return u[1];
+	const i = n % 100;
+	if (i % 10 === 1 && i !== 11) return u[0];
+	if ([2, 3, 4].includes(i % 10) && ![12, 13, 14].includes(i)) return u[1];
+	return u[2];
+}
+
+// Backend durations come as "5Heures", "5 ساعات", "ساعة و 30 دقيقة", "1 hour and 30 minutes"…
+// Rebuild them in the page language; anything unrecognised is returned untouched.
 export function localizeDuration(raw, lang) {
-	if (!raw || typeof raw !== "string" || !HOUR_UNITS[lang]) return raw;
-	const m = raw.trim().match(/^([\d.,٠-٩]+)\s*(?:h|hr|hrs|hours?|heures?|saat|jam|ساعة|ساعات|گھنٹے|گھنٹہ|час\S*)\.?$/i);
-	if (!m) return raw;
-	const n = Number(m[1].replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",", "."));
-	if (!Number.isFinite(n)) return raw;
-	const u = HOUR_UNITS[lang];
-	let unit = n > 1 ? u[1] : u[0];
-	if (lang === "ru") {
-		const i = Math.floor(n);
-		unit = !Number.isInteger(n) ? u[1] : i % 10 === 1 && i % 100 !== 11 ? u[0] : [2, 3, 4].includes(i % 10) && ![12, 13, 14].includes(i % 100) ? u[1] : u[2];
+	const U = UNITS[lang];
+	if (!raw || typeof raw !== "string" || !U) return raw;
+	const text = raw.trim();
+	const hm = text.match(new RegExp(`^(?:([\\d.,٠-٩]+)\\s*)?${HOUR_WORD.source}`, "i"));
+	const mm = text.match(new RegExp(`([\\d٠-٩]+)\\s*${MIN_WORD.source}`, "i"));
+	if (!hm && !mm) return raw;
+	// Only accept strings made of the pieces we understand.
+	const rest = text
+		.replace(hm ? hm[0] : "", "")
+		.replace(mm ? mm[0] : "", "")
+		.replace(/\b(and|et|ve|dan|и)\b|و|اور|[\s.,]/gi, "");
+	if (rest) return raw;
+	let h = 0;
+	if (hm) h = hm[1] ? toNum(hm[1]) : /ساعتان/.test(hm[0]) ? 2 : 1;
+	const m = mm ? toNum(mm[1]) : 0;
+	if (!Number.isFinite(h) || !Number.isFinite(m)) return raw;
+	const parts = [];
+	if (h) {
+		const unit = lang === "ru" ? ruHours(h, U.h) : h > 1 ? U.h[1] : U.h[0];
+		parts.push(`${lang === "fr" || lang === "ru" ? String(h).replace(".", ",") : h} ${unit}`);
 	}
-	const num = lang === "fr" || lang === "ru" ? String(n).replace(".", ",") : String(n);
-	return `${num} ${unit}`;
+	if (m) parts.push(`${m} ${U.m}`);
+	return parts.join(U.join);
 }
