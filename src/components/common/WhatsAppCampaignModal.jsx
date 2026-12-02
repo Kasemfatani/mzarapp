@@ -196,7 +196,7 @@ export default function WhatsAppCampaignModal() {
 							</div>
 							<div>
 								<span className="block text-sm font-bold text-gray-800">
-									{isAr ? "الدعم والمبيعات 1" : "Support & Sales 1"}
+									{isAr ? "المبيعات وخدمة العملاء" : "Sales & customer service"}
 								</span>
 								<span className="block text-xs text-gray-500 mt-1 font-mono tracking-wider" dir="ltr">
 									+966 58 012 1025
@@ -223,7 +223,7 @@ export default function WhatsAppCampaignModal() {
 							</div>
 							<div>
 								<span className="block text-sm font-bold text-gray-800">
-									{isAr ? "الدعم والمبيعات 2" : "Support & Sales 2"}
+									{isAr ? "المبيعات وخدمة العملاء" : "Sales & customer service"}
 								</span>
 								<span className="block text-xs text-gray-500 mt-1 font-mono tracking-wider" dir="ltr">
 									+966 54 917 7484

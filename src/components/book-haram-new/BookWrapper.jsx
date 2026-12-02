@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttributionPayload } from "@/lib/attribution";
 import React, { useEffect, useState } from "react";
 import { TripSummaryCard } from "@/components/book-haram-new/TripSummaryCard";
 import { BookingForm } from "@/components/book-haram-new/BookingForm";
@@ -218,7 +219,7 @@ export default function BookTourPage({
 						{
 							method: "POST",
 							headers: { "Content-Type": "application/json" },
-							body: JSON.stringify(payload),
+							body: JSON.stringify({ ...payload, attribution: getAttributionPayload() }),
 						},
 					);
 					const json = await res.json();

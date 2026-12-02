@@ -7,7 +7,7 @@ export const haramTripCopy = {
 		heroTitleAccent: "واكتشف حكاية الحرم.",
 		heroDescription:
 		"من تاريخ الكعبة المشرفة إلى قصص الصفا والمروة. جولة معرفية تُثري زيارتك، وتقرّبك من معالم المسجد الحرام برفقة مرشد سياحي معتمد.",
-		heroFacts: ["ساعة و30 دقيقة", "مرشد سياحي معتمد", "بوابة الملك عبدالله"],
+		heroFacts: ["ساعة و30 دقيقة", "مرشد سياحي معتمد", "باب 114 – توسعة الملك عبدالله"],
 		book: "احجز جولتك الآن",
 		specialOffer: "✦ عرض خاص",
 		offerReferenceNote: (percent) => `وفّر نحو ${percent}٪`,
@@ -26,7 +26,7 @@ export const haramTripCopy = {
 		detailLabels: ["موعد الجولة القادمة", "وقت الجولة", "المدة", "نقطة التجمع"],
 		tourTimeZone: "بتوقيت السعودية",
 		duration: "ساعة و30 دقيقة",
-		meetingPoint: "بوابة الملك عبدالله",
+		meetingPoint: "باب 114 – توسعة الملك عبدالله",
 		map: "عرض نقطة التجمع على الخريطة",
 		includedEyebrow: "تفاصيل تُكمل تجربتك",
 		includedTitle: "كل هذا ضمن جولتك.",
@@ -46,7 +46,7 @@ export const haramTripCopy = {
 		routeDescription:
 			"مسار معرفي يجمع أبرز معالم المسجد الحرام في تجربة واحدة.",
 		route: [
-			["البداية · 8:30 م", "بوابة الملك عبدالله", "نتعارف، ونوزّع السماعات، ونعرّفك بمسار الجولة."],
+			["البداية · 8:30 م", "باب 114 – توسعة الملك عبدالله", "نتعارف، ونوزّع السماعات، ونعرّفك بمسار الجولة."],
 			["المحطة الثانية", "ساحات باب الملك فهد", "تأمّل العمارة والمآذن، وتعرّف على قصة التوسعات."],
 			["المحطة الثالثة", "الكعبة المشرفة", "اكتشف تاريخ بنائها وأبرز المعالم المرتبطة بها."],
 			["المحطة الرابعة", "الصفا والمروة", "استمع إلى قصة زمزم وسعي هاجر ومعاني المكان."],
@@ -66,7 +66,7 @@ export const haramTripCopy = {
 			faqTitle: "إجابات تُسهّل حجزك.",
 			faq: [
 				["متى تقام الجولة؟", ({ dateText, time, endTime }) => `موعد الجولة القادمة ${dateText}، الساعة ${time} بتوقيت السعودية (UTC+3). يظهر الموعد في تفاصيل الحجز، وتنتهي الجولة الساعة ${endTime}.`],
-				["أين نقطة التجمع وما مدة الجولة؟", "التجمع عند بوابة الملك عبدالله في المسجد الحرام. تستغرق الجولة ساعة و30 دقيقة. يُفضّل الوصول قبل الانطلاق بـ15 دقيقة."],
+				["أين نقطة التجمع وما مدة الجولة؟", "التجمع عند باب رقم 114 بجوار توسعة الملك عبدالله في المسجد الحرام. تستغرق الجولة ساعة و30 دقيقة. يُفضّل الوصول قبل الانطلاق بـ15 دقيقة."],
 				["ما طرق الدفع؟", ({ personPrice }) => `الدفع أونلاين دون رسوم إضافية، أو نقدًا مع إضافة 5 ريالات مرة واحدة على كامل الحجز. السعر ${personPrice} للشخص شامل ضريبة القيمة المضافة.`],
 				["ما سياسة الإلغاء؟", "إلغاء مجاني حتى 24 ساعة قبل موعد الجولة."],
 				["ما الذي يشمله السعر؟", "يشمل السعر مرشدًا سياحيًا معتمدًا، وسماعات لاسلكية، وضيافة سعودية، وشهادة إتمام الجولة. ولا يشمل النقل بالمركبات، والوجبات، والمشتريات والهدايا الشخصية."],
@@ -134,8 +134,8 @@ export const haramTripCopy = {
 			closingTitle: "شاهد المعالم. واعرف قصصها.",
 			closingDescription:
 				"احجز مكانك في الجولة القادمة، وأضف إلى زيارتك حكاية تبقى معك.",
-			meetingMap: "بوابة الملك عبدالله، المسجد الحرام",
-			mapUrl: "https://www.google.com/maps/search/?api=1&query=King+Abdullah+Gate+Masjid+Al+Haram",
+			meetingMap: "باب رقم 114 بجوار توسعة الملك عبدالله، المسجد الحرام",
+			mapUrl: "https://www.google.com/maps/search/?api=1&query=Gate+114+King+Abdullah+Expansion+Masjid+Al+Haram",
 			licenseAlt: "الهيئة العامة للعناية بشؤون المسجد الحرام والمسجد النبوي",
 			closingImageAlt: "الكعبة المشرفة في المسجد الحرام",
 	},
@@ -147,7 +147,7 @@ export const haramTripCopy = {
 		heroTitleAccent: "Discover their stories.",
 		heroDescription:
 			"From the history of the Holy Kaaba to the stories of Safa and Marwa. Enrich your visit to the Grand Mosque with a journey led by a certified tour guide.",
-		heroFacts: ["90 minutes", "Certified tour guide", "King Abdullah Gate"],
+		heroFacts: ["90 minutes", "Certified tour guide", "Gate 114 – King Abdullah expansion"],
 		book: "Book your tour",
 		specialOffer: "✦ Special offer",
 		offerReferenceNote: (percent) => `SAVE APPROX. ${percent}%`,
@@ -166,7 +166,7 @@ export const haramTripCopy = {
 		detailLabels: ["Next tour", "Start time", "Duration", "Meeting point"],
 		tourTimeZone: "Saudi time",
 		duration: "1 hour 30 minutes",
-		meetingPoint: "King Abdullah Gate",
+		meetingPoint: "Gate 114 – King Abdullah expansion",
 		map: "View meeting point on the map",
 		includedEyebrow: "THOUGHTFUL DETAILS",
 		includedTitle: "All part of your experience.",
@@ -185,7 +185,7 @@ export const haramTripCopy = {
 		routeDescription:
 			"A guided route through some of the Grand Mosque’s most meaningful landmarks.",
 		route: [
-			["START · 8:30 PM", "King Abdullah Gate", "Meet your guide, collect your headset and get to know the route."],
+			["START · 8:30 PM", "Gate 114 – King Abdullah expansion", "Meet your guide, collect your headset and get to know the route."],
 			["SECOND STOP", "King Fahd Gate courtyards", "Explore the architecture, minarets and history of the expansions."],
 			["THIRD STOP", "The Holy Kaaba", "Discover its construction history and the landmarks around it."],
 			["FOURTH STOP", "Safa and Marwa", "Hear the story of Zamzam and Hajar’s journey between the two hills."],
@@ -205,7 +205,7 @@ export const haramTripCopy = {
 		faqTitle: "A few helpful answers.",
 		faq: [
 			["When does the tour take place?", ({ dateText, time, endTime }) => `The next tour is ${dateText} at ${time} Saudi time (UTC+3). The date is shown in the booking details, and the tour ends at ${endTime}.`],
-			["Where do we meet and how long is the tour?", "Meet at King Abdullah Gate inside Al-Masjid Al-Haram. The tour lasts 90 minutes. We recommend arriving 15 minutes before departure."],
+			["Where do we meet and how long is the tour?", "Meet at Gate 114, next to the King Abdullah expansion of Al-Masjid Al-Haram. The tour lasts 90 minutes. We recommend arriving 15 minutes before departure."],
 			["How can I pay?", ({ personPrice }) => `Pay online with no additional fee, or pay cash with a one-time SAR 5 fee for the entire booking. The price is ${personPrice} per person, including VAT.`],
 			["What is the cancellation policy?", "Free cancellation is available until 24 hours before the tour."],
 			["What is included?", "The tour includes a certified guide, wireless headsets, Saudi hospitality, and a tour completion certificate. It does not include vehicle transfers, meals, or personal purchases and gifts."],
@@ -273,8 +273,8 @@ export const haramTripCopy = {
 		closingTitle: "See the landmarks. Know their stories.",
 		closingDescription:
 			"Join the next tour and make your visit to the Grand Mosque even more meaningful.",
-		meetingMap: "King Abdullah Gate, Grand Mosque",
-		mapUrl: "https://www.google.com/maps/search/?api=1&query=King+Abdullah+Gate+Masjid+Al+Haram",
+		meetingMap: "Gate 114, King Abdullah expansion, Grand Mosque",
+		mapUrl: "https://www.google.com/maps/search/?api=1&query=Gate+114+King+Abdullah+Expansion+Masjid+Al+Haram",
 		licenseAlt: "General Authority for the Care of the Affairs of the Grand Mosque and the Prophet’s Mosque",
 		closingImageAlt: "The Holy Kaaba at the Grand Mosque",
 	},

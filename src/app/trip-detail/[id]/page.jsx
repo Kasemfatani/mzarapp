@@ -12,18 +12,24 @@ import LazyBottomSections from "@/components/trip-detail/LazyBottomSections";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 
 import { cache } from "react";
+import { experienceUrl } from "@/lib/experiences";
+import ExperienceReviews from "@/components/site/ExperienceReviews";
+import ExperienceTemplate from "@/components/experience/ExperienceTemplate";
+import HaramBookingPanel from "@/components/experience/HaramBookingPanel";
+import BusBookingPanel from "@/components/experience/BusBookingPanel";
+import { haramTripCopy } from "@/components/trip-detail/haram/haramTripContent";
+import { busTripCopy } from "@/components/trip-detail/bus/busTripContent";
+import { getFaqItems } from "@/components/trip-detail/tripDetailStructuredData";
 
 import { getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { getServerLocale } from "@/lib/localeServer";
 import HaramPromoSaver from "@/components/common/HaramPromoSaver";
 import WhatsAppBookingRedirect from "@/components/common/WhatsAppBookingRedirect";
-import BusTripDetailPage from "@/components/trip-detail/bus/BusTripDetailPage";
 import { getBusAdultGroup, getBusTripQuote } from "@/components/trip-detail/bus/busTripPricing";
 import PrivateTourPage from "@/components/private-tour/PrivateTourPage";
 import TripDetailJsonLd from "@/components/trip-detail/TripDetailJsonLd";
 import TripSeoSection from "@/components/trip-detail/TripSeoSection";
 import { getTripSeoContent } from "@/components/trip-detail/tripSeoContent";
-import HaramTripDetailPage from "@/components/trip-detail/haram/HaramTripDetailPage";
 import { formatHaramDate, formatHaramTime, getHaramSchedule } from "@/components/trip-detail/haram/haramTripSchedule";
 import { getHaramOfferPrices } from "@/components/trip-detail/haram/haramTripPricing";
 
@@ -151,7 +157,8 @@ function getAbsoluteShareImageUrl(imagePath) {
 }
 
 function getTripDetailUrl(lang, id) {
-	return new URL(`/${lang}/trip-detail/${encodeURIComponent(id)}`, SITE_ORIGIN).toString();
+	// Readable /{lang}/experiences/{slug} when the experience has one.
+	return experienceUrl(id, lang);
 }
 
 function getMetadataText(value) {
@@ -322,6 +329,27 @@ export const revalidate = 300;
 // 	// Add more: 12: () => import("@/components/data/paths/another").then(m => m.default),
 // };
 
+// FAQ pairs whose answers are plain text (some answers in the flow copies are templates).
+function staticFaq(list) {
+	return (Array.isArray(list) ? list : []).filter(([q, a]) => typeof q === "string" && typeof a === "string");
+}
+
+// Same kind first, then same city, for the "you may also like" row.
+async function getRelatedExperiences(lang, data) {
+	try {
+		const res = await fetch(`${API_BASE_URL_NEW}/landing/packages/list`, { headers: { lang }, next: { revalidate: 600 } });
+		if (!res.ok) return [];
+		const json = await res.json();
+		const all = Array.isArray(json?.data) ? json.data : [];
+		return all
+			.filter((p) => p && p.id !== data.id && Number(p.is_available) === 1)
+			.sort((x, y) => (y.type === data.type) - (x.type === data.type) || (y.city_id === data.city_id) - (x.city_id === data.city_id))
+			.slice(0, 3);
+	} catch {
+		return [];
+	}
+}
+
 export default async function TourPage({ params }) {
 	const { id } = params;
 	if (!id) return notFound();
@@ -348,15 +376,16 @@ export default async function TourPage({ params }) {
 					bookingData={bookingData}
 					schedule={initialSchedule}
 				/>
-				<div className={isAr ? "rtl" : "ltr"}>
-					<HaramPromoSaver />
-					<HaramTripDetailPage
-						lang={lang}
-						bookingData={bookingData}
-						initialSchedule={initialSchedule}
-						countryCode={countryCode || "SA"}
-					/>
-				</div>
+				<HaramPromoSaver />
+				<ExperienceTemplate
+					data={(await getData(id, lang)) || { id: 88, type: 2, name: tripTitle, is_available: 1 }}
+					lang={lang}
+					isSaudi={(countryCode || "SA") === "SA"}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "88", lang: isAr ? "ar" : "en", bookingData, schedule: initialSchedule }) }}
+					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
+					canonical={getTripDetailUrl(lang, id)}
+					booking={<HaramBookingPanel lang={lang} bookingData={bookingData} initialSchedule={initialSchedule} countryCode={countryCode || "SA"} />}
+				/>
 			</>
 		);
 	}
@@ -381,14 +410,15 @@ export default async function TourPage({ params }) {
 					imageUrl={getAbsoluteShareImageUrl(TRIP_SHARE_ASSETS["96"].image)}
 					busData={busData}
 				/>
-				<div className={isAr ? "rtl" : "ltr"}>
-					<BusTripDetailPage
-						lang={lang}
-						busData={busData}
-						isSaudi={isSaudi}
-						countryCode={countryCode || "SA"}
-					/>
-				</div>
+				<ExperienceTemplate
+					data={(await getData(id, lang)) || { id: 96, type: 3, name: tripTitle, is_available: 1 }}
+					lang={lang}
+					isSaudi={isSaudi}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: isAr ? "ar" : "en" }) }}
+					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 96, type: 3 })}
+					canonical={getTripDetailUrl(lang, id)}
+					booking={<BusBookingPanel lang={lang} busData={busData} isSaudi={isSaudi} countryCode={countryCode || "SA"} />}
+				/>
 			</>
 		);
 	}
@@ -415,10 +445,17 @@ export default async function TourPage({ params }) {
 					tripData={data}
 					bookingData={privateBookingData}
 				/>
-				<PrivateTourPage
+				<ExperienceTemplate
+					data={data}
 					lang={lang}
-					trip={data}
-					bookingData={privateBookingData}
+					isSaudi={(await getIsSaudiFromHeaders(headers())).isSaudi}
+					seo={{
+						name: tripTitle.split("|")[0].trim(),
+						faq: getFaqItems({ id: "45", lang: isAr ? "ar" : "en", bookingData: privateBookingData, tripData: data }),
+					}}
+					related={await getRelatedExperiences(lang, data)}
+					canonical={getTripDetailUrl(lang, id)}
+					booking={<PrivateTourPage lang={lang} trip={data} bookingData={privateBookingData} bookingOnly />}
 				/>
 			</>
 		);
@@ -468,32 +505,16 @@ export default async function TourPage({ params }) {
 					tripData={data}
 				/>
 			)}
-			{/* Save promo_code (if present) to localStorage on client */}
 			{data.id === 88 && <HaramPromoSaver />}
-			{/* <WhatsAppBookingRedirect /> */}
-			<HeroWithInfo lang={lang} data={data} isSaudi={isSaudi} />
-			<SummaryCard lang={lang} data={data} />
-			{/* <HighlightsSection lang={lang} data={data} />
-			<AboutSection lang={lang} data={data} />
-			{data.consists > 0 && data.unconsists > 0 && (
-				<InclusionsSection lang={lang} data={data} />
-			)} */}
-			<LazyTopSections lang={lang} data={data} />
-
-			<LazyBottomSections lang={lang} data={data} />
-
-			<TripSeoSection id={id} lang={lang} />
-
-			{/* {data.locations && <Destinations lang={lang} data={data} />}
-			{data.tentatives && data.tentatives.length > 0 && (
-				<TimelineSection lang={lang} data={data} />
-			)} */}
-			{/* 			
-			{data.map_image && <MapSection lang={lang} data={data} />}
-			{Array.isArray(data.assimply_points) &&
-				data.assimply_points.length > 0 && (
-					<MultipleMap lang={lang} data={data} />
-				)} */}
+			{/* Unified experience template (all experiences without a custom booking page). */}
+			<ExperienceTemplate
+				data={data}
+				lang={lang}
+				isSaudi={isSaudi}
+				seo={seoContent}
+				related={await getRelatedExperiences(lang, data)}
+				canonical={getTripDetailUrl(lang, id)}
+			/>
 		</div>
 	);
 }

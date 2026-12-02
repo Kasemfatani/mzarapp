@@ -1,3 +1,4 @@
+import { experiencePath } from "@/lib/experiences";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
 // llms.txt: a plain markdown map of the site for AI assistants and crawlers (llmstxt.org format).
@@ -46,7 +47,7 @@ export async function GET() {
 		`- [Contact](${SITE}/en/contact-us)`,
 		"",
 		"## Tours",
-		...pkgs.slice(0, 40).map((p) => `- [${p.name}](${SITE}/en/trip-detail/${p.id})`),
+		...pkgs.slice(0, 40).map((p) => `- [${p.name}](${SITE}${experiencePath(p.id, "en")})`),
 		"",
 		"## Articles (English)",
 		...list(blogsEn)

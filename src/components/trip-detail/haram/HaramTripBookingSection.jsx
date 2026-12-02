@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { getAttributionPayload } from "@/lib/attribution";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
@@ -49,6 +51,7 @@ export default function HaramTripBookingSection({
 		: Math.min(configuredMaxPeople, Number(availability.seats));
 	const money = useCallback((amount) => formatHaramMoney(amount, lang), [lang]);
 	const basePrice = Number(bookingData?.price || 0);
+	const cartTracked = useRef(false);
 	const taxRate = Number(bookingData?.tax || 0);
 	const offer = getHaramOfferPrices({ price: basePrice, taxRate });
 	const quote = useMemo(() => getHaramQuote({
@@ -261,7 +264,7 @@ export default function HaramTripBookingSection({
 			const bookingResponse = await fetch(`${API_BASE_URL_NEW}/landing/landing-guided-tour/booking`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json", lang },
-				body: JSON.stringify(bookingPayload),
+				body: JSON.stringify({ ...bookingPayload, attribution: getAttributionPayload() }),
 			});
 			const bookingJson = await readJson(bookingResponse);
 			if (!bookingResponse.ok || !bookingJson?.status || !bookingJson?.data) {
@@ -294,7 +297,15 @@ export default function HaramTripBookingSection({
 				paymentMethod,
 				...(partnerId ? { partner_id: partnerId } : {}),
 			};
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
+			localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...selection, tour_name: bookingData?.name || "" }));
+			try {
+				trackBeginCheckout({
+					busData: { id: Number(bookingData?.id || 88), name: bookingData?.name || "", type: 2 },
+					finalTotal: finalQuote.total,
+					promoCode: selection.promoCode,
+					quantity: count,
+				});
+			} catch {}
 
 			if (paymentMethod === "cash") {
 				window.location.href = "/book-haram-success?status=success&tranRef=cash";
@@ -365,7 +376,18 @@ export default function HaramTripBookingSection({
 						{availability.state === "error" && <button type="button" onClick={() => setAvailabilityRefresh((value) => value + 1)} disabled={busy}>{copy.retry}</button>}
 					</div>
 					{!bookingData && <p className={styles.inlineError} role="status">{copy.bookingUnavailable}</p>}
-					{schedule && <form className={styles.form} onSubmit={submitBooking}>
+					{schedule && <form
+						className={styles.form}
+						onSubmit={submitBooking}
+						onFocusCapture={() => {
+							// First interaction with the form = interest in booking (add_to_cart).
+							if (cartTracked.current) return;
+							cartTracked.current = true;
+							try {
+								trackAddToCart({ busData: { id: Number(bookingData?.id || 88), name: bookingData?.name || "", type: 2 }, finalTotal: Number(basePrice) || 0 });
+							} catch {}
+						}}
+					>
 						<label className={styles.field}>
 							<span>{copy.name}</span>
 							<input autoComplete="name" type="text" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={copy.namePlaceholder} disabled={busy} required />

@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { experienceIdFromSlug, experiencePath, experienceSlug } from "@/lib/experiences";
 
 const EXCLUDED_PREFIXES = ["/_next", "/api"];
 
@@ -55,25 +56,56 @@ export function middleware(request: NextRequest) {
 		return NextResponse.redirect(legacyUrl, 301);
 	}
 
+	// Place pages also exist in the app's extra content languages (/{ur|tr|ms|fr|ru}/places[/slug]).
+	const extraPlace = pathname.match(/^\/(ur|tr|ms|fr|ru)(\/places(?:\/[^/]+)?)\/?$/);
+	if (extraPlace) {
+		const placeUrl = request.nextUrl.clone();
+		placeUrl.pathname = extraPlace[2];
+		const placeHeaders = new Headers(request.headers);
+		placeHeaders.set("x-locale", extraPlace[1]);
+		placeHeaders.set("x-pathname", extraPlace[2]);
+		return NextResponse.rewrite(placeUrl, { request: { headers: placeHeaders } });
+	}
+
 	const localeMatch = pathname.match(/^\/(en|ar)(\/|$)/);
 
 	if (localeMatch) {
 		const locale = localeMatch[1] as "en" | "ar";
 		if (/^\/(en|ar)\/book-haram\/?$/.test(pathname)) {
 			const redirectUrl = request.nextUrl.clone();
-			redirectUrl.pathname = `/${locale}/trip-detail/88`;
+			redirectUrl.pathname = experiencePath(88, locale);
 			redirectUrl.hash = "booking";
 			return NextResponse.redirect(redirectUrl, 307);
 		}
 		if (/^\/(en|ar)\/book-path\/45\/?$/.test(pathname)) {
 			const redirectUrl = request.nextUrl.clone();
-			redirectUrl.pathname = `/${locale}/trip-detail/45`;
+			redirectUrl.pathname = experiencePath(45, locale);
 			redirectUrl.hash = "booking";
 			return NextResponse.redirect(redirectUrl, 307);
 		}
+		// Older stand-alone copies of the same experiences -> the one experience page (one site, one URL).
+		const legacyMatch = pathname.match(/^\/(en|ar)\/(haram|mashair)\/?$/);
+		if (legacyMatch) {
+			const legacyUrl = request.nextUrl.clone();
+			legacyUrl.pathname = experiencePath(legacyMatch[2] === "haram" ? 88 : 45, locale);
+			return NextResponse.redirect(legacyUrl, 301);
+		}
+		// Old numeric experience URLs -> readable ones (permanent, same for every visitor).
+		const tripMatch = pathname.match(/^\/(en|ar)\/trip-detail\/(\d+)\/?$/);
+		if (tripMatch && experienceSlug(tripMatch[2])) {
+			const expUrl = request.nextUrl.clone();
+			expUrl.pathname = experiencePath(tripMatch[2], locale);
+			return NextResponse.redirect(expUrl, 301);
+		}
+		// Readable experience URLs are served by the existing trip-detail page.
+		const expMatch = pathname.match(/^\/(en|ar)\/experiences\/([^/]+)\/?$/);
+		const expId = expMatch ? experienceIdFromSlug(expMatch[2]) : null;
+
 		const rewrittenPath = pathname.replace(/^\/(en|ar)/, "") || "/";
 		const rewriteUrl = request.nextUrl.clone();
-		rewriteUrl.pathname = /^\/mzar-hajjexpo2026\/?$/.test(rewrittenPath)
+		rewriteUrl.pathname = expId
+			? `/trip-detail/${expId}`
+			: /^\/mzar-hajjexpo2026\/?$/.test(rewrittenPath)
 			? "/mzar-hajjexpo2026-exhibition.html"
 			: /^\/hadiyah\/?$/.test(rewrittenPath)
 				? "/mzar-landing.html"
@@ -120,9 +152,14 @@ export function middleware(request: NextRequest) {
 
 	const locale = detectLocale(request);
 	const redirectUrl = request.nextUrl.clone();
+	const bareTrip = pathname.match(/^\/trip-detail\/(\d+)\/?$/);
 	if (/^\/book-haram\/?$/.test(pathname)) {
-		redirectUrl.pathname = `/${locale}/trip-detail/88`;
+		redirectUrl.pathname = experiencePath(88, locale);
 		redirectUrl.hash = "booking";
+	} else if (/^\/(haram|mashair)\/?$/.test(pathname)) {
+		redirectUrl.pathname = experiencePath(pathname.includes("haram") ? 88 : 45, locale);
+	} else if (bareTrip) {
+		redirectUrl.pathname = experiencePath(bareTrip[1], locale);
 	} else {
 		redirectUrl.pathname =
 			pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;

@@ -25,7 +25,7 @@ function getItinerary(id, lang) {
 	}));
 }
 
-function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
+export function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
 	if (id === "88") return getHaramTripFaqItems({ lang, bookingData, schedule });
 	if (id === "96") {
 		return busTripCopy[lang].faqs
@@ -251,7 +251,7 @@ function buildSpecialTripStructuredData({
 				: {
 						"@type": "Place",
 						name: id === "88"
-							? (lang === "ar" ? "بوابة الملك عبدالله، المسجد الحرام" : "King Abdullah Gate, Al-Masjid Al-Haram")
+							? (lang === "ar" ? "باب رقم 114 بجوار توسعة الملك عبدالله، المسجد الحرام" : "Gate 114, next to the King Abdullah expansion, Al-Masjid Al-Haram")
 							: (lang === "ar" ? "مقر الإقامة المتفق عليه في مكة" : "Agreed accommodation in Makkah"),
 					},
 			itinerary: {

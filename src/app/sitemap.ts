@@ -1,3 +1,5 @@
+import { experiencePath } from "@/lib/experiences";
+import { PLACE_LOCALES } from "@/lib/places";
 import type { MetadataRoute } from "next";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
@@ -138,7 +140,7 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 
 			// Only the trip landing page is indexable; booking steps (/book-path, /book-tour)
 			// are noindex and some redirect, so they stay out of the sitemap.
-			const basePaths = [`/trip-detail/${id}`];
+			const basePaths = [experiencePath(id)];
 
 			for (const locale of LOCALES) {
 				for (const basePath of basePaths) {
@@ -153,7 +155,7 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 						url: `${SITE_URL}${path}`,
 						lastModified: new Date(),
 						changeFrequency: "weekly",
-						priority: basePath.startsWith("/trip-detail/") ? 0.8 : 0.6,
+						priority: 0.8,
 					});
 				}
 			}
@@ -197,6 +199,36 @@ function getFullExperienceEntries(): MetadataRoute.Sitemap {
 	return entries;
 }
 
+// Place pages in every language the place has content in (the list endpoint is per language).
+async function getPlaceEntries(): Promise<MetadataRoute.Sitemap> {
+	const entries: MetadataRoute.Sitemap = [];
+	for (const locale of PLACE_LOCALES) {
+		try {
+			const res = await fetch(`${API_BASE_URL_NEW}/landing/places/list`, {
+				headers: { lang: locale },
+				next: { revalidate: 3600 },
+			});
+			if (!res.ok) continue;
+			const json = await res.json();
+			const places: Array<{ slug?: string; has_description?: boolean }> = Array.isArray(json?.data) ? json.data : [];
+			if (!places.length) continue;
+			entries.push({ url: `${SITE_URL}/${locale}/places`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 });
+			for (const p of places) {
+				if (!p?.slug || !p.has_description) continue;
+				entries.push({
+					url: `${SITE_URL}/${locale}/places/${p.slug}`,
+					lastModified: new Date(),
+					changeFrequency: "monthly",
+					priority: 0.7,
+				});
+			}
+		} catch {
+			continue;
+		}
+	}
+	return entries;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const staticEntries: MetadataRoute.Sitemap = LOCALES.flatMap((locale) =>
 		staticRoutes.map((route) => {
@@ -211,12 +243,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		}),
 	);
 
-	const [blogEntries, packageEntries] = await Promise.all([
+	const [blogEntries, packageEntries, placeEntries] = await Promise.all([
 		getBlogEntries(),
 		getPackageEntries(),
+		getPlaceEntries(),
 	]);
 
 	const fullExperienceEntries = getFullExperienceEntries();
 
-	return [...staticEntries, ...blogEntries, ...packageEntries, ...fullExperienceEntries];
+	return [...staticEntries, ...blogEntries, ...packageEntries, ...placeEntries, ...fullExperienceEntries];
 }

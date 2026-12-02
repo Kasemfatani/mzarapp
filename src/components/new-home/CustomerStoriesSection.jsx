@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath } from "@/lib/experiences";
 import { useState, useRef } from "react";
 import styles from "./CustomerStoriesSection.module.css";
 import { 
@@ -70,7 +71,7 @@ export default function CustomerStoriesSection({ lang = "ar" }) {
         ? ["عائلة من 5 ضيوف", "اللغة العربية", "مكة المكرمة"]
         : ["Family of 5", "Arabic Language", "Makkah"],
       experienceName: isAr ? "تجربة زيارة المشاعر المقدسة" : "Holy Sites Visit Experience",
-      experienceLink: "/trip-detail/45",
+      experienceLink: experiencePath(45),
     },
     {
       id: "fatima",
@@ -184,8 +185,8 @@ export default function CustomerStoriesSection({ lang = "ar" }) {
             </div>
           </div>
           <div className={styles.storyMetric}>
-            <strong>+10,000</strong>
-            <span>{isAr ? "زائر خاض التجربة" : "Visitors Experienced"}</span>
+            <strong>+50,000</strong>
+            <span>{isAr ? "مستفيد" : "Beneficiaries"}</span>
           </div>
           <div className={styles.storyMetric}>
             <strong>96%</strong>

@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath, realRating } from "@/lib/experiences";
 import { Star, Clock, TrendingUp, MapPin, Users } from "lucide-react";
 import Image from "next/image";
 import { getBookingWhatsAppUrl } from "@/lib/whatsappHelpers";
@@ -74,7 +75,7 @@ export function FeaturedToursCard({
 		<div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden group hover:scale-[1.02]">
 			{/* Image Container */}
 			<div className="relative h-64 overflow-hidden">
-				<a href={`/trip-detail/${id}`}>
+				<a href={experiencePath(id)}>
 					<Image
 						src={image}
 						alt={name}
@@ -110,7 +111,7 @@ export function FeaturedToursCard({
 			{/* Content */}
 			<div className="p-6">
 				{/* name */}
-				<a href={`/trip-detail/${id}`}>
+				<a href={experiencePath(id)}>
 					<h3
 						className="text-[#3C6652] mb-2  font-semibold"
 						style={{ fontSize: "1.375rem" }}
@@ -161,7 +162,8 @@ export function FeaturedToursCard({
 							</div>
 						</div>
 
-						{/* Rating */}
+						{/* Rating: real customer ratings only */}
+						{realRating(rating, rating_count) ? (
 						<div className="flex items-center gap-3 mb-4 justify-end">
 							<span
 								className="text-gray-600 text-sm"
@@ -183,13 +185,14 @@ export function FeaturedToursCard({
 								))}
 							</div>
 						</div>
+						) : null}
 					</div>
 				</div>
 
 				{/* CTA Buttons */}
 				<div className="flex flex-col gap-3">
 					<a
-						href={`/trip-detail/${id}`}
+						href={experiencePath(id)}
 						className="w-full text-center bg-[#3C6652] text-white py-3 rounded-xl hover:bg-[#1E3A5F] transition-all shadow-md hover:shadow-lg"
 						style={{ fontFamily: '"Readex Pro", sans-serif', fontWeight: 500 }}
 					>

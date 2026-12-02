@@ -1,3 +1,4 @@
+import { experiencePath, realRating } from "@/lib/experiences";
 import Image from "next/image";
 import { Clock, Star } from "lucide-react";
 import s from "./editorial.module.css";
@@ -52,6 +53,41 @@ export function RelatedArticles({ items = [], lang, BLOG_URL }) {
 	);
 }
 
+/** Generic card grid (e.g. nearby landmarks): items { href, title, image, meta }. */
+export function RelatedLinks({ title, items = [], index = 0 }) {
+	const list = items.filter((a) => a && a.href && a.title).slice(0, 6);
+	if (!list.length) return null;
+	return (
+		<section className={s.section} aria-labelledby={`mz-related-links-${index}`}>
+			<h2 id={`mz-related-links-${index}`} className={s.sectionTitle}>
+				{title}
+			</h2>
+			<div className={s.relatedGrid}>
+				{list.map((a) => (
+					<a key={a.href} href={a.href} className={s.card} data-related="link">
+						<div className={s.cardMedia}>
+							{a.image ? (
+								<Image
+									unoptimized={Boolean(process.env.BLOG_FIXTURES_DIR)}
+									src={a.image}
+									alt=""
+									fill
+									sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+									loading="lazy"
+								/>
+							) : null}
+						</div>
+						<div className={s.cardBody}>
+							<h3 className={s.cardTitle}>{a.title}</h3>
+							{a.meta ? <p className={s.cardMeta}>{a.meta}</p> : null}
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
+	);
+}
+
 function decodeURIComponentSafe(v) {
 	try {
 		return decodeURIComponent(v);
@@ -79,7 +115,7 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 					return (
 						<a
 							key={t.id}
-							href={`/${lang}/trip-detail/${t.id}`}
+							href={experiencePath(t.id, lang)}
 							className={s.card}
 							data-related="experience"
 							data-cta="article"
@@ -103,7 +139,7 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 									) : null}
 									{price && t.duration ? " · " : null}
 									{t.duration || null}
-									{Number(t.rating) > 0 ? (
+									{realRating(t.rating, t.rating_count) ? (
 										<>
 											{" · "}
 											<Star width={13} height={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", fill: "currentColor" }} />{" "}

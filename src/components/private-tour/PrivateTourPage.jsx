@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttributionPayload } from "@/lib/attribution";
 import { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 import { trackViewItem, trackBeginCheckout } from "@/lib/analytics";
@@ -13,7 +14,7 @@ const STORAGE_KEY = "path.selection";
 
 const localDate = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
+export default function PrivateTourPage({ lang = "en", trip, bookingData, bookingOnly = false }) {
   const t = copy[lang === "ar" ? "ar" : "en"];
   const isAr = lang === "ar";
   const [date, setDate] = useState("");
@@ -41,7 +42,7 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
   const maxDate = bookingData?.max_date || undefined;
 
   useEffect(() => {
-    trackViewItem({ id: trip.id, type: trip.type, city: trip.city, name: trip.name, rating: trip.rating, start_price: trip.start_price, currency: "SAR" });
+    if (!bookingOnly) trackViewItem({ id: trip.id, type: trip.type, city: trip.city, name: trip.name, rating: trip.rating, start_price: trip.start_price, currency: "SAR" });
   }, [trip.id]);
 
   useEffect(() => {
@@ -116,7 +117,7 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
       const selection = { date, time, vehicle, tour_id: 45, people, add_ons: addons, is_express: false, ...(partnerId ? { partner_id: partnerId } : {}) };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
       const payload = { name: name.trim(), phone: null, whatsapp, phone_country_code: null, whatsapp_country_code: countryCode, package_id: 45, date, time_id: time.id, transportation_type_id: vehicle.id, people_count: people, payment_type: payment === "cash" ? "cash" : "online", promo_code: promo?.code || null, add_ons: addons, is_express: false, ...(partnerId ? { partner_id: partnerId } : {}) };
-      const response = await fetch(`${API_BASE_URL_NEW}/landing/trip/booking`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", lang }, body: JSON.stringify(payload) });
+      const response = await fetch(`${API_BASE_URL_NEW}/landing/trip/booking`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", lang }, body: JSON.stringify({ ...payload, attribution: getAttributionPayload() }) });
       const json = await response.json();
       if (!response.ok || !json.status || !json.data?.trip_id || !json.data?.customer_id || !json.data?.ref_no) throw new Error(json.message || t.error);
       const { trip_id, customer_id, ref_no } = json.data;
@@ -126,7 +127,7 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
       }
       const cartId = `${ref_no}_${Date.now()}`;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...selection, trip_id, customer_id, ref_no, cart_id: cartId, customer_name: name.trim(), customer_whatsapp: countryCode + whatsapp, bus_id: 45, bus_name: bookingData.name, finalTotal: bookedTotal, promoCode: promo?.code || "", tax: Number(json.data.tax_amount || 0) }));
-      try { trackBeginCheckout({ busData: bookingData, finalTotal: pricing.total, promoCode: promo?.code || "", quantity: people, currency: "SAR" }); } catch {}
+      try { trackBeginCheckout({ busData: { ...bookingData, id: bookingData?.id ?? trip.id, name: bookingData?.name ?? trip.name, type: bookingData?.type ?? trip.type }, finalTotal: pricing.total, promoCode: promo?.code || "", quantity: people, currency: "SAR" }); } catch {}
       if (pricing.total === 0 || payment === "cash") {
         window.location.assign(`/book-path-success?status=success&tranRef=${pricing.total === 0 ? "free" : "cash"}`);
         return;
@@ -174,5 +175,9 @@ export default function PrivateTourPage({ lang = "en", trip, bookingData }) {
       </fieldset>
     </form> : <p className="error">{t.unavailableBooking}</p>}
   </>;
+  if (bookingOnly) {
+    // Booking form only, inside the unified experience page.
+    return <div lang={lang} dir={isAr ? "rtl" : "ltr"} className={`private-tour-page${isAr ? "" : " english"}`}><aside id="booking">{booking}</aside></div>;
+  }
   return <PrivateTourLayout locale={lang} vehicle={vehicle} vehicleOptions={vehicleOptions} faqItems={faqItems} booking={booking} priceWithTicket={startingPrice} people={people} total={pricing.total} />;
 }

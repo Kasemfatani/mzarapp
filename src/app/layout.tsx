@@ -5,7 +5,8 @@ import "./globals.css";
 //import "./video-react.css";
 import mzarImg from "/public/Home/header-logo.png";
 import Header from "@/components/header/Header_new";
-import LazyFooter from "@/components/new-home/LazyFooter";
+import SiteFooter from "@/components/site/SiteFooter";
+import { editorialFont } from "@/fonts/editorialFont.generated";
 //import "@fortawesome/fontawesome-free/css/all.min.css";
 import "../style/main.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -16,6 +17,7 @@ import TrackingScripts from "@/components/TrackingScripts";
 import AttributionCapture from "@/components/AttributionCapture";
 import DeferredCssLinks from "@/components/DeferredCssLinks"; // ADD
 import ScrollToTopOnPageChange from "@/components/ScrollToTopOnPageChange";
+import ContentGuard from "@/components/common/ContentGuard";
 import localFont from "next/font/local";
 import { getServerLocale } from "@/lib/localeServer";
 
@@ -125,6 +127,13 @@ export async function generateMetadata(): Promise<Metadata> {
 			};
 }
 
+// Landing pages that have their own footer (same list as the old LazyFooter).
+const NO_SITE_FOOTER = ["/saad-alqurashi", "/saad-new", "/raslania", "/umrah", "/mzar-hajjexpo2026", "/diyafah-athar", "/diyafah-athar-participation", "/saira"];
+function showSiteFooter(path: string): boolean {
+	const p = path.replace(/\/$/, "") || "/";
+	return !NO_SITE_FOOTER.includes(p) && !p.startsWith("/hotel/");
+}
+
 export default function RootLayout({
 	children,
 }: Readonly<{
@@ -187,8 +196,9 @@ export default function RootLayout({
 					}}
 				/>
 			</head>
-			<body className="w-full" suppressHydrationWarning={true}>
+			<body className={`w-full ${editorialFont.variable}`} suppressHydrationWarning={true}>
 				<ScrollToTopOnPageChange />
+				<ContentGuard />
 				<noscript>
 					<iframe
 						src="https://www.googletagmanager.com/ns.html?id=GTM-WS294KJ"
@@ -203,9 +213,9 @@ export default function RootLayout({
 				<AttributionCapture />
 				<DeferredCssLinks />
 				{children}
-				<Suspense fallback={null}>
-					<LazyFooter />
-				</Suspense>
+				{showSiteFooter(headers().get("x-pathname") || "/") ? (
+					<SiteFooter lang={lang === "ar" ? "ar" : "en"} />
+				) : null}
 			</body>
 		</html>
 	);

@@ -12,7 +12,7 @@ export default function UmrahPackagesInclusions({ lang = "ar" }) {
         "جميع الجولات الإثرائية الموضحة داخل البرنامج",
         "جولة المسجد الحرام وجولة المسجد النبوي المعرفية",
         "مرافق متمرس خلال المسارات الخارجية ومرشد سياحي مرخص",
-        "الإرشاد الرقمي الصوتي والنصي عبر تطبيق مزار بـ 7 لغات",
+        "الإرشاد الرقمي الصوتي والنصي عبر تطبيق مزار بـ 8 لغات",
         "دعم مباشر عبر واتساب على مدار الساعة، مياه وضيافة، وضريبة القيمة المضافة",
         "في باقات بلس: إقامة في فندق 4 نجوم مع نقل ترددي للحرم حسب الفندق",
       ]
@@ -21,7 +21,7 @@ export default function UmrahPackagesInclusions({ lang = "ar" }) {
         "All cultural and historical tours specified in the program",
         "Insightful guided tours inside Masjid Al-Haram and the Prophet's Mosque",
         "Licensed tour guide and accompanying team during external historical trails",
-        "Multilingual smart audio guidance via Mzar app in 7 languages",
+        "Multilingual smart audio guidance via Mzar app in 8 languages",
         "24/7 direct WhatsApp support, complimentary water & hospitality, and 15% VAT included",
         "In Plus packages: 4-star hotel accommodation with shuttle service to the Haram",
       ];

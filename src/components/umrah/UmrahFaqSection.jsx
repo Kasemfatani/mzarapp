@@ -35,7 +35,7 @@ const faqs = [
   {
     question: "What languages are available?",
     answer:
-      "MZAR currently offers multilingual content and audio guidance in 7 languages, allowing guests to explore sites and stories in their preferred language.",
+      "MZAR currently offers multilingual content and audio guidance in 8 languages, allowing guests to explore sites and stories in their preferred language.",
   },
   {
     question: "Can I book for one person only?",

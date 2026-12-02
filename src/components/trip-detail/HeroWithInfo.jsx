@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { realRating } from "@/lib/experiences";
 import { trackViewItem } from "@/lib/analytics";
 
 import { Star, Clock, Users } from "lucide-react";
@@ -141,10 +142,10 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 								</div>
 							</motion.div>
 
-							{/* Divider */}
+							{/* Rating: real customer ratings only */}
+							{realRating(data.rating, data.rating_count) ? (
+							<>
 							<div className="block h-12 w-px bg-gradient-to-b from-[#c9a463] to-transparent"></div>
-
-							{/* Rating */}
 							<motion.div
 								initial={{ opacity: 0, x: -20 }}
 								animate={{ opacity: 1, x: 0 }}
@@ -164,6 +165,8 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 										: `(${data.rating_count} reviews)`}
 								</p>
 							</motion.div>
+							</>
+							) : null}
 						</div>
 					</motion.div>
 				</div>

@@ -43,8 +43,8 @@ export default function ConversionCTA({ isAr }) {
             <p className="text-xl text-white/80">{isAr ? "تقييم موثق" : "Verified Reviews"}</p>
           </div>
           <div className="text-center">
-            <div className="mb-3 text-5xl text-[#E7D3AF]">10,000+</div>
-            <p className="text-xl text-white/80">{isAr ? "زائر سعيد" : "Happy Visitors"}</p>
+            <div className="mb-3 text-5xl text-[#E7D3AF]">50,000+</div>
+            <p className="text-xl text-white/80">{isAr ? "مستفيد" : "Beneficiaries"}</p>
           </div>
         </div>
       </div>

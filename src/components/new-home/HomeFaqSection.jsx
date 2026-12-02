@@ -30,8 +30,8 @@ export default function HomeFaqSection({ lang = "ar" }) {
         ? "هل المرشد الصوتي متاح بعدة لغات؟"
         : "Is the audio guide available in multiple languages?",
       answer: isAr
-        ? "نعم، يتوفر المحتوى بسبع لغات عالمية تشمل العربية، والإنجليزية، والفرنسية، والتركية، والأردية، والملايو، والروسية."
-        : "Yes, our audio guide content is available in 7 global languages including Arabic, English, French, Turkish, Urdu, Malay, and Russian.",
+        ? "نعم، يتوفر المحتوى بثماني لغات: العربية، والإنجليزية، والفرنسية، والتركية، والأردية، والملايوية، والروسية، والصومالية."
+        : "Yes, our audio guide content is available in 8 languages: Arabic, English, French, Turkish, Urdu, Malay, Russian and Somali.",
     },
     {
       question: isAr

@@ -16,8 +16,8 @@ export default function HomeBottomCtaSection({ lang = "ar" }) {
   const stats = [
     {
       icon: <Users className="w-6 h-6" />,
-      number: "+25,000",
-      label: isAr ? "زائر سعيد" : "Happy Visitors",
+      number: "+50,000",
+      label: isAr ? "مستفيد" : "Beneficiaries",
     },
     {
       icon: <Star className="w-6 h-6" />,

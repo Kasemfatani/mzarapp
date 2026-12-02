@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath } from "@/lib/experiences";
 import { useState } from 'react';
 import { Star, ThumbsUp, MapPin } from 'lucide-react';
 // import { Review } from '../../data/reviews';
@@ -74,7 +75,7 @@ export function ReviewCard({ review , isAr }) {
 
       {/* Tour Name */}
       <div className="mb-4">
-        <a href={`/trip-detail/${review.tourId}`} className="text-lg text-[#867957] transition-colors hover:text-[#3C6652] hover:underline">
+        <a href={experiencePath(review.tourId)} className="text-lg text-[#867957] transition-colors hover:text-[#3C6652] hover:underline">
           {review.tourName}
         </a>
       </div>

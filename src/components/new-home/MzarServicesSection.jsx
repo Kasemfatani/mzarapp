@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath } from "@/lib/experiences";
 import { useState } from "react";
 import styles from "./MzarServicesSection.module.css";
 import { 
@@ -66,8 +67,8 @@ export default function MzarServicesSection({ lang = "ar" }) {
         ? "جولات معرفية قصيرة داخل الحرم المكي والمسجد النبوي."
         : "Short educational and insightful guided tours inside Masjid Al-Haram and the Prophet's Mosque.",
       facts: isAr 
-        ? ["90 دقيقة", "7 لغات"]
-        : ["90 Minutes", "7 Languages"],
+        ? ["90 دقيقة", "8 لغات"]
+        : ["90 Minutes", "8 Languages"],
       linkText: isAr ? "احجز جولتك" : "Book Your Tour",
       href: "/holy-sanctuaries-tours",
     },
@@ -103,7 +104,7 @@ export default function MzarServicesSection({ lang = "ar" }) {
         ? ["١٠ معالم", "٥ ساعات", "٥ لغات"]
         : ["10 Landmarks", "5 Hours", "5 Languages"],
       linkText: isAr ? "احجز جولتك" : "Book Your Tour",
-      href: `/${lang}/trip-detail/96`,
+      href: experiencePath(96, lang),
     },
     // {
     //   id: "transport",

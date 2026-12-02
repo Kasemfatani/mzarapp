@@ -263,8 +263,11 @@ export default function SuccessSummary({ initialLang = "en" }) {
 					const purchaseTax = Number(stored.tax || 0);
 					const coupon = stored.promoCode || undefined;
 					const itemObj = {
-						item_id: String(stored.bus_id || stored.trip_id || ""),
-						item_name: stored.bus_name || "",
+						// package id (same id as view_item), not the booking's trip id
+						item_id: String(stored.tour_id || stored.bus_id || stored.package_id || stored.trip_id || ""),
+						item_name: stored.bus_name || stored.tour_name || "",
+						item_brand: "Mzar",
+						item_category: "holy_mosque_tour",
 						// GA4 multiplies price × quantity, so price must be per person
 						price: Number((purchaseValue / Math.max(Number(stored.people || 1), 1)).toFixed(2)),
 						quantity: Number(stored.people || 1),

@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttributionPayload } from "@/lib/attribution";
 import React, { useEffect, useState } from "react";
 import { TripSummaryCard } from "@/components/book-path-new/TripSummaryCard";
 import { BookingForm } from "@/components/book-path-new/BookingForm";
@@ -285,7 +286,7 @@ export default function BookTourPage({
 					const res = await fetch(`${API_BASE_URL_NEW}/landing/trip/booking`, {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify(payload),
+						body: JSON.stringify({ ...payload, attribution: getAttributionPayload() }),
 					});
 					const json = await res.json();
 
@@ -402,6 +403,7 @@ export default function BookTourPage({
 								...storedPrev,
 								bus_id: busData?.id ?? storedPrev.bus_id,
 								bus_name: busData?.name ?? storedPrev.bus_name,
+								bus_type: busData?.type ?? storedPrev.bus_type,
 								finalTotal,
 								promoCode: promoCode || storedPrev.promoCode || "",
 								tax: taxAmount,

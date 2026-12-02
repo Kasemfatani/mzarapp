@@ -1,5 +1,6 @@
 "use client";
 
+import { experiencePath, realRating } from "@/lib/experiences";
 import { MapPin, Users, Clock, Star } from "lucide-react";
 import { Pagination } from "./Pagination";
 import Image from "next/image";
@@ -130,9 +131,9 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 	let link = `/book-path/${trip.id}`;
 
 	if (trip.id === 96) {
-		link = `/trip-detail/96#booking`;
+		link = `${experiencePath(96)}#booking`;
 	} else if (trip.id === 88) {
-		link = `/trip-detail/88#booking`;
+		link = `${experiencePath(88)}#booking`;
 	} else if (trip.type === 3) {
 		link = `/book-tour/${trip.id}`;
 	} else if (trip.id === 87) {
@@ -153,7 +154,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 		<div className="group bg-white rounded-[20px] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden hover:-translate-y-1 flex flex-col h-full">
 			{/* Image Section */}
 			<div className="relative h-56 overflow-hidden">
-				<a href={`/trip-detail/${trip.id}`}>
+				<a href={experiencePath(trip.id)}>
 					<Image
 						src={trip.image}
 						alt={trip.name}
@@ -183,7 +184,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 			{/* Card Content */}
 			<div className="p-5 flex flex-col flex-1">
 				{/* Title */}
-				<a href={`/trip-detail/${trip.id}`}>
+				<a href={experiencePath(trip.id)}>
 					<h3
 						className="text-lg text-[#0F172A] mb-2  line-clamp-2 min-h-[3.5rem] leading-relaxed"
 						style={{ fontWeight: 700 }}
@@ -213,16 +214,18 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 						<span>{trip.duration} </span>
 					</div>
 
-					{/* Rating */}
+					{/* Rating: real customer ratings only */}
+					{realRating(trip.rating, trip.rating_count) ? (
 					<div className="flex items-start gap-1.5">
 						<Star className="w-4 h-4 fill-[#FFC107] text-[#FFC107]" />
 						<span className="text-[#0F172A]" style={{ fontWeight: 500 }}>
 							{trip.rating}
 						</span>
 						<span className="text-[#475569]">
-							({trip.rating_count ? trip.rating_count : ""})
+							({trip.rating_count})
 						</span>
 					</div>
+					) : null}
 				</div>
 
 				{/* Spacer to push content below to bottom */}
@@ -258,7 +261,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 					<div className="flex flex-col sm:flex-row gap-2">
 						{/* Primary Button */}
 						<a
-							href={`/trip-detail/${trip.id}`}
+							href={experiencePath(trip.id)}
 							className="flex-1 px-4 py-2.5 bg-[#3C6652] text-white rounded-xl hover:bg-[#2d4d3d] transition-all duration-300  text-center"
 							style={{ fontWeight: 500 }}
 						>

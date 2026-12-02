@@ -266,8 +266,10 @@ export default function SuccessSummary({ initialLang = "en" }) {
 						coupon,
 						items: [
 							{
-								item_id: String(sel.trip_id || ""),
+								item_id: String(sel.tour_id || sel.package_id || 87),
 								item_name: sel.tour_name || "Madinah guided tour",
+								item_brand: "Mzar",
+								item_category: "holy_mosque_tour",
 								price: Number((purchaseValue / people).toFixed(2)),
 								quantity: people,
 								coupon,
