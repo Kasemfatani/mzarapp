@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import React, { useState, useEffect } from "react";
 import { User, Lock } from "lucide-react";
 import {
@@ -79,16 +80,12 @@ export function CustomerInfoFields({
 			if (!res.ok || !data.status) {
 				throw new Error(
 					data.message ||
-						(isAr
-							? "فشل إرسال المعلومات. يرجى المحاولة مرة أخرى."
-							: "Failed to submit information. Please try again."),
+						(mzPick(lang, { ar: "فشل إرسال المعلومات. يرجى المحاولة مرة أخرى.", en: "Failed to submit information. Please try again.", fr: "L'envoi des informations a échoué. Veuillez réessayer.", tr: "Bilgiler gönderilemedi. Lütfen tekrar deneyin.", ur: "معلومات جمع نہیں ہو سکیں۔ براہ کرم دوبارہ کوشش کریں۔", ms: "Gagal menghantar maklumat. Sila cuba lagi.", ru: "Не удалось отправить данные. Попробуйте ещё раз." })),
 				);
 			}
 
 			toast.success(
-				isAr
-					? "تم حفظ معلوماتك بنجاح! يرجى إكمال تفاصيل الحجز."
-					: "Information saved successfully! Please complete your booking details.",
+				mzPick(lang, { ar: "تم حفظ معلوماتك بنجاح! يرجى إكمال تفاصيل الحجز.", en: "Information saved successfully! Please complete your booking details.", fr: "Informations enregistrées ! Veuillez compléter les détails de votre réservation.", tr: "Bilgiler başarıyla kaydedildi! Lütfen rezervasyon ayrıntılarınızı tamamlayın.", ur: "معلومات کامیابی سے محفوظ ہو گئیں! براہ کرم بُکنگ کی تفصیلات مکمل کریں۔", ms: "Maklumat berjaya disimpan! Sila lengkapkan butiran tempahan anda.", ru: "Данные сохранены! Заполните детали бронирования." }),
 			);
 
 			setIsSubmitting(false);
@@ -116,17 +113,15 @@ export function CustomerInfoFields({
 				<div className="flex flex-col md:flex-row items-center justify-between gap-2">
 					<div className="flex flex-col">
 						<h3 className="text-[#3c6652] text-2xl tracking-[-0.24px]">
-							{isAr ? "معلوماتك الشخصية" : "Your Personal Information"}
+							{mzPick(lang, { ar: "معلوماتك الشخصية", en: "Your Personal Information", fr: "Vos informations personnelles", tr: "Kişisel bilgileriniz", ur: "آپ کی ذاتی معلومات", ms: "Maklumat Peribadi Anda", ru: "Ваши личные данные" })}
 						</h3>
 						<p className="text-[#4a5565]">
-							{isAr
-								? "نحتاج بعض المعلومات لإتمام حجزك"
-								: "We need some information to complete your booking"}
+							{mzPick(lang, { ar: "نحتاج بعض المعلومات لإتمام حجزك", en: "We need some information to complete your booking", fr: "Nous avons besoin de quelques informations pour finaliser votre réservation", tr: "Rezervasyonunuzu tamamlamak için bazı bilgilere ihtiyacımız var", ur: "بُکنگ مکمل کرنے کے لیے ہمیں کچھ معلومات درکار ہیں", ms: "Kami memerlukan beberapa maklumat untuk melengkapkan tempahan anda", ru: "Для завершения бронирования нам нужны некоторые данные" })}
 						</p>
 					</div>
 					<div className="bg-[rgba(231,211,175,0.2)] border-[0.8px] border-[#e7d3af] rounded-full px-2 py-1">
 						<p className="text-[#867957]">
-							{isAr ? "خطوة 1 من 2" : "Step 1 of 2"}
+							{mzPick(lang, { ar: "خطوة 1 من 2", en: "Step 1 of 2", fr: "Étape 1 sur 2", tr: "Adım 1 / 2", ur: "مرحلہ 1 از 2", ms: "Langkah 1 daripada 2", ru: "Шаг 1 из 2" })}
 						</p>
 					</div>
 				</div>
@@ -145,7 +140,7 @@ export function CustomerInfoFields({
 											strokeWidt={1.67}
 										/>
 										<span className="text-[#364153]">
-											{isAr ? "الاسم الكامل" : "Full Name"}
+											{mzPick(lang, { ar: "الاسم الكامل", en: "Full Name", fr: "Nom complet", tr: "Ad soyad", ur: "پورا نام", ms: "Nama Penuh", ru: "Полное имя" })}
 										</span>
 										<span className="text-[#fb2c36]">*</span>
 									</FormLabel>
@@ -153,7 +148,7 @@ export function CustomerInfoFields({
 										<Input
 											type="text"
 											placeholder={
-												isAr ? "أدخل اسمك الكامل" : "Enter your full name"
+												mzPick(lang, { ar: "أدخل اسمك الكامل", en: "Enter your full name", fr: "Saisissez votre nom complet", tr: "Adınızı ve soyadınızı girin", ur: "اپنا پورا نام درج کریں", ms: "Masukkan nama penuh anda", ru: "Введите полное имя" })
 											}
 											className="w-full shadow-none bg-gradient-to-b from-[#f8f4ed] to-[#f5f1eb] border-[0.8px] border-[rgba(229,231,235,0.6)] rounded-[18px] p-4 placeholder:text-[#9ca3af]"
 											{...field}
@@ -173,7 +168,7 @@ export function CustomerInfoFields({
 								render={({ field }) => (
 									<FormItem className="flex-1">
 										<FormLabel className="text-[#364153]">
-											{isAr ? "رقم الواتساب" : "WhatsApp"}
+											{mzPick(lang, { ar: "رقم الواتساب", en: "WhatsApp" })}
 											<span className="text-[#fb2c36]"> *</span>
 										</FormLabel>
 										<FormControl>
@@ -211,16 +206,10 @@ export function CustomerInfoFields({
 					className="w-full bg-[#3c6652]"
 				>
 					{isSubmitting
-						? isAr
-							? "جار الحفظ..."
-							: "Saving..."
+						? mzPick(lang, { ar: "جار الحفظ...", en: "Saving...", fr: "Enregistrement…", tr: "Kaydediliyor...", ur: "محفوظ ہو رہا ہے...", ms: "Menyimpan...", ru: "Сохранение…" })
 						: isSaved
-							? isAr
-								? "تم الحفظ"
-								: "Saved"
-							: isAr
-								? "حفظ ومتابعة"
-								: "Save and Continue"}
+							? mzPick(lang, { ar: "تم الحفظ", en: "Saved", fr: "Enregistré", tr: "Kaydedildi", ur: "محفوظ ہو گیا", ms: "Disimpan", ru: "Сохранено" })
+							: mzPick(lang, { ar: "حفظ ومتابعة", en: "Save and Continue", fr: "Enregistrer et continuer", tr: "Kaydet ve devam et", ur: "محفوظ کریں اور جاری رکھیں", ms: "Simpan dan Teruskan", ru: "Сохранить и продолжить" })}
 				</Button>
 			</div>
 		</div>

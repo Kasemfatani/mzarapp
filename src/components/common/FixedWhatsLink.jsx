@@ -1,5 +1,6 @@
 "use client";
 
+import { dirOf as mzDir } from "@/i18n/locales";
 import React from "react";
 
 export default function FixedWhatsLink({
@@ -27,7 +28,7 @@ export default function FixedWhatsLink({
 			target="_blank"
 			rel="noopener noreferrer"
 			aria-label="WhatsApp"
-			dir={lang === "ar" ? "rtl" : "ltr"}
+			dir={mzDir(lang)}
 		>
 			<i className="fa-brands fa-whatsapp"></i>
 			{/* <span className="hidden md:inline text-white font-semibold max-w-xs truncate">

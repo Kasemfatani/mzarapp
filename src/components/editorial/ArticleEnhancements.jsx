@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { useEffect, useRef, useState } from "react";
 import { pushDataLayer } from "@/lib/analytics";
 import s from "./editorial.module.css";
@@ -112,7 +113,7 @@ export function ArticleEnhancements({ rootId, bodyId, slug, lang, BLOG_URL, isAr
 		<dialog
 			ref={dialog}
 			className={s.lightbox}
-			aria-label={isAr ? "عرض الصورة" : "Image viewer"}
+			aria-label={mzPick(lang, { ar: "عرض الصورة", en: "Image viewer", fr: "Visionneuse d'images", tr: "Resim görüntüleyici", ur: "تصویر دیکھیں", ms: "Pemapar imej", ru: "Просмотр изображения" })}
 			onClose={() => setImg(null)}
 			onClick={(e) => {
 				if (e.target === e.currentTarget || e.target.tagName === "IMG") setImg(null);
@@ -120,7 +121,7 @@ export function ArticleEnhancements({ rootId, bodyId, slug, lang, BLOG_URL, isAr
 		>
 			{img ? (
 				<>
-					<button type="button" className={s.lightboxClose} onClick={() => setImg(null)} aria-label={isAr ? "إغلاق" : "Close"}>
+					<button type="button" className={s.lightboxClose} onClick={() => setImg(null)} aria-label={mzPick(lang, { ar: "إغلاق", en: "Close", fr: "Fermer", tr: "Kapat", ur: "بند کریں", ms: "Tutup", ru: "Закрыть" })}>
 						×
 					</button>
 					{/* eslint-disable-next-line @next/next/no-img-element */}

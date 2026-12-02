@@ -1,3 +1,4 @@
+import { dirOf as mzDir } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { API_BASE_URL } from "@/lib/apiConfig";
@@ -72,7 +73,7 @@ export default async function TourPage() {
 	const { isSaudi } = await getIsSaudiFromHeaders(headers());
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			{/* <WhatsAppBookingRedirect /> */}
 			<HeroWithInfo lang={lang} data={data} isSaudi={isSaudi} />
 			<SummaryCard lang={lang} data={data} />

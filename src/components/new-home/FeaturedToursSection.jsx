@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { Search, ChevronDown, Calendar, SlidersHorizontal } from "lucide-react";
 import { FeaturedToursCard } from "./FeaturedToursCard";
 import { useState } from "react";
@@ -22,12 +23,10 @@ export default function FeaturedToursSection({ lang, topData , isSaudi=true }) {
 				{/* Section Header */}
 				<div className="text-center mb-12">
 					<h2 className="text-[#3C6652] mb-3 font-bold">
-						{isAr ? "اختر تجربتك  المفضلة" : "Choose Your Preferred Experience"}
+						{mzPick(lang, { ar: "اختر تجربتك  المفضلة", en: "Choose Your Preferred Experience", fr: "Choisissez l'expérience qui vous convient", tr: "Tercih ettiğiniz deneyimi seçin", ur: "اپنا پسندیدہ تجربہ منتخب کریں", ms: "Pilih Pengalaman Pilihan Anda", ru: "Выберите программу" })}
 					</h2>
 					<p className="text-gray-600 text-xl">
-						{isAr
-							? "تجارب مصممة بعناية لتثري تجربة زيارتك إلى مكة المكرمة والمدينة المنورة "
-							: "Carefully designed experiences that enrich your visit to Makkah Al-Mukarramah and Al-Madinah Al-Munawwarah"}
+						{mzPick(lang, { ar: "تجارب مصممة بعناية لتثري تجربة زيارتك إلى مكة المكرمة والمدينة المنورة ", en: "Carefully designed experiences that enrich your visit to Makkah Al-Mukarramah and Al-Madinah Al-Munawwarah", fr: "Des expériences soigneusement conçues pour enrichir votre visite à La Mecque et à Médine", tr: "Mekke-i Mükerreme ve Medine-i Münevvere ziyaretinizi zenginleştiren özenle tasarlanmış deneyimler", ur: "مکہ مکرمہ اور مدینہ منورہ کی زیارت کو بھرپور بنانے کے لیے احتیاط سے تیار کردہ تجربات", ms: "Pengalaman yang direka teliti untuk memperkaya lawatan anda ke Makkah Al-Mukarramah dan Al-Madinah Al-Munawwarah", ru: "Тщательно продуманные программы, обогащающие поездку в Мекку и Медину" })}
 					</p>
 				</div>
 
@@ -63,7 +62,7 @@ export default function FeaturedToursSection({ lang, topData , isSaudi=true }) {
 							href="/all-trips"
 							className="bg-white border-2 border-[#867957] text-[#867957] px-12 py-4 rounded-xl hover:bg-[#867957] hover:text-white transition-all shadow-md hover:shadow-lg inline-block"
 						>
-							{isAr ? "عرض جميع التجارب" : "View All Experiences"}
+							{mzPick(lang, { ar: "عرض جميع التجارب", en: "View All Experiences", fr: "Voir toutes les expériences", tr: "Tüm deneyimleri görün", ur: "تمام تجربات دیکھیں", ms: "Lihat Semua Pengalaman", ru: "Все программы" })}
 						</Link>
 					</div>
 				)}

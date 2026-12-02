@@ -208,5 +208,5 @@ const en = {
 };
 
 export function getFacts(lang) {
-	return lang === "en" ? en : ar;
+	return lang !== "ar" ? en : ar;
 }

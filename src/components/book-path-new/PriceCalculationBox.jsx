@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { Sparkles, TrendingUp } from "lucide-react";
 import { getAddonUnitPrice } from "@/lib/addonPricing";
 
@@ -48,7 +49,7 @@ export function PriceCalculationBox({
 	if (isSaudi) {
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
-		currencySymbol = isAr ? "دولار" : "USD";
+		currencySymbol = mzPick(lang, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---
 
@@ -123,10 +124,10 @@ export function PriceCalculationBox({
 					<div className="flex items-center gap-4">
 						<div className="flex flex-col items-start">
 							<h3 className="text-[#3c6652] text-2xl tracking-[-0.24px]">
-								{isAr ? "ملخص الأسعار" : "Price Summary"}
+								{mzPick(lang, { ar: "ملخص الأسعار", en: "Price Summary", fr: "Récapitulatif du prix", tr: "Fiyat özeti", ur: "قیمت کا خلاصہ", ms: "Ringkasan Harga", ru: "Итоговая стоимость" })}
 							</h3>
 							<p className="text-[#4a5565]">
-								{isAr ? "يتم التحديث تلقائياً" : "Automatically updated"}
+								{mzPick(lang, { ar: "يتم التحديث تلقائياً", en: "Automatically updated", fr: "Mis à jour automatiquement", tr: "Otomatik güncellenir", ur: "خود بخود اپ ڈیٹ ہوتا ہے", ms: "Dikemas kini secara automatik", ru: "Обновляется автоматически" })}
 							</p>
 						</div>
 						<div className="bg-gradient-to-b from-[#3c6652] to-[#2d4d3d] rounded-full w-14 h-14 flex items-center justify-center">
@@ -171,7 +172,7 @@ export function PriceCalculationBox({
 					{/* Trip price (show strike-through if discounted) */}
 					<div className="flex items-center justify-between border-b border-[#e6d2af] pb-4 pt-4">
 						<p className="text-[#364153]">
-							{isAr ? "السعر الرحلة" : "Trip Price"}
+							{mzPick(lang, { ar: "السعر الرحلة", en: "Trip Price", fr: "Prix du voyage", tr: "Gezi fiyatı", ur: "سفر کی قیمت", ms: "Harga Perjalanan", ru: "Стоимость поездки" })}
 						</p>
 						<div className="flex items-center gap-2">
 							{promoDiscountPercent > 0 && (
@@ -191,7 +192,7 @@ export function PriceCalculationBox({
 					{promoDiscountPercent > 0 && (
 						<div className="flex items-center justify-between border-b border-[#e6d2af] pb-4 pt-4">
 							<p className="text-[#364153]">
-								{isAr ? "خصم" : "discount"} ({promoDiscountPercent}%)
+								{mzPick(lang, { ar: "خصم", en: "discount", fr: "réduction", tr: "indirim", ur: "رعایت", ms: "diskaun", ru: "скидка" })} ({promoDiscountPercent}%)
 							</p>
 							<p className="text-[#3c6652] ">
 								-{isSaudi ? discountDisplay : toDollar(discountDisplay)}{" "}
@@ -203,7 +204,7 @@ export function PriceCalculationBox({
 					{/* Add-ons */}
 					<div className="flex items-center justify-between border-b border-[#e6d2af] pb-4 pt-4">
 						<p className="text-[#364153]">
-							{isAr ? "الخدمات الإضافية" : "Add-ons"}
+							{mzPick(lang, { ar: "الخدمات الإضافية", en: "Add-ons", fr: "Options", tr: "Ekler", ur: "اضافی سہولیات", ms: "Tambahan", ru: "Доп. услуги" })}
 						</p>
 						<div className="flex items-center gap-3">
 							<TrendingUp
@@ -219,7 +220,7 @@ export function PriceCalculationBox({
 					{/* Total before tax */}
 					<div className="flex items-center justify-between border-b border-[#e6d2af] pb-4 pt-4">
 						<p className="text-[#364153]">
-							{isAr ? "إجمالي السعر" : "Total price"}
+							{mzPick(lang, { ar: "إجمالي السعر", en: "Total price", fr: "Prix total", tr: "Toplam fiyat", ur: "کل قیمت", ms: "Jumlah harga", ru: "Общая стоимость" })}
 						</p>
 						<p className="text-[#1e2939] ">
 							{isSaudi
@@ -232,7 +233,7 @@ export function PriceCalculationBox({
 					{/* Tax */}
 					<div className="flex items-center justify-between border-b border-[#e6d2af] pb-4 pt-4">
 						<p className="text-[#364153]">
-							{isAr ? "الضريبة" : "Tax"}
+							{mzPick(lang, { ar: "الضريبة", en: "Tax", fr: "Taxe", tr: "Vergi", ur: "ٹیکس", ms: "Cukai", ru: "Налог" })}
 							{typeof tax === "number" ? ` (${(tax * 100).toFixed(0)}%)` : ""}
 						</p>
 						<p className="text-[#1e2939] ">
@@ -245,9 +246,9 @@ export function PriceCalculationBox({
 					<div className="flex items-center justify-between py-2">
 						<div className="flex flex-col items-start">
 							<p className="text-[#4a5565]">
-								{isAr ? "المجموع" : "Total"}{" "}
+								{mzPick(lang, { ar: "المجموع", en: "Total", fr: "Total", tr: "Toplam", ur: "کل", ms: "Jumlah", ru: "Итого" })}{" "}
 								<span className="font-bold">
-									{isAr ? "(دفع نقدي)" : "(Pay Cash)"}
+									{mzPick(lang, { ar: "(دفع نقدي)", en: "(Pay Cash)", fr: "(Paiement en espèces)", tr: "(Nakit ödeme)", ur: "(نقد ادائیگی)", ms: "(Bayar Tunai)", ru: "(Оплата наличными)" })}
 								</span>
 							</p>
 						</div>
@@ -267,11 +268,11 @@ export function PriceCalculationBox({
 						<div className="flex flex-col items-start relative z-10">
 							<div className="flex items-center gap-2 mb-1">
 								<p className="text-white font-bold text-base">
-									{isAr ? "ادفع إلكترونياً (وفر 5%)" : "Pay Online (Save 5%)"}
+									{mzPick(lang, { ar: "ادفع إلكترونياً (وفر 5%)", en: "Pay Online (Save 5%)", fr: "Payer en ligne (économisez 5 %)", tr: "Çevrimiçi öde (%5 tasarruf)", ur: "آن لائن ادائیگی (5٪ بچت)", ms: "Bayar Dalam Talian (Jimat 5%)", ru: "Онлайн-оплата (экономия 5 %)" })}
 								</p>
 							</div>
 							<p className="text-[rgba(255,255,255,0.7)] text-xs">
-								{isAr ? "أفضل سعر متاح!" : "Best price available!"}
+								{mzPick(lang, { ar: "أفضل سعر متاح!", en: "Best price available!", fr: "Le meilleur prix disponible !", tr: "Mevcut en iyi fiyat!", ur: "بہترین دستیاب قیمت!", ms: "Harga terbaik yang tersedia!", ru: "Лучшая цена!" })}
 							</p>
 						</div>
 						<div className="flex flex-col items-end gap-0 relative z-10">
@@ -287,9 +288,7 @@ export function PriceCalculationBox({
 
 					<div className="bg-[#f0fdf4] border-[0.8px] border-[#b9f8cf] rounded-[16.4px] px-6 py-2 flex items-center gap-2 mt-2">
 						<p className="text-[#4a5565]">
-							{isAr
-								? "السعر نهائي بدون أي رسوم إضافية مخفية"
-								: "The final price with no hidden additional fees"}
+							{mzPick(lang, { ar: "السعر نهائي بدون أي رسوم إضافية مخفية", en: "The final price with no hidden additional fees", fr: "Le prix final, sans frais supplémentaires cachés", tr: "Gizli ek ücret içermeyen nihai fiyat", ur: "حتمی قیمت، بغیر کسی پوشیدہ اضافی فیس کے", ms: "Harga akhir tanpa yuran tambahan tersembunyi", ru: "Окончательная цена без скрытых доплат" })}
 						</p>
 						<p className="text-[#00a63e]">✓</p>
 					</div>

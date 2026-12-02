@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import parse from "html-react-parser";
@@ -27,7 +28,7 @@ export default function AboutSection({ lang , data }) {
           >
             <Sparkles className="w-7 h-7 text-white" />
           </motion.div>
-          <h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]">{isAr ? "نبذة عن الرحلة" : "About the Trip"}</h2>
+          <h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]">{mzPick(lang, { ar: "نبذة عن الرحلة", en: "About the Trip", fr: "À propos du voyage", tr: "Gezi hakkında", ur: "سفر کے بارے میں", ms: "Tentang Perjalanan", ru: "О поездке" })}</h2>
         </div>
 
         <div className="h-px bg-gradient-to-r from-[#c9a463] via-gray-200 to-transparent"></div>

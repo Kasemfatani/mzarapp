@@ -1,13 +1,16 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { MapPin } from 'lucide-react';
 
 export default function Map( { isAr }) {
+	const __loc = useMzLocale();
   return (
     <section className="bg-white py-20 md:py-28">
       <div className="container mx-auto max-w-7xl px-6 lg:px-8">
         <h2 className="mb-12 text-center text-4xl text-[#0d5940] md:text-5xl">
-          {isAr ? 'موقعنا' : 'Our Location'}
+          {mzPick(__loc, { ar: 'موقعنا', en: 'Our Location', fr: "Notre emplacement", tr: "Konumumuz", ur: "ہمارا مقام", ms: "Lokasi Kami", ru: "Где мы находимся" })}
         </h2>
 
         <div className="overflow-hidden rounded-3xl shadow-xl">

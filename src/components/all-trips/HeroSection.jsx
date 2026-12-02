@@ -1,3 +1,4 @@
+import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 
@@ -15,11 +16,11 @@ export default function HeroSection({ lang, totalResults }) {
 	const total = Number(totalResults) || 0;
 
 	return (
-		<section className="relative min-h-[400px] overflow-hidden" dir={isAr ? "rtl" : "ltr"}>
+		<section className="relative min-h-[400px] overflow-hidden" dir={mzDir(lang)}>
 			<div className="absolute inset-0">
 				<Image
 					src="/all-trips/haram-bg.webp"
-					alt={isAr ? "المسجد الحرام في مكة المكرمة" : "The Grand Mosque in Makkah"}
+					alt={mzPick(lang, { ar: "المسجد الحرام في مكة المكرمة", en: "The Grand Mosque in Makkah", fr: "La Grande Mosquée de La Mecque", tr: "Mekke'deki Mescid-i Haram", ur: "مکہ مکرمہ میں مسجد الحرام", ms: "Masjidil Haram di Makkah", ru: "Заповедная мечеть в Мекке" })}
 					className="object-cover"
 					fill
 					priority
@@ -30,13 +31,11 @@ export default function HeroSection({ lang, totalResults }) {
 
 			<div className="relative flex min-h-[400px] max-w-7xl mx-auto flex-col justify-center px-5 py-12 md:px-6">
 				<h1 className="mb-4 max-w-[760px] text-[30px] leading-[1.35] text-white md:text-[42px]" style={{ fontWeight: 700 }}>
-					{isAr ? "جولات وتجارب في مكة المكرمة والمدينة المنورة" : "Tours and experiences in Makkah and Madinah"}
+					{mzPick(lang, { ar: "جولات وتجارب في مكة المكرمة والمدينة المنورة", en: "Tours and experiences in Makkah and Madinah", fr: "Visites et expériences à La Mecque et à Médine", tr: "Mekke ve Medine'de turlar ve deneyimler", ur: "مکہ مکرمہ اور مدینہ منورہ میں دورے اور تجربات", ms: "Lawatan dan pengalaman di Makkah dan Madinah", ru: "Экскурсии и программы в Мекке и Медине" })}
 				</h1>
 
 				<p className="mb-6 max-w-[560px] text-[17px] leading-[1.8] text-white/90 md:text-[18px]">
-					{isAr
-						? "استكشف جميع الجولات والتجارب المتوفّرة في مكة والمدينة من خلال رحلات معتمدة، مرشدين متخصصين، وحجوزات فورية بسهولة تامة."
-						: "Explore all available tours and experiences in Makkah and Madinah: licensed trips, specialist guides and instant booking."}
+					{mzPick(lang, { ar: "استكشف جميع الجولات والتجارب المتوفّرة في مكة والمدينة من خلال رحلات معتمدة، مرشدين متخصصين، وحجوزات فورية بسهولة تامة.", en: "Explore all available tours and experiences in Makkah and Madinah: licensed trips, specialist guides and instant booking.", fr: "Découvrez toutes les visites et expériences disponibles à La Mecque et à Médine : voyages agréés, guides spécialisés et réservation instantanée.", tr: "Mekke ve Medine'deki tüm turları ve deneyimleri keşfedin: lisanslı geziler, uzman rehberler ve anında rezervasyon.", ur: "مکہ مکرمہ اور مدینہ منورہ میں دستیاب تمام دورے اور تجربات دیکھیں: لائسنس یافتہ سفر، ماہر گائیڈز اور فوری بُکنگ۔", ms: "Terokai semua lawatan dan pengalaman yang tersedia di Makkah dan Madinah: perjalanan berlesen, pemandu pakar dan tempahan segera.", ru: "Все доступные экскурсии и программы в Мекке и Медине: лицензированные поездки, гиды-специалисты и мгновенное бронирование." })}
 				</p>
 
 				{total > 0 ? (

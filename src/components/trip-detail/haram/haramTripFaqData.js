@@ -3,7 +3,7 @@ import { formatHaramDate, formatHaramTime } from "./haramTripSchedule";
 import { haramTripCopy } from "./haramTripContent";
 
 export function getHaramTripFaqItems({ bookingData, schedule, lang }) {
-	const locale = lang === "ar" ? "ar" : "en";
+	const locale = lang;
 	const copy = haramTripCopy[locale];
 	const time = formatHaramTime(schedule?.time?.time || "20:30:00", locale, { longPeriod: true });
 	const dateText = schedule?.date ? formatHaramDate(schedule.date, locale) : copy.scheduleUnavailable;

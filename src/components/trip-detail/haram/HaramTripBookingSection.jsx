@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { getAttributionPayload } from "@/lib/attribution";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics";
@@ -146,7 +147,7 @@ export default function HaramTripBookingSection({
 
 	const applyPromo = async () => {
 		if (!promoCode.trim()) {
-			setPromoMessage(isAr ? "أدخل رمز الخصم أولًا" : "Enter a promo code first.");
+			setPromoMessage(mzPick(lang, { ar: "أدخل رمز الخصم أولًا", en: "Enter a promo code first.", fr: "Saisissez d'abord un code promo.", tr: "Önce bir promosyon kodu girin.", ur: "پہلے پرومو کوڈ درج کریں۔", ms: "Masukkan kod promo dahulu.", ru: "Сначала введите промокод." }));
 			setAppliedPromo(0);
 			return;
 		}

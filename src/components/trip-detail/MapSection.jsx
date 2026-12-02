@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { MapPin, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
@@ -48,7 +49,7 @@ export default function MapSection({ lang , data }) {
 						<MapPin className="w-7 h-7 text-white" />
 					</motion.div>
 					<h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]">
-						  {isAr ? "الموقع الجغرافي" : "Location"}
+						  {mzPick(lang, { ar: "الموقع الجغرافي", en: "Location", fr: "Emplacement", tr: "Konum", ur: "مقام", ms: "Lokasi", ru: "Расположение" })}
 					</h2>
 				</div>
 				<div className="h-px bg-gradient-to-r from-[#c9a463] via-gray-200 to-transparent"></div>
@@ -60,7 +61,7 @@ export default function MapSection({ lang , data }) {
 				className="relative  py-4  overflow-hidden "
 				style={{ minHeight: 384 }}
 			>
-				<img src={data.map_image} alt={isAr ? "خريطة الموقع" : "Location Map"} className="mx-auto"/>
+				<img src={data.map_image} alt={mzPick(lang, { ar: "خريطة الموقع", en: "Location Map", fr: "Carte de l'emplacement", tr: "Konum haritası", ur: "مقام کا نقشہ", ms: "Peta Lokasi", ru: "Карта" })} className="mx-auto"/>
 				{/* {isLoaded ? (
 					<GoogleMap
 						mapContainerStyle={containerStyle}

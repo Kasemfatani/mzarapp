@@ -1,9 +1,12 @@
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useState, useEffect } from "react";
 import { ReviewCard } from "./ReviewCard";
 import { Pagination } from "./Pagination";
 // import { Review } from '../../data/reviews';
 
 export default function ReviewsList({ reviews = [], isAr }) {
+	const __loc = useMzLocale();
 	const [currentPage, setCurrentPage] = useState(1);
 	const itemsPerPage = 5;
 
@@ -21,7 +24,7 @@ export default function ReviewsList({ reviews = [], isAr }) {
 				{reviews.length === 0 ? (
 					<div className="rounded-2xl bg-[#f5f2ed] py-16 text-center">
 						<p className="text-2xl text-[#718096]">
-						{isAr ? 'لا توجد تقييمات تطابق الفلاتر المحددة' : 'No reviews match the selected filters'}
+						{mzPick(__loc, { ar: 'لا توجد تقييمات تطابق الفلاتر المحددة', en: 'No reviews match the selected filters', fr: "Aucun avis ne correspond aux filtres choisis", tr: "Seçilen filtrelerle eşleşen değerlendirme yok", ur: "منتخب فلٹرز کے مطابق کوئی جائزہ نہیں", ms: "Tiada ulasan sepadan dengan penapis dipilih", ru: "Нет отзывов по выбранным фильтрам" })}
 						</p>
 					</div>
 				) : (

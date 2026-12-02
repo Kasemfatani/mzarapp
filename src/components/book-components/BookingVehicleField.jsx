@@ -1,3 +1,4 @@
+import { pick as mzPick, isRtl as mzIsRtl } from "@/i18n/locales";
 import {
 	FormField,
 	FormItem,
@@ -23,7 +24,7 @@ export function BookingVehicleField({
 	className = "",
 }) {
 	const isAr = language === "ar";
-	let justifyClass = isAr ? "justify-end" : "justify-between";
+	let justifyClass = mzIsRtl(language) ? "justify-end" : "justify-between";
 	return (
 		<FormField
 			control={form.control}
@@ -45,7 +46,7 @@ export function BookingVehicleField({
 								<SelectValue
 									placeholder={
 										placeholder ||
-										(language === "ar" ? "اختر نوع المركبة" : "Select Vehicle")
+										(mzPick(language, { ar: "اختر نوع المركبة", en: "Select Vehicle", fr: "Choisir le véhicule", tr: "Araç seçin", ur: "گاڑی منتخب کریں", ms: "Pilih Kenderaan", ru: "Выберите автомобиль" }))
 									}
 								/>
 							</SelectTrigger>

@@ -1,3 +1,4 @@
+import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { notFound } from "next/navigation";
 import { getServerLocale } from "@/lib/localeServer";
 import { getUmrahPackageByIdOrSlug, getAllUmrahPackages } from "@/data/umrahPackagesData";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }) {
   const pkg = getUmrahPackageByIdOrSlug(id);
 
   if (pkg) {
-    const title = `${isAr ? pkg.name : pkg.nameEn} (${isAr ? pkg.duration : pkg.durationEn}) | ${isAr ? "مزار" : "Mzar"}`;
+    const title = `${isAr ? pkg.name : pkg.nameEn} (${isAr ? pkg.duration : pkg.durationEn}) | ${mzPick(lang, { ar: "مزار", en: "Mzar" })}`;
     const description = isAr
       ? `${pkg.description} تفاصيل باقة ${pkg.name} والأسعار والبرنامج اليومي (${pkg.duration}) والجولات المشمولة في مكة والمدينة.`
       : `${pkg.descriptionEn} Complete ${pkg.nameEn} (${pkg.durationEn}) details, daily itinerary, pricing, and inclusions in Makkah & Madinah.`;
@@ -29,14 +30,14 @@ export async function generateMetadata({ params }) {
         canonical: `${siteUrl}/${lang}/umrah-package/${pkg.slug}`,
         languages: {
           ar: `${siteUrl}/ar/umrah-package/${pkg.slug}`,
-          en: `${siteUrl}/en/umrah-package/${pkg.slug}`,
+          en: `${siteUrl}/en/umrah-package/${pkg.slug}`, fr: `${siteUrl}/fr/umrah-package/${pkg.slug}`, tr: `${siteUrl}/tr/umrah-package/${pkg.slug}`, ur: `${siteUrl}/ur/umrah-package/${pkg.slug}`, ms: `${siteUrl}/ms/umrah-package/${pkg.slug}`, ru: `${siteUrl}/ru/umrah-package/${pkg.slug}`,
         },
       },
       openGraph: {
         title,
         description,
         url: `${siteUrl}/${lang}/umrah-package/${pkg.slug}`,
-        siteName: isAr ? "تطبيق مزار" : "MzarApp",
+        siteName: mzPick(lang, { ar: "تطبيق مزار", en: "MzarApp", fr: "MzarApp", tr: "MzarApp", ur: "MzarApp", ms: "MzarApp", ru: "MzarApp" }),
         images: [
           {
             url: `${siteUrl}/share.png`,
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }) {
             alt: isAr ? pkg.name : pkg.nameEn,
           },
         ],
-        locale: isAr ? "ar_SA" : "en_US",
+        locale: mzOg(lang),
         type: "website",
       },
       twitter: {
@@ -58,17 +59,15 @@ export async function generateMetadata({ params }) {
   }
 
   return {
-    title: isAr ? "تفاصيل باقة العمرة | مزار" : "Umrah Package Details | Mzar",
-    description: isAr
-      ? "تفاصيل باقات عمرة مزار المتكاملة والأسعار والخدمات المشمولة وخيارات الحجز."
-      : "Comprehensive Mzar Umrah package details, pricing, and itinerary inclusions.",
+    title: mzPick(lang, { ar: "تفاصيل باقة العمرة | مزار", en: "Umrah Package Details | Mzar", fr: "Détails du forfait Omra | Mzar", tr: "Umre paketi ayrıntıları | Mzar", ur: "عمرہ پیکج کی تفصیلات | مزار", ms: "Butiran Pakej Umrah | Mzar", ru: "Подробности пакета умры | Mzar" }),
+    description: mzPick(lang, { ar: "تفاصيل باقات عمرة مزار المتكاملة والأسعار والخدمات المشمولة وخيارات الحجز.", en: "Comprehensive Mzar Umrah package details, pricing, and itinerary inclusions.", fr: "Détails complets du forfait Omra Mzar : tarifs, programme et prestations incluses.", tr: "Mzar Umre paketinin kapsamlı ayrıntıları, fiyatları ve programa dahil olanlar.", ur: "مزار عمرہ پیکج کی مکمل تفصیلات، قیمتیں اور پروگرام میں شامل خدمات۔", ms: "Butiran lengkap pakej Umrah Mzar, harga dan perkara yang termasuk dalam jadual.", ru: "Полное описание пакета умры Mzar: цены, программа и что включено." }),
   };
 }
 
 export default async function UmrahPackageDetailPage({ params }) {
   const { id } = params;
   const resolvedLocale = getServerLocale();
-  const lang = resolvedLocale === "ar" ? "ar" : "en";
+  const lang = resolvedLocale;
   const isAr = lang === "ar";
   const siteUrl = "https://www.mzarapp.com";
 
@@ -116,13 +115,13 @@ export default async function UmrahPackageDetailPage({ params }) {
       {
         "@type": "ListItem",
         position: 1,
-        name: isAr ? "الرئيسية" : "Home",
+        name: mzPick(lang, { ar: "الرئيسية", en: "Home", fr: "Accueil", tr: "Ana sayfa", ur: "ہوم", ms: "Utama", ru: "Главная" }),
         item: `${siteUrl}/${lang}`,
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: isAr ? "باقات العمرة" : "Umrah Packages",
+        name: mzPick(lang, { ar: "باقات العمرة", en: "Umrah Packages", fr: "Forfaits Omra", tr: "Umre paketleri", ur: "عمرہ پیکجز", ms: "Pakej Umrah", ru: "Пакеты умры" }),
         item: `${siteUrl}/${lang}/umrah-packages`,
       },
       {
@@ -135,7 +134,7 @@ export default async function UmrahPackageDetailPage({ params }) {
   };
 
   return (
-    <div className={lang === "en" ? "ltr" : "rtl"}>
+    <div className={mzDir(lang)}>
       {/* Structured Data JSON-LD */}
       <script
         type="application/ld+json"

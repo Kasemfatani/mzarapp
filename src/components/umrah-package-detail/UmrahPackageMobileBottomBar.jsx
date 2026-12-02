@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import styles from "./UmrahPackageMobileBottomBar.module.css";
 import { MessageCircle } from "lucide-react";
 
@@ -27,10 +28,10 @@ export default function UmrahPackageMobileBottomBar({ lang = "ar", packageData =
   return (
     <div className={styles.mobileBar}>
       <div className={styles.priceInfo}>
-        <small>{isAr ? "سعر الفرد يبدأ من" : "Rate per person from"}</small>
+        <small>{mzPick(lang, { ar: "سعر الفرد يبدأ من", en: "Rate per person from", fr: "Tarif par personne à partir de", tr: "Kişi başı fiyat", ur: "فی فرد قیمت شروع از", ms: "Kadar seorang dari", ru: "Цена за человека от" })}</small>
         <strong>
           {startPrice}
-          <em>{isAr ? "ر.س" : "SAR"}</em>
+          <em>{mzPick(lang, { ar: "ر.س", en: "SAR", fr: "SAR", tr: "SAR", ur: "ریال", ms: "SAR", ru: "SAR" })}</em>
         </strong>
       </div>
 
@@ -41,7 +42,7 @@ export default function UmrahPackageMobileBottomBar({ lang = "ar", packageData =
         className={styles.btnMobileWhatsapp}
       >
         <MessageCircle className="w-4 h-4 text-[#25D366]" />
-        <span>{isAr ? "احجز عبر واتساب" : "Book via WhatsApp"}</span>
+        <span>{mzPick(lang, { ar: "احجز عبر واتساب", en: "Book via WhatsApp", fr: "Réserver via WhatsApp", tr: "WhatsApp'tan rezervasyon", ur: "واٹس ایپ کے ذریعے بُک کریں", ms: "Tempah melalui WhatsApp", ru: "Забронировать в WhatsApp" })}</span>
       </a>
     </div>
   );

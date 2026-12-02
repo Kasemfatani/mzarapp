@@ -1,3 +1,4 @@
+import { pick as mzPick } from "@/i18n/locales";
 import { experiencePath, realRating } from "@/lib/experiences";
 import Image from "next/image";
 import { Clock, Star } from "lucide-react";
@@ -12,7 +13,7 @@ export function RelatedArticles({ items = [], lang, BLOG_URL }) {
 	return (
 		<section className={s.section} aria-labelledby="mz-related-title">
 			<h2 id="mz-related-title" className={s.sectionTitle}>
-				{isAr ? "مقالات ذات صلة" : "Related articles"}
+				{mzPick(lang, { ar: "مقالات ذات صلة", en: "Related articles", fr: "Articles associés", tr: "İlgili makaleler", ur: "متعلقہ مضامین", ms: "Artikel berkaitan", ru: "Похожие статьи" })}
 			</h2>
 			<div className={s.relatedGrid}>
 				{list.map((a) => {
@@ -38,7 +39,7 @@ export function RelatedArticles({ items = [], lang, BLOG_URL }) {
 									{a.readTime ? (
 										<>
 											<Clock width={14} height={14} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} />{" "}
-											{a.readTime} {isAr ? "دقائق قراءة" : "min read"}
+											{a.readTime} {mzPick(lang, { ar: "دقائق قراءة", en: "min read", fr: "min de lecture", tr: "dk okuma", ur: "منٹ کی پڑھائی", ms: "minit bacaan", ru: "мин чтения" })}
 										</>
 									) : null}
 									{a.readTime && a.createdAt ? " · " : null}
@@ -102,11 +103,11 @@ const SAR_RATE = 3.75;
 export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 	const isAr = lang === "ar";
 	if (!trips.length) return null;
-	const currency = isSaudi ? (isAr ? "ريال" : "SAR") : isAr ? "دولار" : "USD";
+	const currency = isSaudi ? (mzPick(lang, { ar: "ريال", en: "SAR", fr: "SAR", tr: "SAR", ur: "ریال", ms: "SAR", ru: "SAR" })) : mzPick(lang, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	return (
 		<section id="related-experiences" className={s.section} aria-labelledby="mz-exp-title">
 			<h2 id="mz-exp-title" className={s.sectionTitle}>
-				{isAr ? "تجارب مزار المرتبطة بهذا المقال" : "Mzar experiences related to this article"}
+				{mzPick(lang, { ar: "تجارب مزار المرتبطة بهذا المقال", en: "Mzar experiences related to this article", fr: "Expériences Mzar liées à cet article", tr: "Bu makaleyle ilgili Mzar deneyimleri", ur: "اس مضمون سے متعلق مزار کے تجربات", ms: "Pengalaman Mzar berkaitan artikel ini", ru: "Программы Mzar по теме статьи" })}
 			</h2>
 			<div className={s.relatedGrid}>
 				{trips.map((t) => {
@@ -134,7 +135,7 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 								<p className={s.cardMeta}>
 									{price ? (
 										<>
-											{isAr ? "ابتداءً من" : "From"} {price.toFixed(0)} {currency}
+											{mzPick(lang, { ar: "ابتداءً من", en: "From", fr: "À partir de", tr: "Başlangıç", ur: "شروع از", ms: "Dari", ru: "От" })} {price.toFixed(0)} {currency}
 										</>
 									) : null}
 									{price && t.duration ? " · " : null}

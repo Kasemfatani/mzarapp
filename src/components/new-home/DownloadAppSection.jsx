@@ -1,4 +1,5 @@
 "use client";
+import { pick as mzPick, isRtl as mzIsRtl } from "@/i18n/locales";
 import Image from "next/image";
 import React, { useState } from "react";
 import DownloadButtons from "@/app/saad-new/components/DownloadButtons";
@@ -18,27 +19,25 @@ export default function DownloadAppSection({ lang }) {
 					{/* Availability badge */}
 					<div className="inline-flex items-center gap-2 bg-[#EFE9DC] text-[var(--second-bg)] px-4 py-2 rounded-full text-sm">
 						<img src="/Home/small-phone.png" alt="phone icon" />
-						<span>{isAr ? "متاح الآن" : "Available now"}</span>
+						<span>{mzPick(language, { ar: "متاح الآن", en: "Available now", fr: "Disponible maintenant", tr: "Şimdi mevcut", ur: "ابھی دستیاب", ms: "Tersedia sekarang", ru: "Уже доступно" })}</span>
 					</div>
 
 					{/* Heading */}
 					<h2 className="text-3xl md:text-4xl font-bold text-black leading-tight">
-						{isAr ? "حمّل تطبيق مزار " : "Download Mzar App"}
+						{mzPick(language, { ar: "حمّل تطبيق مزار ", en: "Download Mzar App", fr: "Télécharger l'application Mzar", tr: "Mzar uygulamasını indirin", ur: "مزار ایپ ڈاؤن لوڈ کریں", ms: "Muat Turun Aplikasi Mzar", ru: "Скачать приложение Mzar" })}
 					</h2>
 
 					{/* Description */}
 					<p className="text-gray-700 text-base md:text-lg leading-relaxed">
-						{isAr
-							? "تجربة أسرع وأسهل للحجز — في أي وقت وأي مكان."
-							: "A faster and easier way to book ــ anytime, anywhere."}
+						{mzPick(language, { ar: "تجربة أسرع وأسهل للحجز — في أي وقت وأي مكان.", en: "A faster and easier way to book ــ anytime, anywhere.", fr: "Une façon plus rapide et plus simple de réserver, à tout moment et partout.", tr: "Her zaman, her yerden daha hızlı ve kolay rezervasyon.", ur: "بُکنگ کا تیز اور آسان طریقہ — کسی بھی وقت، کہیں بھی۔", ms: "Cara lebih pantas dan mudah untuk menempah — bila-bila masa, di mana-mana.", ru: "Бронировать быстрее и проще — в любое время и в любом месте." })}
 					</p>
 
 					{/* Feature chips */}
 					<div className="flex flex-wrap gap-3">
 						{[
-							isAr ? "عروض حصرية" : "Exclusive offers",
-							isAr ? "احجز في ثوانٍ" : "Book in seconds",
-							isAr ? "تتبع حجوزاتك" : "Track your reservations",
+							mzPick(language, { ar: "عروض حصرية", en: "Exclusive offers", fr: "Offres exclusives", tr: "Özel teklifler", ur: "خصوصی پیشکشیں", ms: "Tawaran eksklusif", ru: "Эксклюзивные предложения" }),
+							mzPick(language, { ar: "احجز في ثوانٍ", en: "Book in seconds", fr: "Réservez en quelques secondes", tr: "Saniyeler içinde rezervasyon", ur: "چند سیکنڈز میں بُکنگ", ms: "Tempah dalam beberapa saat", ru: "Бронирование за секунды" }),
+							mzPick(language, { ar: "تتبع حجوزاتك", en: "Track your reservations", fr: "Suivez vos réservations", tr: "Rezervasyonlarınızı takip edin", ur: "اپنی بُکنگز پر نظر رکھیں", ms: "Jejaki tempahan anda", ru: "Следите за бронированиями" }),
 						].map((text, i) => (
 							<div
 								key={i}
@@ -62,9 +61,7 @@ export default function DownloadAppSection({ lang }) {
 				<div>
 					<Image
 						src={
-							isAr
-								? "/Home/download-phone-ar.png"
-								: "/Home/download-phone-ar.png"
+							mzIsRtl(language) ? "/Home/download-phone-ar.png" : "/Home/download-phone-ar.png"
 						}
 						alt="App preview"
 						width={342}

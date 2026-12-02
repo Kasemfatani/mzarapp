@@ -1,3 +1,5 @@
+import { dirOf as mzDir } from "@/i18n/locales";
+import { getServerLocale } from "@/lib/localeServer";
 import Image from "next/image";
 import { PLACE_LOCALES, RTL_LOCALES, LOCALE_NAMES, placePath, t } from "@/lib/places";
 import { CITY_INFO, cityName, g, listJoin } from "@/lib/placesGuideI18n";
@@ -41,6 +43,7 @@ function pickFeatured(places) {
 }
 
 export default async function PlacesGuidePage({ searchParams }) {
+	const __loc = getServerLocale();
 	const lang = placeLang();
 	const rtl = RTL_LOCALES.includes(lang);
 	const sl = lang; // the site exists in every guide language
@@ -127,7 +130,7 @@ export default async function PlacesGuidePage({ searchParams }) {
 	];
 
 	return (
-		<article className={s.page} lang={lang} dir={rtl ? "rtl" : "ltr"}>
+		<article className={s.page} lang={lang} dir={mzDir(__loc)}>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
 			{/* Hero */}

@@ -894,3 +894,14 @@ html[lang="ur"] :is(h1, h2, h3, h4, h5, h6) {
 html[lang="ur"] :is(p, li, a, button, label, span, small, dd, dt, td, th, input, textarea, select) {
 	line-height: 1.95 !important;
 }
+
+/* ---------- Language menu (header) ---------- */
+.mz-lang { position: relative; display: inline-flex; }
+.mz-lang__btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: #3c6652; background: transparent; border: 1px solid rgba(60, 102, 82, 0.25); font-weight: 500; }
+.mz-lang__list { position: absolute; z-index: 10000; top: calc(100% + 6px); inset-inline-end: 0; min-width: 170px; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #e6e1d6; border-radius: 12px; box-shadow: 0 12px 30px rgba(20, 40, 30, 0.14); }
+.mz-lang--menu .mz-lang__list { inset-inline-end: auto; inset-inline-start: 0; }
+.mz-lang__list a { display: block; padding: 8px 12px; border-radius: 8px; color: #1f3a2e; text-decoration: none; font-size: 14px; line-height: 1.5; }
+.mz-lang__list a:hover { background: #f3efe6; }
+.mz-lang__list a.is-current { background: #3c6652; color: #fff; }
+.mz-lang__list a[dir="rtl"] { text-align: right; }
+.mz-lang__list a[dir="ltr"] { text-align: left; }

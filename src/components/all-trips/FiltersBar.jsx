@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useState, useEffect } from "react";
 import {
 	MapPin,
@@ -91,7 +93,7 @@ export function FiltersBar({ totalResults, lang, filters, onFiltersChange }) {
 								onFiltersChange({ ...filters, search_text: searchQuery });
 							}
 						}}
-						placeholder={isAr ? "ابحث عن رحلة..." : "Search for a trip..."}
+						placeholder={mzPick(lang, { ar: "ابحث عن رحلة...", en: "Search for a trip...", fr: "Rechercher un voyage…", tr: "Bir gezi arayın...", ur: "سفر تلاش کریں...", ms: "Cari perjalanan...", ru: "Найти поездку…" })}
 						className="w-full h-[50px] bg-white border border-[#E2E8F0] rounded-[28px] px-6 pl-14 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0097A7] focus:border-transparent transition-all shadow-md"
 					/>
 					<button
@@ -100,7 +102,7 @@ export function FiltersBar({ totalResults, lang, filters, onFiltersChange }) {
 							onFiltersChange({ ...filters, search_text: searchQuery })
 						}
 						className="absolute left-5 top-1/2 -translate-y-1/2"
-						aria-label={isAr ? "بحث" : "Search"}
+						aria-label={mzPick(lang, { ar: "بحث", en: "Search", fr: "Rechercher", tr: "Ara", ur: "تلاش", ms: "Cari", ru: "Поиск" })}
 					>
 						<Search className="w-5 h-5 text-[#0097A7]" strokeWidth={2} />
 					</button>
@@ -115,18 +117,31 @@ export function FiltersBar({ totalResults, lang, filters, onFiltersChange }) {
 					<div className="flex items-center gap-3 flex-wrap">
 						{/* City (id-based) */}
 						<FilterDropdown
-							label={isAr ? "المدينة" : "City"}
+							label={mzPick(lang, { ar: "المدينة", en: "City", fr: "Ville", tr: "Şehir", ur: "شہر", ms: "Bandar", ru: "Город" })}
 							icon={<MapPin className="w-4 h-4" />}
 							options={
-								isAr
-									? [
+								mzPick(lang, { ar: [
 											{ id: 1, label: "مكة المكرمة" },
 											{ id: 2, label: "المدينة المنورة" },
-									  ]
-									: [
+									  ], en: [
 											{ id: 1, label: "Mecca" },
 											{ id: 2, label: "Medina" },
-									  ]
+									  ], fr: [
+											{ id: 1, label: "La Mecque" },
+											{ id: 2, label: "Médine" },
+									  ], tr: [
+											{ id: 1, label: "Mekke" },
+											{ id: 2, label: "Medine" },
+									  ], ur: [
+											{ id: 1, label: "مکہ مکرمہ" },
+											{ id: 2, label: "مدینہ منورہ" },
+									  ], ms: [
+											{ id: 1, label: "Makkah" },
+											{ id: 2, label: "Madinah" },
+									  ], ru: [
+											{ id: 1, label: "Мекка" },
+											{ id: 2, label: "Медина" },
+									  ] })
 							}
 							value={filters.city_id}
 							onChange={(id) => onFiltersChange({ ...filters, city_id: id })}
@@ -135,20 +150,38 @@ export function FiltersBar({ totalResults, lang, filters, onFiltersChange }) {
 
 						{/* Tour Type (id-based) */}
 						<FilterDropdown
-							label={isAr ? "نوع التجربة" : " Experience Type"}
+							label={mzPick(lang, { ar: "نوع التجربة", en: " Experience Type", fr: " Type d'expérience", tr: " Deneyim türü", ur: " تجربے کی قسم", ms: " Jenis Pengalaman", ru: " Тип программы" })}
 							icon={<Ticket className="w-4 h-4" />}
 							options={
-								isAr
-									? [
+								mzPick(lang, { ar: [
 											{ id: 1, label: "التجارب الإثرائية" },
 											{ id: 2, label: "جولات الحرمين" },
 											{ id: 3, label: "حافلة التجارب الإثرائية" },
-									  ]
-									: [
+									  ], en: [
 											{ id: 1, label: "Enriching Experiences" },
 											{ id: 2, label: "Two Holy Mosques Tours" },
 											{ id: 3, label: "Enriching Experiences Bus" },
-									  ]
+									  ], fr: [
+											{ id: 1, label: "Expériences enrichissantes" },
+											{ id: 2, label: "Visites des deux Saintes Mosquées" },
+											{ id: 3, label: "Bus des expériences enrichissantes" },
+									  ], tr: [
+											{ id: 1, label: "Zenginleştirici deneyimler" },
+											{ id: 2, label: "İki Harem turları" },
+											{ id: 3, label: "Zenginleştirici deneyimler otobüsü" },
+									  ], ur: [
+											{ id: 1, label: "معلوماتی تجربات" },
+											{ id: 2, label: "حرمین شریفین کے دورے" },
+											{ id: 3, label: "معلوماتی تجربات کی بس" },
+									  ], ms: [
+											{ id: 1, label: "Pengalaman Pengayaan" },
+											{ id: 2, label: "Lawatan Dua Tanah Suci" },
+											{ id: 3, label: "Bas Pengalaman Pengayaan" },
+									  ], ru: [
+											{ id: 1, label: "Познавательные программы" },
+											{ id: 2, label: "Экскурсии по двум Священным мечетям" },
+											{ id: 3, label: "Познавательный автобус" },
+									  ] })
 							}
 							value={filters.type}
 							onChange={(id) => onFiltersChange({ ...filters, type: id })}
@@ -219,7 +252,7 @@ export function FiltersBar({ totalResults, lang, filters, onFiltersChange }) {
 									className="text-sm"
 									style={{ fontFamily: "Tajawal, sans-serif", fontWeight: 500 }}
 								>
-									{isAr ? "إعادة التعيين" : "Reset"}
+									{mzPick(lang, { ar: "إعادة التعيين", en: "Reset", fr: "Réinitialiser", tr: "Sıfırla", ur: "ری سیٹ", ms: "Set Semula", ru: "Сбросить" })}
 								</span>
 								<RotateCcw className="w-4 h-4" />
 							</button>
@@ -234,9 +267,9 @@ export function FiltersBar({ totalResults, lang, filters, onFiltersChange }) {
 							className="text-sm text-[#006064]"
 							style={{ fontFamily: "Tajawal, sans-serif", fontWeight: 500 }}
 						>
-							{isAr ? "عدد النتائج: " : "Results Count: "}
+							{mzPick(lang, { ar: "عدد النتائج: ", en: "Results Count: ", fr: "Nombre de résultats : ", tr: "Sonuç sayısı: ", ur: "نتائج کی تعداد: ", ms: "Bilangan keputusan: ", ru: "Найдено: " })}
 							<span className="font-semibold">
-								{totalResults} {isAr ? "رحلة" : "Trips"}
+								{totalResults} {mzPick(lang, { ar: "رحلة", en: "Trips", fr: "Voyages", tr: "Gezi", ur: "سفر", ms: "Perjalanan", ru: "Поездки" })}
 							</span>
 						</span>
 					</div>
@@ -311,6 +344,7 @@ function FilterDropdown({ label, icon, options, value, onChange, onClear }) {
 
 // Start Price (min price) Filter
 function StartPriceFilter({ value, onChange, onClear, isAr }) {
+	const __loc = useMzLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const [tempValue, setTempValue] = useState(value ?? 50);
 	const isActive = value != null;
@@ -331,10 +365,8 @@ function StartPriceFilter({ value, onChange, onClear, isAr }) {
 			>
 				<span className="text-sm">
 					{isActive
-						? `${value} ${isAr ? "ريال+" : "SAR+"}`
-						: isAr
-						? "الحد الأدنى للسعر"
-						: "Start Price"}
+						? `${value} ${mzPick(__loc, { ar: "ريال+", en: "SAR+", fr: "SAR+", tr: "SAR+", ur: "ریال+", ms: "SAR+", ru: "SAR+" })}`
+						: mzPick(__loc, { ar: "الحد الأدنى للسعر", en: "Start Price", fr: "Prix de départ", tr: "Başlangıç fiyatı", ur: "ابتدائی قیمت", ms: "Harga Permulaan", ru: "Цена от" })}
 				</span>
 				{isActive ? (
 					<X
@@ -360,8 +392,8 @@ function StartPriceFilter({ value, onChange, onClear, isAr }) {
 							className="text-center mb-4 text-sm text-[#006064]"
 							style={{ fontFamily: "Tajawal, sans-serif", fontWeight: 500 }}
 						>
-							{isAr ? "أقل سعر" : "Minimum price"}: {tempValue}{" "}
-							{isAr ? "ريال" : "SAR"}
+							{mzPick(__loc, { ar: "أقل سعر", en: "Minimum price", fr: "Prix minimum", tr: "Minimum fiyat", ur: "کم از کم قیمت", ms: "Harga minimum", ru: "Минимальная цена" })}: {tempValue}{" "}
+							{mzPick(__loc, { ar: "ريال", en: "SAR", fr: "SAR", tr: "SAR", ur: "ریال", ms: "SAR", ru: "SAR" })}
 						</div>
 						<input
 							type="range"
@@ -383,7 +415,7 @@ function StartPriceFilter({ value, onChange, onClear, isAr }) {
 							}}
 							className="w-full mt-4 px-4 py-2 bg-[#006064] text-white rounded-lg hover:bg-[#004d50] transition-colors"
 						>
-							{isAr ? "تطبيق" : "Apply"}
+							{mzPick(__loc, { ar: "تطبيق", en: "Apply", fr: "Appliquer", tr: "Uygula", ur: "لاگو کریں", ms: "Guna", ru: "Применить" })}
 						</button>
 					</div>
 				</>
@@ -394,6 +426,7 @@ function StartPriceFilter({ value, onChange, onClear, isAr }) {
 
 // Duration Filter with ranges like "1-2", "2-3"
 function DurationFilter({ value, onChange, onClear, isAr }) {
+	const __loc = useMzLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const isActive = !!value;
 
@@ -408,9 +441,7 @@ function DurationFilter({ value, onChange, onClear, isAr }) {
 		? (isAr
 				? options.find((o) => o.val === value)?.labelAr
 				: options.find((o) => o.val === value)?.labelEn) || value
-		: isAr
-		? "المدة"
-		: "Duration";
+		: mzPick(__loc, { ar: "المدة", en: "Duration", fr: "Durée", tr: "Süre", ur: "دورانیہ", ms: "Tempoh", ru: "Длительность" });
 
 	return (
 		<div className="relative">
@@ -467,6 +498,7 @@ function DurationFilter({ value, onChange, onClear, isAr }) {
 
 // Rating Filter (unchanged behavior, maps to 'rating' param)
 function RatingFilter({ value, onChange, onClear, isAr }) {
+	const __loc = useMzLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const isActive = value !== null;
 	const options = [4, 4.5, 5];
@@ -485,7 +517,7 @@ function RatingFilter({ value, onChange, onClear, isAr }) {
 					<Star className="w-4 h-4 text-[#FFC107] fill-[#FFC107]" />
 				)}
 				<span className="text-sm">
-					{isActive ? `${value}+ ⭐` : isAr ? "التقييم" : "Rating"}
+					{isActive ? `${value}+ ⭐` : mzPick(__loc, { ar: "التقييم", en: "Rating", fr: "Note", tr: "Puan", ur: "ریٹنگ", ms: "Penilaian", ru: "Рейтинг" })}
 				</span>
 				{isActive ? (
 					<X
@@ -585,6 +617,7 @@ function RatingFilter({ value, onChange, onClear, isAr }) {
 
 // Guests -> seats
 function GuestsFilter({ value, onChange, onClear, isAr }) {
+	const __loc = useMzLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const [tempValue, setTempValue] = useState(value || 1);
 	const isActive = (value || 1) !== 1;
@@ -605,10 +638,8 @@ function GuestsFilter({ value, onChange, onClear, isAr }) {
 			>
 				<span className="text-sm">
 					{isActive
-						? `${value} ${isAr ? "أشخاص" : "people"}`
-						: isAr
-						? "عدد الأشخاص"
-						: "Number of Guests"}
+						? `${value} ${mzPick(__loc, { ar: "أشخاص", en: "people", fr: "personnes", tr: "kişi", ur: "افراد", ms: "orang", ru: "чел." })}`
+						: mzPick(__loc, { ar: "عدد الأشخاص", en: "Number of Guests", fr: "Nombre de participants", tr: "Misafir sayısı", ur: "مہمانوں کی تعداد", ms: "Bilangan Tetamu", ru: "Количество гостей" })}
 				</span>
 				<div className={isActive ? "text-white" : "text-[#006064]"}>
 					{isActive ? (
@@ -660,7 +691,7 @@ function GuestsFilter({ value, onChange, onClear, isAr }) {
 							}}
 							className="w-full px-4 py-2 bg-[#006064] text-white rounded-lg hover:bg-[#004d50] transition-colors"
 						>
-							{isAr ? "تطبيق" : "Apply"}
+							{mzPick(__loc, { ar: "تطبيق", en: "Apply", fr: "Appliquer", tr: "Uygula", ur: "لاگو کریں", ms: "Guna", ru: "Применить" })}
 						</button>
 					</div>
 				</>

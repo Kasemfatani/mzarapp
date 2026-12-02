@@ -1,3 +1,4 @@
+import { dirOf as mzDir } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 // import { notFound } from "next/navigation";
 // import { API_BASE_URL } from "@/lib/apiConfig";
@@ -56,7 +57,7 @@ export default async function ContactUsPage() {
 	// if (!data) data = null;
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			<Hero isAr={isAr} />
 			<ContactOptions isAr={isAr} />
 			<LazyTopSections isAr={isAr} data={data} />

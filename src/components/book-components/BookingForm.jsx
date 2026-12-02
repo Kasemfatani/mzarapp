@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { useEffect, useState } from "react";
 import {
 	// Calendar icon from lucide-react (renamed to CalendarIcon)
@@ -249,17 +250,15 @@ export function BookingForm({
 				<div className={compact ? "flex w-full flex-col items-start justify-between gap-2" : "flex flex-col md:flex-row items-center justify-between w-full gap-2"}>
 					<div className="flex flex-col">
 						<h3 className={compact ? "text-lg font-semibold tracking-[-0.2px] text-[#3c6652]" : "text-[#3c6652] text-[30px] tracking-[-0.45px]"}>
-							{isAr ? "اختر موعد رحلتك" : "Choose Your Trip Date"}{" "}
+							{mzPick(lang, { ar: "اختر موعد رحلتك", en: "Choose Your Trip Date", fr: "Choisissez la date de votre voyage", tr: "Gezi tarihinizi seçin", ur: "اپنے سفر کی تاریخ منتخب کریں", ms: "Pilih Tarikh Perjalanan", ru: "Выберите дату поездки" })}{" "}
 						</h3>
 						<p className="text-[#4a5565]">
-							{isAr
-								? "حدد التاريخ والوقت المناسب لك"
-								: "Select the date and time that suits you"}{" "}
+							{mzPick(lang, { ar: "حدد التاريخ والوقت المناسب لك", en: "Select the date and time that suits you", fr: "Choisissez la date et l'heure qui vous conviennent", tr: "Size uygun tarih ve saati seçin", ur: "اپنی سہولت کی تاریخ اور وقت منتخب کریں", ms: "Pilih tarikh dan masa yang sesuai untuk anda", ru: "Выберите удобные дату и время" })}{" "}
 						</p>
 					</div>
 					{!compact && <div className="bg-[rgba(231,211,175,0.2)] border-[0.8px] border-[#e7d3af] rounded-full px-2 py-2">
 						<p className="text-[#867957]">
-							{isAr ? "خطوة 2 من  2" : "Step 2 of 2"}
+							{mzPick(lang, { ar: "خطوة 2 من  2", en: "Step 2 of 2", fr: "Étape 2 sur 2", tr: "Adım 2 / 2", ur: "مرحلہ 2 از 2", ms: "Langkah 2 daripada 2", ru: "Шаг 2 из 2" })}
 						</p>
 					</div>}
 				</div>
@@ -271,9 +270,7 @@ export function BookingForm({
 							<div className="flex items-center gap-3">
 								<MapPin className="w-6 h-6 text-[#867957]" strokeWidth={1.33} />
 								<p className="text-[#364153]">
-									{isAr
-										? "اختيار نقطة التجمع الأقرب"
-										: "Choose the nearest gathering point"}
+									{mzPick(lang, { ar: "اختيار نقطة التجمع الأقرب", en: "Choose the nearest gathering point", fr: "Choisissez le point de rassemblement le plus proche", tr: "En yakın buluşma noktasını seçin", ur: "قریب ترین جمع ہونے کی جگہ منتخب کریں", ms: "Pilih tempat berkumpul yang terdekat", ru: "Выберите ближайшую точку сбора" })}
 								</p>
 							</div>
 							<FormField
@@ -326,7 +323,7 @@ export function BookingForm({
 																onClick={(e) => e.stopPropagation()}
 														className={compact ? "rounded-lg bg-[#3c6652] px-2 py-1.5 text-xs text-white transition-colors hover:bg-[#2d4d3d]" : "bg-[#3c6652] text-white rounded-[15px] px-4 py-2 hover:bg-[#2d4d3d] transition-colors text-sm"}
 															>
-																{isAr ? "عرض الموقع" : "View location"}
+																{mzPick(lang, { ar: "عرض الموقع", en: "View location", fr: "Voir l'emplacement", tr: "Konumu gör", ur: "مقام دیکھیں", ms: "Lihat lokasi", ru: "Показать на карте" })}
 															</a>
 														)}
 													</div>
@@ -354,7 +351,7 @@ export function BookingForm({
 							<div className="flex items-center gap-3">
 								<Clock className="w-5 h-5 text-[#867957]" strokeWidth={1.67} />
 								<p className="text-[#364153]">
-									{isAr ? "اختر الوقت المناسب" : "Choose the suitable time"}
+									{mzPick(lang, { ar: "اختر الوقت المناسب", en: "Choose the suitable time", fr: "Choisissez l'horaire qui vous convient", tr: "Uygun saati seçin", ur: "مناسب وقت منتخب کریں", ms: "Pilih masa yang sesuai", ru: "Выберите подходящее время" })}
 								</p>
 							</div>
 							<FormField
@@ -369,9 +366,7 @@ export function BookingForm({
 											{/* if there are no times for that day at all */}
 											{(times || []).length === 0 && (
 												<p className="text-sm text-[#6a7282]">
-													{isAr
-														? "اختر نقطة التجمع ثم التاريخ لإظهار الأوقات المتاحة"
-														: "Select a meeting point and then a date to show available times"}
+													{mzPick(lang, { ar: "اختر نقطة التجمع ثم التاريخ لإظهار الأوقات المتاحة", en: "Select a meeting point and then a date to show available times", fr: "Choisissez un point de rendez-vous puis une date pour afficher les horaires disponibles", tr: "Uygun saatleri görmek için önce bir buluşma noktası, ardından bir tarih seçin", ur: "دستیاب اوقات دیکھنے کے لیے پہلے ملاقات کی جگہ اور پھر تاریخ منتخب کریں", ms: "Pilih tempat pertemuan dan kemudian tarikh untuk melihat masa yang tersedia", ru: "Выберите место встречи и дату, чтобы увидеть доступное время" })}
 												</p>
 											)}
 
@@ -381,9 +376,7 @@ export function BookingForm({
 												eligibleTimes.length === 0 &&
 												(times || []).length > 0 && (
 													<p className="text-sm text-[#b91c1c]">
-														{isAr
-															? "عذرًا، جميع الأوقات لليوم مضت. الرجاء اختيار تاريخ آخر."
-															: "Sorry, all times for today have passed. Please choose a different date."}
+														{mzPick(lang, { ar: "عذرًا، جميع الأوقات لليوم مضت. الرجاء اختيار تاريخ آخر.", en: "Sorry, all times for today have passed. Please choose a different date.", fr: "Désolé, tous les horaires d'aujourd'hui sont passés. Veuillez choisir une autre date.", tr: "Üzgünüz, bugünün tüm saatleri geçti. Lütfen başka bir tarih seçin.", ur: "معذرت، آج کے تمام اوقات گزر چکے ہیں۔ براہ کرم کوئی اور تاریخ منتخب کریں۔", ms: "Maaf, semua masa untuk hari ini telah berlalu. Sila pilih tarikh lain.", ru: "К сожалению, на сегодня всё время уже прошло. Выберите другую дату." })}
 													</p>
 												)}
 
@@ -421,13 +414,11 @@ export function BookingForm({
 							<div className="flex items-center gap-3">
 								<Users className="w-5 h-5 text-[#867957]" strokeWidth={1.67} />
 								<p className="text-[#364153]">
-									{isAr ? "عدد الأشخاص حسب الفئات" : "People by age group"}
+									{mzPick(lang, { ar: "عدد الأشخاص حسب الفئات", en: "People by age group", fr: "Personnes par tranche d'âge", tr: "Yaş grubuna göre kişiler", ur: "عمر کے لحاظ سے افراد", ms: "Bilangan mengikut kumpulan umur", ru: "Участники по возрастным группам" })}
 								</p>
 								{typeof leftSeats === "number" && (
 									<span className="ms-2 rounded-full bg-[#ecfdf5] text-[#065f46] text-xs px-3 py-1">
-										{isAr
-											? `المقاعد المتاحة: ${leftSeats}`
-											: `Available seats: ${leftSeats}`}
+										{mzPick(lang, { ar: `المقاعد المتاحة: ${leftSeats}`, en: `Available seats: ${leftSeats}`, fr: `Places disponibles : ${leftSeats}`, tr: `Mevcut koltuk: ${leftSeats}`, ur: `دستیاب نشستیں: ${leftSeats}`, ms: `Tempat tersedia: ${leftSeats}`, ru: `Свободных мест: ${leftSeats}` })}
 									</span>
 								)}
 							</div>
@@ -450,13 +441,21 @@ export function BookingForm({
 													{isSaudi
 														? priceWithTax
 														: (priceWithTax / 3.75).toFixed(2)}{" "}
-													{isAr
-														? isSaudi
+													{mzPick(lang, { ar: isSaudi
 															? "ريال للشخص"
-															: "دولار للشخص"
-														: isSaudi
+															: "دولار للشخص", en: isSaudi
 															? "SAR per person"
-															: "USD per person"}
+															: "USD per person", fr: isSaudi
+															? "SAR par personne"
+															: "USD par personne", tr: isSaudi
+															? "Kişi başı SAR"
+															: "Kişi başı USD", ur: isSaudi
+															? "ریال فی فرد"
+															: "ڈالر فی فرد", ms: isSaudi
+															? "SAR seorang"
+															: "USD seorang", ru: isSaudi
+															? "SAR с человека"
+															: "USD с человека" })}
 												</p>
 											</div>
 											<div className={compact ? "flex items-center gap-2" : "flex items-center gap-4"}>
@@ -505,9 +504,7 @@ export function BookingForm({
 							{typeof leftSeats === "number" &&
 								(form.watch("people") || 0) > leftSeats && (
 									<p className="text-sm text-[#b91c1c] mt-2">
-										{isAr
-											? `عذراً، عدد الأشخاص المحدد أكبر من المقاعد المتاحة (${leftSeats}).`
-											: `Sorry, selected people exceed available seats (${leftSeats}).`}
+										{mzPick(lang, { ar: `عذراً، عدد الأشخاص المحدد أكبر من المقاعد المتاحة (${leftSeats}).`, en: `Sorry, selected people exceed available seats (${leftSeats}).`, fr: `Désolé, le nombre de personnes choisi dépasse les places disponibles (${leftSeats}).`, tr: `Üzgünüz, seçilen kişi sayısı mevcut koltukları (${leftSeats}) aşıyor.`, ur: `معذرت، منتخب افراد کی تعداد دستیاب نشستوں (${leftSeats}) سے زیادہ ہے۔`, ms: `Maaf, bilangan orang yang dipilih melebihi tempat yang tersedia (${leftSeats}).`, ru: `К сожалению, выбранное число участников превышает количество свободных мест (${leftSeats}).` })}
 									</p>
 								)}
 						</div>

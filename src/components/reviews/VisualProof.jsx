@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useRef, useState } from "react";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -8,6 +10,7 @@ import { Navigation, Pagination } from "swiper/modules";
 import "swiper/css";
 
 export default function VisualProof({ isAr }) {
+	const __loc = useMzLocale();
 	const customerPhotos = [
 		{
 			id: "1",
@@ -17,7 +20,7 @@ export default function VisualProof({ isAr }) {
 		{
 			id: "2",
 			url: "/gallery/2.webp",
-			caption: isAr ? "تجربة روحانية في المسجد الحرام" : "Spiritual Experience at Al-Masjid Al-Haram",
+			caption: mzPick(__loc, { ar: "تجربة روحانية في المسجد الحرام", en: "Spiritual Experience at Al-Masjid Al-Haram", fr: "Expérience spirituelle à la Grande Mosquée", tr: "Mescid-i Haram'da manevi deneyim", ur: "مسجد الحرام میں روحانی تجربہ", ms: "Pengalaman Rohani di Masjidil Haram", ru: "Духовный опыт в Заповедной мечети" }),
 		},
 		{
 			id: "3",
@@ -134,10 +137,10 @@ export default function VisualProof({ isAr }) {
 			<div className="container mx-auto max-w-7xl px-6 lg:px-8">
 				<div className="mb-12 text-center">
 					<h2 className="mb-3 text-3xl text-[#3C6652] md:text-4xl">
-					  {isAr ? "صور من تجارب العملاء" : "Customer Experience Photos"}
+					  {mzPick(__loc, { ar: "صور من تجارب العملاء", en: "Customer Experience Photos", fr: "Photos de nos clients", tr: "Müşteri deneyimi fotoğrafları", ur: "صارفین کے تجربات کی تصاویر", ms: "Foto Pengalaman Pelanggan", ru: "Фото гостей" })}
 					</h2>
 					<p className="text-xl text-[#718096]">
-						{isAr ? "تجارب حقيقية مشاركة من زوّار مزار" : "Real experiences shared by Mzar visitors"}
+						{mzPick(__loc, { ar: "تجارب حقيقية مشاركة من زوّار مزار", en: "Real experiences shared by Mzar visitors", fr: "De vraies expériences partagées par les visiteurs de Mzar", tr: "Mzar ziyaretçilerinin paylaştığı gerçek deneyimler", ur: "مزار کے زائرین کے شیئر کردہ حقیقی تجربات", ms: "Pengalaman sebenar yang dikongsi pengunjung Mzar", ru: "Реальные впечатления гостей Mzar" })}
 					</p>
 				</div>
 

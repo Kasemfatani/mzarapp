@@ -1,6 +1,8 @@
 "use client";
 
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -14,6 +16,7 @@ export function Pagination({
   isLoading = false ,
   isAr = false,
 }) {
+	const __loc = useMzLocale();
   const [hoveredPage, setHoveredPage] = useState(null);
 
   // Generate page numbers to display
@@ -93,7 +96,7 @@ export function Pagination({
             style={{ fontFamily: 'Tajawal, sans-serif', fontWeight: 500 }}
           >
             <span>{isAr ? < ChevronRight  className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}</span>
-            <span>{isAr ? 'السابق' : 'Previous'}</span>
+            <span>{mzPick(__loc, { ar: 'السابق', en: 'Previous', fr: "Précédent", tr: "Önceki", ur: "پچھلا", ms: "Sebelumnya", ru: "Назад" })}</span>
             
           </button>
 
@@ -141,7 +144,7 @@ export function Pagination({
             `}
             style={{ fontFamily: 'Tajawal, sans-serif', fontWeight: 500 }}
           >
-            <span>{isAr ? 'التالي' : 'Next'}</span>
+            <span>{mzPick(__loc, { ar: 'التالي', en: 'Next', fr: "Suivant", tr: "Sonraki", ur: "اگلا", ms: "Seterusnya", ru: "Далее" })}</span>
             <span>{isAr ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}</span>
           </button>
         </div>
@@ -151,7 +154,7 @@ export function Pagination({
           {/* Current Page Indicator */}
           <div className="text-center mb-6">
             <span className="text-sm text-[#475569]" style={{ fontFamily: 'Tajawal, sans-serif' }}>
-              {isAr ? 'صفحة' : 'Page'}  <span className="text-[#3C6652] font-semibold">{currentPage}</span> {isAr ? 'من' : 'of'}  {totalPages}
+              {mzPick(__loc, { ar: 'صفحة', en: 'Page', fr: "Page", tr: "Sayfa", ur: "صفحہ", ms: "Halaman", ru: "Страница" })}  <span className="text-[#3C6652] font-semibold">{currentPage}</span> {mzPick(__loc, { ar: 'من', en: 'of', fr: "sur", tr: "/", ur: "از", ms: "daripada", ru: "из" })}  {totalPages}
             </span>
           </div>
 
@@ -223,12 +226,12 @@ export function Pagination({
               {isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span >{isAr ? "جاري التحميل" : "Loading"} </span>
+                  <span >{mzPick(__loc, { ar: "جاري التحميل", en: "Loading", fr: "Chargement", tr: "Yükleniyor", ur: "لوڈ ہو رہا ہے", ms: "Memuatkan", ru: "Загрузка" })} </span>
                 </>
               ) : (
                 <>
-                  <span>{isAr ? "عرض المزيد من الرحلات" : "Load more trips"}</span>
-                  <span className="text-xs opacity-75">({totalPages - currentPage}  {isAr ? "صفحات متبقية" : "pages remaining"})</span>
+                  <span>{mzPick(__loc, { ar: "عرض المزيد من الرحلات", en: "Load more trips", fr: "Afficher plus de voyages", tr: "Daha fazla gezi yükle", ur: "مزید سفر دکھائیں", ms: "Muatkan lebih banyak perjalanan", ru: "Показать ещё поездки" })}</span>
+                  <span className="text-xs opacity-75">({totalPages - currentPage}  {mzPick(__loc, { ar: "صفحات متبقية", en: "pages remaining", fr: "pages restantes", tr: "sayfa kaldı", ur: "صفحات باقی", ms: "halaman lagi", ru: "стр. осталось" })})</span>
                 </>
               )}
             </button>

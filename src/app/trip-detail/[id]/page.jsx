@@ -1,3 +1,4 @@
+import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { API_BASE_URL } from "@/lib/apiConfig";
@@ -117,7 +118,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 1200,
 		alt: {
 			ar: "معالم المشاعر المقدسة في مكة",
-			en: "Sacred sites in Makkah",
+			en: "Sacred sites in Makkah", fr: "Lieux saints de La Mecque", tr: "Mekke'deki kutsal mekânlar", ur: "مکہ مکرمہ کے مقدس مقامات", ms: "Tempat suci di Makkah", ru: "Священные места Мекки",
 		},
 	},
 	88: {
@@ -126,7 +127,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 474,
 		alt: {
 			ar: "الكعبة المشرفة في المسجد الحرام",
-			en: "The Holy Kaaba at Al-Masjid Al-Haram",
+			en: "The Holy Kaaba at Al-Masjid Al-Haram", fr: "La Sainte Kaaba à la Grande Mosquée", tr: "Mescid-i Haram'daki Kâbe-i Muazzama", ur: "مسجد الحرام میں خانہ کعبہ", ms: "Kaabah di Masjidil Haram", ru: "Священная Кааба в Заповедной мечети",
 		},
 	},
 	96: {
@@ -135,7 +136,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 3265,
 		alt: {
 			ar: "حافلة مزار للجولات الإثرائية في مكة",
-			en: "Makkah sightseeing Bus tour by Mzar",
+			en: "Makkah sightseeing Bus tour by Mzar", fr: "Circuit en bus touristique de La Mecque par Mzar", tr: "Mzar ile Mekke şehir turu otobüsü", ur: "مزار کا مکہ سیاحتی بس ٹور", ms: "Lawatan bas bersiar-siar Makkah oleh Mzar", ru: "Обзорный автобусный тур по Мекке от Mzar",
 		},
 	},
 };
@@ -242,9 +243,7 @@ export async function generateMetadata({ params }) {
 
 	if (id === "96") {
 		const busData = await getBusBookingData(lang);
-		title = isArabic
-			? "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار"
-			: "Makkah sightseeing Bus tour | Mzar";
+		title = mzPick(lang, { ar: "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار", en: "Makkah sightseeing Bus tour | Mzar", fr: "Circuit en bus touristique de La Mecque | Mzar", tr: "Mekke şehir turu otobüsü | Mzar", ur: "مکہ سیاحتی بس ٹور | مزار", ms: "Lawatan bas bersiar-siar Makkah | Mzar", ru: "Обзорный автобусный тур по Мекке | Mzar" });
 		description = getBusMetadataDescription(busData, lang);
 	} else if (id === "88") {
 		const bookingData = await getHaramBookingData(lang);
@@ -256,16 +255,12 @@ export async function generateMetadata({ params }) {
 		if (!data) return {};
 		if (id === "45") {
 			const bookingData = await getPrivateTourBookingData(lang);
-			title = isArabic
-				? "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار"
-				: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar";
+			title = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
 			description = getPrivateTourMetadataDescription(data, bookingData, lang);
 		} else {
-			title = getMetadataText(data.meta_title) || getMetadataText(data.name) || (isArabic ? "تجارب مزار السياحية" : "Mzar Experiences");
+			title = getMetadataText(data.meta_title) || getMetadataText(data.name) || (mzPick(lang, { ar: "تجارب مزار السياحية", en: "Mzar Experiences", fr: "Expériences Mzar", tr: "Mzar deneyimleri", ur: "مزار کے تجربات", ms: "Pengalaman Mzar", ru: "Программы Mzar" }));
 			description = getMetadataText(data.meta_description) || getMetadataText(data.short_description) || (
-				isArabic
-					? "اكتشف تجربة مزار واحجز جولتك في مكة المكرمة والمدينة المنورة."
-					: "Discover a Mzar experience and book your tour in Makkah and Madinah."
+				mzPick(lang, { ar: "اكتشف تجربة مزار واحجز جولتك في مكة المكرمة والمدينة المنورة.", en: "Discover a Mzar experience and book your tour in Makkah and Madinah.", fr: "Découvrez une expérience Mzar et réservez votre visite à La Mecque et à Médine.", tr: "Bir Mzar deneyimini keşfedin ve Mekke ile Medine'deki turunuzu rezerve edin.", ur: "مزار کا ایک تجربہ دیکھیں اور مکہ مکرمہ و مدینہ منورہ میں اپنا دورہ بُک کریں۔", ms: "Terokai pengalaman Mzar dan tempah lawatan anda di Makkah dan Madinah.", ru: "Выберите программу Mzar и забронируйте экскурсию в Мекке и Медине." })
 			);
 		}
 	}
@@ -291,8 +286,8 @@ export async function generateMetadata({ params }) {
 			title,
 			description,
 			url: canonicalUrl,
-			siteName: isArabic ? "تطبيق مزار" : "MzarApp",
-			locale: isArabic ? "ar_SA" : "en_US",
+			siteName: mzPick(lang, { ar: "تطبيق مزار", en: "MzarApp", fr: "MzarApp", tr: "MzarApp", ur: "MzarApp", ms: "MzarApp", ru: "MzarApp" }),
+			locale: mzOg(lang),
 			alternateLocale: isArabic ? "en_US" : "ar_SA",
 			type: "website",
 			images: [{
@@ -381,7 +376,7 @@ export default async function TourPage({ params }) {
 					data={(await getData(id, lang)) || { id: 88, type: 2, name: tripTitle, is_available: 1 }}
 					lang={lang}
 					isSaudi={(countryCode || "SA") === "SA"}
-					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "88", lang: isAr ? "ar" : "en", bookingData, schedule: initialSchedule }) }}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "88", lang: lang, bookingData, schedule: initialSchedule }) }}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
 					canonical={getTripDetailUrl(lang, id)}
 					booking={<HaramBookingPanel lang={lang} bookingData={bookingData} initialSchedule={initialSchedule} countryCode={countryCode || "SA"} />}
@@ -395,9 +390,7 @@ export default async function TourPage({ params }) {
 			getIsSaudiFromHeaders(headers()),
 			getBusBookingData(lang),
 		]);
-		const tripTitle = isAr
-			? "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار"
-			: "Makkah sightseeing Bus tour | Mzar";
+		const tripTitle = mzPick(lang, { ar: "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار", en: "Makkah sightseeing Bus tour | Mzar", fr: "Circuit en bus touristique de La Mecque | Mzar", tr: "Mekke şehir turu otobüsü | Mzar", ur: "مکہ سیاحتی بس ٹور | مزار", ms: "Lawatan bas bersiar-siar Makkah | Mzar", ru: "Обзорный автобусный тур по Мекке | Mzar" });
 
 		return (
 			<>
@@ -414,7 +407,7 @@ export default async function TourPage({ params }) {
 					data={(await getData(id, lang)) || { id: 96, type: 3, name: tripTitle, is_available: 1 }}
 					lang={lang}
 					isSaudi={isSaudi}
-					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: isAr ? "ar" : "en" }) }}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: lang }) }}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 96, type: 3 })}
 					canonical={getTripDetailUrl(lang, id)}
 					booking={<BusBookingPanel lang={lang} busData={busData} isSaudi={isSaudi} countryCode={countryCode || "SA"} />}
@@ -430,9 +423,7 @@ export default async function TourPage({ params }) {
 
 	if (String(id) === "45") {
 		const privateBookingData = await getPrivateTourBookingData(lang);
-		const tripTitle = isAr
-			? "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار"
-			: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar";
+		const tripTitle = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
 		return (
 			<>
 				<TripDetailJsonLd
@@ -451,7 +442,7 @@ export default async function TourPage({ params }) {
 					isSaudi={(await getIsSaudiFromHeaders(headers())).isSaudi}
 					seo={{
 						name: tripTitle.split("|")[0].trim(),
-						faq: getFaqItems({ id: "45", lang: isAr ? "ar" : "en", bookingData: privateBookingData, tripData: data }),
+						faq: getFaqItems({ id: "45", lang: lang, bookingData: privateBookingData, tripData: data }),
 					}}
 					related={await getRelatedExperiences(lang, data)}
 					canonical={getTripDetailUrl(lang, id)}
@@ -493,7 +484,7 @@ export default async function TourPage({ params }) {
 	const seoContent = getTripSeoContent(id, lang);
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			{seoContent && (
 				<TripDetailJsonLd
 					id={String(id)}

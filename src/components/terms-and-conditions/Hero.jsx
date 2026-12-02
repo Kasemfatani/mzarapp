@@ -1,7 +1,10 @@
+import { pick as mzPick } from "@/i18n/locales";
+import { getServerLocale } from "@/lib/localeServer";
 import { FileText } from "lucide-react";
 import Image from "next/image";
 
 export function Hero({ isAr }) {
+	const __loc = getServerLocale();
 	return (
 		<section className="relative overflow-hidden bg-gradient-to-br from-[#0d5940] via-[#116149] to-[#0d5940] py-24 md:py-36">
 			{/* Decorative Pattern */}
@@ -30,14 +33,12 @@ export function Hero({ isAr }) {
 
 				{/* Title */}
 				<h1 className="mb-6 text-5xl text-white md:text-6xl lg:text-7xl">
-					{isAr ? "شروط الاستخدام " : "Terms of Use"}
+					{mzPick(__loc, { ar: "شروط الاستخدام ", en: "Terms of Use", fr: "Conditions d'utilisation", tr: "Kullanım koşulları", ur: "استعمال کی شرائط", ms: "Terma Penggunaan", ru: "Условия использования" })}
 				</h1>
 
 				{/* Subtitle */}
 				<p className="mx-auto max-w-3xl text-2xl leading-relaxed text-white/95 md:text-3xl">
-					{isAr
-						? "باستخدامك منصة مزار، فإنك تقرّ بقراءتك لهذه الشروط وتوافق على الالتزام بها. "
-						: "By using the Mzar platform, you acknowledge that you have read and agree to comply with these Terms of Use. "}
+					{mzPick(__loc, { ar: "باستخدامك منصة مزار، فإنك تقرّ بقراءتك لهذه الشروط وتوافق على الالتزام بها. ", en: "By using the Mzar platform, you acknowledge that you have read and agree to comply with these Terms of Use. ", fr: "En utilisant la plateforme Mzar, vous reconnaissez avoir lu ces conditions d'utilisation et vous engagez à les respecter. ", tr: "Mzar platformunu kullanarak bu Kullanım Koşullarını okuduğunuzu ve bunlara uymayı kabul ettiğinizi beyan edersiniz. ", ur: "مزار پلیٹ فارم استعمال کر کے آپ تسلیم کرتے ہیں کہ آپ نے یہ شرائطِ استعمال پڑھ لی ہیں اور ان کی پابندی پر متفق ہیں۔ ", ms: "Dengan menggunakan platform Mzar, anda mengakui bahawa anda telah membaca dan bersetuju mematuhi Terma Penggunaan ini. ", ru: "Пользуясь платформой Mzar, вы подтверждаете, что прочитали настоящие Условия использования и обязуетесь их соблюдать. " })}
 				</p>
 
 				{/* Last Updated */}

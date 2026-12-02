@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import { getAttributionPayload } from "@/lib/attribution";
 import React, { useEffect, useState } from "react";
 import { TripSummaryCard } from "@/components/book-haram-new/TripSummaryCard";
@@ -28,14 +29,14 @@ const STORAGE_KEY = "bookHaramain.selection";
 
 const getSchema = (lang, max_people_count = 20, min_people_count = 1) => {
 	const requiredDate =
-		lang === "ar" ? "يرجى اختيار تاريخ" : "Please select a date";
+		mzPick(lang, { ar: "يرجى اختيار تاريخ", en: "Please select a date", fr: "Veuillez choisir une date", tr: "Lütfen bir tarih seçin", ur: "براہ کرم تاریخ منتخب کریں", ms: "Sila pilih tarikh", ru: "Выберите дату" });
 	const requiredTime =
-		lang === "ar" ? "يرجى اختيار الوقت" : "Please choose a time";
-	const reqName = lang === "ar" ? "الاسم مطلوب" : "Name is required";
+		mzPick(lang, { ar: "يرجى اختيار الوقت", en: "Please choose a time", fr: "Veuillez choisir un horaire", tr: "Lütfen bir saat seçin", ur: "براہ کرم وقت منتخب کریں", ms: "Sila pilih masa", ru: "Выберите время" });
+	const reqName = mzPick(lang, { ar: "الاسم مطلوب", en: "Name is required", fr: "Le nom est obligatoire", tr: "Ad zorunludur", ur: "نام درج کرنا ضروری ہے", ms: "Nama diperlukan", ru: "Укажите имя" });
 	const reqPhone =
-		lang === "ar" ? "رقم الواتساب مطلوب" : "WhatsApp is required";
+		mzPick(lang, { ar: "رقم الواتساب مطلوب", en: "WhatsApp is required", fr: "Le numéro WhatsApp est obligatoire", tr: "WhatsApp numarası zorunludur", ur: "واٹس ایپ نمبر ضروری ہے", ms: "Nombor WhatsApp diperlukan", ru: "Укажите номер WhatsApp" });
 	const reqNationality =
-		lang === "ar" ? "الجنسية مطلوبة" : "Nationality is required";
+		mzPick(lang, { ar: "الجنسية مطلوبة", en: "Nationality is required", fr: "La nationalité est obligatoire", tr: "Uyruk zorunludur", ur: "قومیت درج کرنا ضروری ہے", ms: "Kewarganegaraan diperlukan", ru: "Укажите гражданство" });
 
 	return z.object({
 		name: z.string().min(1, reqName).max(100),
@@ -226,9 +227,7 @@ export default function BookTourPage({
 
 					if (!res.ok || !json.status) {
 						toast.error(
-							lang === "ar"
-								? "حدث خطأ أثناء إرسال المعلومات"
-								: "Something went wrong sending the info",
+							mzPick(lang, { ar: "حدث خطأ أثناء إرسال المعلومات", en: "Something went wrong sending the info", fr: "Une erreur s'est produite lors de l'envoi des informations", tr: "Bilgiler gönderilirken bir hata oluştu", ur: "معلومات بھیجتے وقت کوئی خرابی پیش آئی", ms: "Berlaku ralat semasa menghantar maklumat", ru: "Не удалось отправить данные" }),
 						);
 						return;
 					}
@@ -378,7 +377,7 @@ export default function BookTourPage({
 					if (!clickpayRes.ok || !clickpayJson?.paymentUrl) {
 						toast.error(
 							clickpayJson?.error ||
-								(lang === "ar" ? "فشل بدء الدفع" : "Failed to start payment"),
+								(mzPick(lang, { ar: "فشل بدء الدفع", en: "Failed to start payment", fr: "Impossible de lancer le paiement", tr: "Ödeme başlatılamadı", ur: "ادائیگی شروع نہیں ہو سکی", ms: "Gagal memulakan pembayaran", ru: "Не удалось начать оплату" })),
 						);
 						return;
 					}
@@ -386,9 +385,7 @@ export default function BookTourPage({
 				} catch (e) {
 					console.error("Booking or ClickPay error", e);
 					toast.error(
-						lang === "ar"
-							? "فشل إرسال المعلومات أو بدء الدفع"
-							: "Failed to send info or start payment",
+						mzPick(lang, { ar: "فشل إرسال المعلومات أو بدء الدفع", en: "Failed to send info or start payment", fr: "Impossible d'envoyer les informations ou de lancer le paiement", tr: "Bilgiler gönderilemedi veya ödeme başlatılamadı", ur: "معلومات بھیجنا یا ادائیگی شروع کرنا ممکن نہیں ہوا", ms: "Gagal menghantar maklumat atau memulakan pembayaran", ru: "Не удалось отправить данные или начать оплату" }),
 					);
 				} finally {
 					setLoading(false); // reset loading if error occurs
@@ -413,7 +410,7 @@ export default function BookTourPage({
 	const people = form.watch("people") || 1;
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			<div className=" bg-[#fafbfc] py-8">
 				<div className="max-w-7xl mx-auto px-4">
 					<div className="flex flex-col-reverse md:flex-row  gap-8 md:gap-12">

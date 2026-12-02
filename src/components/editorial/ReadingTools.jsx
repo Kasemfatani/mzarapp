@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, AArrowDown, AArrowUp, Moon, Sun, Type, RotateCcw } from "lucide-react";
 import { pushDataLayer } from "@/lib/analytics";
@@ -19,6 +21,7 @@ function readScale() {
 
 /** Reading progress bar + back-to-top button (rendered once per article). */
 export function ProgressAndTop({ isAr }) {
+	const __loc = useMzLocale();
 	const bar = useRef(null);
 	const [showTop, setShowTop] = useState(false);
 
@@ -54,7 +57,7 @@ export function ProgressAndTop({ isAr }) {
 				type="button"
 				className={s.toTop}
 				data-show={showTop ? "true" : "false"}
-				aria-label={isAr ? "العودة إلى الأعلى" : "Back to top"}
+				aria-label={mzPick(__loc, { ar: "العودة إلى الأعلى", en: "Back to top", fr: "Haut de page", tr: "Başa dön", ur: "اوپر جائیں", ms: "Kembali ke atas", ru: "Наверх" })}
 				tabIndex={showTop ? 0 : -1}
 				onClick={() => {
 					const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -107,6 +110,7 @@ export function ReadingPrefsScript() {
  * A quick day/night toggle sits next to the settings button.
  */
 export function ReadingControls({ isAr, rootId }) {
+	const __loc = useMzLocale();
 	const [scale, setScale] = useState(1);
 	const [theme, setTheme] = useState("light");
 	const [lh, setLh] = useState("normal");
@@ -167,9 +171,7 @@ export function ReadingControls({ isAr, rootId }) {
 		pickTheme("light");
 	};
 
-	const L = isAr
-		? { tools: "إعدادات القراءة", size: "حجم الخط", smaller: "تصغير الخط", larger: "تكبير الخط", mode: "وضع القراءة", light: "نهاري", warm: "دافئ", dark: "ليلي", spacing: "تباعد الأسطر", tight: "متقارب", normal: "مريح", loose: "واسع", reset: "استعادة الإعدادات", night: "الوضع الليلي", day: "الوضع النهاري" }
-		: { tools: "Reading settings", size: "Text size", smaller: "Smaller text", larger: "Larger text", mode: "Reading mode", light: "Day", warm: "Warm", dark: "Night", spacing: "Line spacing", tight: "Compact", normal: "Comfortable", loose: "Airy", reset: "Reset settings", night: "Night mode", day: "Day mode" };
+	const L = mzPick(__loc, { ar: { tools: "إعدادات القراءة", size: "حجم الخط", smaller: "تصغير الخط", larger: "تكبير الخط", mode: "وضع القراءة", light: "نهاري", warm: "دافئ", dark: "ليلي", spacing: "تباعد الأسطر", tight: "متقارب", normal: "مريح", loose: "واسع", reset: "استعادة الإعدادات", night: "الوضع الليلي", day: "الوضع النهاري" }, en: { tools: "Reading settings", size: "Text size", smaller: "Smaller text", larger: "Larger text", mode: "Reading mode", light: "Day", warm: "Warm", dark: "Night", spacing: "Line spacing", tight: "Compact", normal: "Comfortable", loose: "Airy", reset: "Reset settings", night: "Night mode", day: "Day mode" }, fr: { tools: "Paramètres de lecture", size: "Taille du texte", smaller: "Texte plus petit", larger: "Texte plus grand", mode: "Mode de lecture", light: "Jour", warm: "Chaud", dark: "Nuit", spacing: "Interligne", tight: "Serré", normal: "Confortable", loose: "Aéré", reset: "Réinitialiser", night: "Mode nuit", day: "Mode jour" }, tr: { tools: "Okuma ayarları", size: "Yazı boyutu", smaller: "Daha küçük yazı", larger: "Daha büyük yazı", mode: "Okuma modu", light: "Gündüz", warm: "Sıcak", dark: "Gece", spacing: "Satır aralığı", tight: "Sıkı", normal: "Rahat", loose: "Geniş", reset: "Ayarları sıfırla", night: "Gece modu", day: "Gündüz modu" }, ur: { tools: "پڑھنے کی ترتیبات", size: "متن کا سائز", smaller: "چھوٹا متن", larger: "بڑا متن", mode: "پڑھنے کا موڈ", light: "دن", warm: "گرم", dark: "رات", spacing: "سطروں کا فاصلہ", tight: "کم", normal: "آرام دہ", loose: "کشادہ", reset: "ترتیبات ری سیٹ کریں", night: "نائٹ موڈ", day: "ڈے موڈ" }, ms: { tools: "Tetapan bacaan", size: "Saiz teks", smaller: "Teks lebih kecil", larger: "Teks lebih besar", mode: "Mod bacaan", light: "Siang", warm: "Hangat", dark: "Malam", spacing: "Jarak baris", tight: "Rapat", normal: "Selesa", loose: "Lapang", reset: "Set semula tetapan", night: "Mod malam", day: "Mod siang" }, ru: { tools: "Настройки чтения", size: "Размер текста", smaller: "Меньше", larger: "Больше", mode: "Режим чтения", light: "День", warm: "Тёплый", dark: "Ночь", spacing: "Межстрочный интервал", tight: "Плотный", normal: "Удобный", loose: "Свободный", reset: "Сбросить настройки", night: "Ночной режим", day: "Дневной режим" } });
 
 	return (
 		<div ref={wrap} className={`${s.readWrap} ${s.noPrint}`} role="group" aria-label={L.tools}>

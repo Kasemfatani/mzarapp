@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -7,33 +8,93 @@ export default function InclusionsSection({ lang , data }) {
   
   const isAr = lang === "ar";
 
-  const included = isAr ? [
+  const included = mzPick(lang, { ar: [
     'مرشد سياحي معتمد ومتحدث بلغات متعددة',
     'نقل مريح ومكيف من وإلى الفندق',
     'ضيافة خفيفة ومياه معدنية طوال الرحلة',
     'دخول جميع المواقع والأماكن المقدسة',
     'سماعات لاسلكية للاستماع للمرشد بوضوح',
     'تأمين شامل على المجموعة'
-  ] : [
+  ], en: [
     'Certified multilingual tour guide',
     'Comfortable air-conditioned transport to and from the hotel',
     'Light refreshments and mineral water throughout the trip',
     'Entry to all holy sites and places',
     'Wireless headsets for clear guide listening',
     'Comprehensive group insurance'
-  ];
+  ], fr: [
+    "Guide touristique certifié multilingue",
+    "Transport climatisé confortable depuis et vers l'hôtel",
+    "Rafraîchissements légers et eau minérale tout au long du voyage",
+    "Accès à tous les lieux et sites saints",
+    "Casques sans fil pour bien entendre le guide",
+    "Assurance de groupe complète"
+  ], tr: [
+    "Çok dilli sertifikalı tur rehberi",
+    "Otelden gidiş-dönüş konforlu klimalı ulaşım",
+    "Yolculuk boyunca hafif ikramlar ve maden suyu",
+    "Tüm kutsal mekânlara ve yerlere giriş",
+    "Rehberi net dinlemek için kablosuz kulaklıklar",
+    "Kapsamlı grup sigortası"
+  ], ur: [
+    "کثیر لسانی مصدقہ ٹور گائیڈ",
+    "ہوٹل سے آنے جانے کے لیے آرام دہ ایئر کنڈیشنڈ ٹرانسپورٹ",
+    "پورے سفر میں ہلکی تواضع اور منرل واٹر",
+    "تمام مقدس مقامات تک رسائی",
+    "گائیڈ کو واضح سننے کے لیے وائرلیس ہیڈسیٹس",
+    "جامع گروپ انشورنس"
+  ], ms: [
+    "Pemandu pelancong bertauliah pelbagai bahasa",
+    "Pengangkutan berhawa dingin yang selesa ke dan dari hotel",
+    "Minuman ringan dan air mineral sepanjang perjalanan",
+    "Masuk ke semua tempat dan lokasi suci",
+    "Set kepala tanpa wayar untuk mendengar pemandu dengan jelas",
+    "Insurans kumpulan menyeluruh"
+  ], ru: [
+    "Сертифицированный гид, говорящий на нескольких языках",
+    "Комфортный трансфер с кондиционером от отеля и обратно",
+    "Лёгкие закуски и минеральная вода в пути",
+    "Посещение всех священных мест",
+    "Беспроводные наушники, чтобы хорошо слышать гида",
+    "Полная групповая страховка"
+  ] });
 
-  const notIncluded = isAr ? [
+  const notIncluded = mzPick(lang, { ar: [
     'المشتريات والهدايا الشخصية',
     'وجبات إضافية غير مذكورة',
     'الإقامة الفندقية',
     'تذاكر الطيران'
-  ] : [
+  ], en: [
     'Personal purchases and gifts',
     'Additional meals not mentioned',
     'Hotel accommodation',
     'Air tickets'
-  ];
+  ], fr: [
+    "Achats personnels et cadeaux",
+    "Repas supplémentaires non mentionnés",
+    "Hébergement à l'hôtel",
+    "Billets d'avion"
+  ], tr: [
+    "Kişisel alışveriş ve hediyeler",
+    "Belirtilmeyen ek yemekler",
+    "Otel konaklaması",
+    "Uçak biletleri"
+  ], ur: [
+    "ذاتی خریداری اور تحائف",
+    "اضافی کھانا جو درج نہیں",
+    "ہوٹل میں قیام",
+    "ہوائی ٹکٹ"
+  ], ms: [
+    "Pembelian peribadi dan hadiah",
+    "Makanan tambahan yang tidak dinyatakan",
+    "Penginapan hotel",
+    "Tiket penerbangan"
+  ], ru: [
+    "Личные покупки и подарки",
+    "Дополнительное питание, не указанное в программе",
+    "Проживание в отеле",
+    "Авиабилеты"
+  ] });
 
   return (
     <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
@@ -54,7 +115,7 @@ export default function InclusionsSection({ lang , data }) {
           >
             <CheckCircle2 className="w-7 h-7 text-white" />
           </motion.div>
-          <h3 className="text-[24px] leading-[1.3] text-[#0f3d2e]">{isAr ? "يشمل" : "Included"}</h3>
+          <h3 className="text-[24px] leading-[1.3] text-[#0f3d2e]">{mzPick(lang, { ar: "يشمل", en: "Included", fr: "Inclus", tr: "Dahil", ur: "شامل", ms: "Termasuk", ru: "Включено" })}</h3>
         </div>
 
         {/* List */}
@@ -92,7 +153,7 @@ export default function InclusionsSection({ lang , data }) {
           >
             <XCircle className="w-7 h-7 text-white" />
           </motion.div>
-          <h3 className="text-[24px] leading-[1.3] text-[#0f3d2e]">{isAr ? "لا يشمل" : "Not Included"}</h3>
+          <h3 className="text-[24px] leading-[1.3] text-[#0f3d2e]">{mzPick(lang, { ar: "لا يشمل", en: "Not Included", fr: "Non inclus", tr: "Dahil değil", ur: "شامل نہیں", ms: "Tidak Termasuk", ru: "Не включено" })}</h3>
         </div>
 
         {/* List */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { dirOf as mzDir } from "@/i18n/locales";
 import HeroSection from "./components/HeroSection";
 import GallerySection from "./components/GallerySection";
 import { useCurrentLocale } from "@/lib/useLocale";
@@ -22,7 +23,7 @@ export default function Gallary() {
   // }, []);
 
   return (
-    <main className="min-h-screen flex flex-col items-stretch" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+    <main className="min-h-screen flex flex-col items-stretch" dir={mzDir(language)}>
       <HeroSection />
       <GallerySection />
     </main>

@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Headphones } from "lucide-react";
 import { PhoneInput } from "react-international-phone";
@@ -34,7 +35,7 @@ function getDepartureTimeMeta(time, lang) {
 	const clock = normalized.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
 	const hour = clock ? Number(clock[1]) : null;
 	const isEvening = /evening|afternoon|\bpm\b|مساء|عصر/.test(normalized.toLowerCase()) || (hour !== null && hour >= 12);
-	const period = isEvening ? (isAr ? "مساءً" : "PM") : (isAr ? "صباحًا" : "AM");
+	const period = isEvening ? (mzPick(lang, { ar: "مساءً", en: "PM", fr: "après-midi", tr: "ÖS", ur: "شام", ms: "PTG", ru: "PM" })) : (mzPick(lang, { ar: "صباحًا", en: "AM", fr: "matin", tr: "ÖÖ", ur: "صبح", ms: "PG", ru: "AM" }));
 	let detail = "";
 
 	if (clock) {
@@ -48,7 +49,7 @@ function getDepartureTimeMeta(time, lang) {
 
 	return {
 		departure: isEvening ? "evening" : "morning",
-		title: isEvening ? (isAr ? "الجولة المسائية" : "Evening tour") : (isAr ? "الجولة الصباحية" : "Morning tour"),
+		title: isEvening ? (mzPick(lang, { ar: "الجولة المسائية", en: "Evening tour", fr: "Visite du soir", tr: "Akşam turu", ur: "شام کا دورہ", ms: "Lawatan petang", ru: "Вечерний тур" })) : (mzPick(lang, { ar: "الجولة الصباحية", en: "Morning tour", fr: "Visite du matin", tr: "Sabah turu", ur: "صبح کا دورہ", ms: "Lawatan pagi", ru: "Утренний тур" })),
 		detail: detail || time?.time_label || time?.time_label_en || time?.time_label_ar || "",
 	};
 }
@@ -169,7 +170,7 @@ export default function BusTripBookingCard({
 
 	const applyPromo = async () => {
 		if (!promo.trim()) {
-			setPromoMessage(isAr ? "أدخل كود الخصم أولًا" : "Enter a promo code first.");
+			setPromoMessage(mzPick(lang, { ar: "أدخل كود الخصم أولًا", en: "Enter a promo code first.", fr: "Saisissez d'abord un code promo.", tr: "Önce bir promosyon kodu girin.", ur: "پہلے پرومو کوڈ درج کریں۔", ms: "Masukkan kod promo dahulu.", ru: "Сначала введите промокод." }));
 			setPromoValid(false);
 			return;
 		}
@@ -184,14 +185,14 @@ export default function BusTripBookingCard({
 			});
 			const result = await response.json();
 			if (!response.ok || !result?.status || !result?.data) {
-				throw new Error(result?.message || (isAr ? "رمز الخصم غير صالح" : "Invalid promo code."));
+				throw new Error(result?.message || (mzPick(lang, { ar: "رمز الخصم غير صالح", en: "Invalid promo code.", fr: "Code promo invalide.", tr: "Geçersiz promosyon kodu.", ur: "غلط پرومو کوڈ۔", ms: "Kod promo tidak sah.", ru: "Неверный промокод." })));
 			}
 			const discountPercent = Number(result.data.discount_value || 0);
 			onPromoApplied?.({ code: promo.trim(), discountPercent });
-			setPromoMessage(isAr ? `تم تطبيق الخصم (${discountPercent}٪)` : `Discount applied (${discountPercent}%).`);
+			setPromoMessage(mzPick(lang, { ar: `تم تطبيق الخصم (${discountPercent}٪)`, en: `Discount applied (${discountPercent}%).`, fr: `Réduction appliquée (${discountPercent} %).`, tr: `İndirim uygulandı (%${discountPercent}).`, ur: `رعایت لاگو ہو گئی (${discountPercent}٪)۔`, ms: `Diskaun digunakan (${discountPercent}%).`, ru: `Скидка применена (${discountPercent} %).` }));
 			setPromoValid(true);
 		} catch (error) {
-			setPromoMessage(error.message || (isAr ? "فشل التحقق من الرمز" : "Could not check the promo code."));
+			setPromoMessage(error.message || (mzPick(lang, { ar: "فشل التحقق من الرمز", en: "Could not check the promo code.", fr: "Impossible de vérifier le code promo.", tr: "Promosyon kodu kontrol edilemedi.", ur: "پرومو کوڈ کی جانچ نہیں ہو سکی۔", ms: "Kod promo tidak dapat disemak.", ru: "Не удалось проверить промокод." })));
 			setPromoValid(false);
 			onPromoCleared?.();
 		} finally {
@@ -238,8 +239,8 @@ export default function BusTripBookingCard({
 	const selectedTime = times.find((time) => String(time.id) === String(selectedTimeId));
 	const selectedTimeMeta = selectedTime ? getDepartureTimeMeta(selectedTime, lang) : null;
 	const departureName = selectedTimeMeta?.title || (selectedDeparture === "morning"
-		? (isAr ? "الجولة الصباحية" : "Morning tour")
-		: (isAr ? "الجولة المسائية" : "Evening tour"));
+		? (mzPick(lang, { ar: "الجولة الصباحية", en: "Morning tour", fr: "Visite du matin", tr: "Sabah turu", ur: "صبح کا دورہ", ms: "Lawatan pagi", ru: "Утренний тур" }))
+		: (mzPick(lang, { ar: "الجولة المسائية", en: "Evening tour", fr: "Visite du soir", tr: "Akşam turu", ur: "شام کا دورہ", ms: "Lawatan petang", ru: "Вечерний тур" })));
 	const departureSummary = [departureName, selectedTimeMeta?.detail].filter(Boolean).join(" · ");
 	const noTimes = Boolean(date && times.length === 0);
 	const maxCount = leftSeats !== null && leftSeats !== undefined && Number.isFinite(Number(leftSeats))
@@ -248,24 +249,24 @@ export default function BusTripBookingCard({
 	const payDisabled = loading || promoLoading || noTimes || maxCount < 1 || (typeof leftSeats === "number" && leftSeats < 1);
 
 	return (
-		<div className={styles.card} lang={isAr ? "ar" : "en"} dir={isAr ? "rtl" : "ltr"}>
+		<div className={styles.card} lang={lang} dir={mzDir(lang)}>
 			<div className={styles.cardHeader}>
-				<p className={styles.eyebrow}>{isAr ? "حجز سريع · خطوة واحدة" : "Quick booking · One step"}</p>
-				<h2 id="bus-booking-title">{isAr ? "احجز جولتك بسهولة" : "Book your tour with ease"}</h2>
+				<p className={styles.eyebrow}>{mzPick(lang, { ar: "حجز سريع · خطوة واحدة", en: "Quick booking · One step", fr: "Réservation rapide · Une seule étape", tr: "Hızlı rezervasyon · Tek adım", ur: "فوری بُکنگ · صرف ایک مرحلہ", ms: "Tempahan pantas · Satu langkah", ru: "Быстрое бронирование · один шаг" })}</p>
+				<h2 id="bus-booking-title">{mzPick(lang, { ar: "احجز جولتك بسهولة", en: "Book your tour with ease", fr: "Réservez votre visite facilement", tr: "Turunuzu kolayca rezerve edin", ur: "آسانی سے اپنا دورہ بُک کریں", ms: "Tempah lawatan anda dengan mudah", ru: "Забронируйте экскурсию легко" })}</h2>
 				<div className={styles.unitPrice}>
 					<strong>{price(adultUnitWithTax)}</strong>
-					<span>{isAr ? "للبالغ • شامل الضريبة" : "per adult • tax included"}</span>
+					<span>{mzPick(lang, { ar: "للبالغ • شامل الضريبة", en: "per adult • tax included", fr: "par adulte • taxes incluses", tr: "yetişkin başı • vergi dahil", ur: "فی بالغ • ٹیکس شامل", ms: "seorang dewasa • termasuk cukai", ru: "за взрослого • с налогом" })}</span>
 				</div>
 				<div className={styles.audioNote}>
 					<span aria-hidden="true"><Headphones size={16} strokeWidth={2} /></span>
-					{isAr ? "يشمل إرشادًا سياحيًا صوتيًا بلغتك" : "Includes audio tour guidance in your language"}
+					{mzPick(lang, { ar: "يشمل إرشادًا سياحيًا صوتيًا بلغتك", en: "Includes audio tour guidance in your language", fr: "Guidage audio dans votre langue inclus", tr: "Kendi dilinizde sesli tur rehberliği dahil", ur: "آپ کی زبان میں آڈیو رہنمائی شامل ہے", ms: "Termasuk panduan audio dalam bahasa anda", ru: "Аудиогид на вашем языке включён" })}
 				</div>
 			</div>
 
 			<Form {...form}>
 				<div className={styles.fields}>
 					<label className={styles.field}>
-						<span>{isAr ? "تاريخ الجولة *" : "Tour date *"}</span>
+						<span>{mzPick(lang, { ar: "تاريخ الجولة *", en: "Tour date *", fr: "Date de la visite *", tr: "Tur tarihi *", ur: "دورے کی تاریخ *", ms: "Tarikh lawatan *", ru: "Дата экскурсии *" })}</span>
 						<input
 							id="bus-tour-date"
 							type="date"
@@ -280,7 +281,7 @@ export default function BusTripBookingCard({
 					</label>
 
 					<fieldset className={styles.fieldset} disabled={loading}>
-						<legend>{isAr ? "الجولة *" : "Departure *"}</legend>
+						<legend>{mzPick(lang, { ar: "الجولة *", en: "Departure *", fr: "Départ *", tr: "Hareket *", ur: "روانگی *", ms: "Waktu bertolak *", ru: "Отправление *" })}</legend>
 						<div className={styles.timeOptions + (times.length === 1 ? " " + styles.singleTimeOption : "")}>
 							{times.map((time) => {
 								const active = String(selectedTimeId) === String(time.id);
@@ -311,9 +312,7 @@ export default function BusTripBookingCard({
 							})}
 							{times.length === 0 && (
 								<p className={styles.hint}>
-									{isAr
-									? date ? "لا توجد مواعيد متاحة لهذا التاريخ." : "اختر نقطة التجمع والتاريخ لعرض الأوقات المتاحة."
-									: date ? "No departures are available for this date." : "Choose a meeting point and date to see available times."}
+									{mzPick(lang, { ar: date ? "لا توجد مواعيد متاحة لهذا التاريخ." : "اختر نقطة التجمع والتاريخ لعرض الأوقات المتاحة.", en: date ? "No departures are available for this date." : "Choose a meeting point and date to see available times.", fr: date ? "Aucun départ disponible à cette date." : "Choisissez un point de rendez-vous et une date pour voir les horaires disponibles.", tr: date ? "Bu tarih için uygun hareket yok." : "Uygun saatleri görmek için bir buluşma noktası ve tarih seçin.", ur: date ? "اس تاریخ کے لیے کوئی روانگی دستیاب نہیں۔" : "دستیاب اوقات دیکھنے کے لیے ملاقات کی جگہ اور تاریخ منتخب کریں۔", ms: date ? "Tiada waktu bertolak tersedia untuk tarikh ini." : "Pilih tempat pertemuan dan tarikh untuk melihat masa yang tersedia.", ru: date ? "На эту дату нет отправлений." : "Выберите место встречи и дату, чтобы увидеть время." })}
 								</p>
 							)}
 						</div>
@@ -321,14 +320,14 @@ export default function BusTripBookingCard({
 					</fieldset>
 
 					<label className={styles.field}>
-						<span>{isAr ? "نقطة التجمع *" : "Meeting point *"}</span>
+						<span>{mzPick(lang, { ar: "نقطة التجمع *", en: "Meeting point *", fr: "Point de rendez-vous *", tr: "Buluşma noktası *", ur: "ملاقات کی جگہ *", ms: "Tempat pertemuan *", ru: "Место встречи *" })}</span>
 						<select value={selectedMeetingId} onChange={setMeetingPoint} disabled={loading} required>
-							<option value="" disabled>{isAr ? "اختر نقطة التجمع" : "Choose a meeting point"}</option>
+							<option value="" disabled>{mzPick(lang, { ar: "اختر نقطة التجمع", en: "Choose a meeting point", fr: "Choisissez un point de rendez-vous", tr: "Bir buluşma noktası seçin", ur: "ملاقات کی جگہ منتخب کریں", ms: "Pilih tempat pertemuan", ru: "Выберите место встречи" })}</option>
 							{gatheringPoints.map((point) => <option key={point.id} value={point.id}>{point.name}</option>)}
 						</select>
 						{meetingPoint?.lat && meetingPoint?.lng && (
 							<a className={styles.mapLink} href={`https://www.google.com/maps/search/?api=1&query=${meetingPoint.lat},${meetingPoint.lng}`} target="_blank" rel="noreferrer">
-								{isAr ? "⌖ عرض نقطة التجمع على الخريطة" : "⌖ View meeting point on map"}
+								{mzPick(lang, { ar: "⌖ عرض نقطة التجمع على الخريطة", en: "⌖ View meeting point on map", fr: "⌖ Voir le point de rendez-vous sur la carte", tr: "⌖ Buluşma noktasını haritada gör", ur: "⌖ ملاقات کی جگہ نقشے پر دیکھیں", ms: "⌖ Lihat tempat pertemuan di peta", ru: "⌖ Место встречи на карте" })}
 							</a>
 						)}
 						{errors.meetingPoint && <small className={styles.error}>{errors.meetingPoint.message}</small>}
@@ -336,29 +335,29 @@ export default function BusTripBookingCard({
 
 					<div className={styles.counterField}>
 						<div className={styles.counterHeading}>
-							<strong>{isAr ? "عدد البالغين *" : "Number of adults *"}</strong>
-							{typeof leftSeats === "number" && <span>{isAr ? `المقاعد المتاحة: ${leftSeats}` : `${leftSeats} seats available`}</span>}
+							<strong>{mzPick(lang, { ar: "عدد البالغين *", en: "Number of adults *", fr: "Nombre d'adultes *", tr: "Yetişkin sayısı *", ur: "بالغوں کی تعداد *", ms: "Bilangan dewasa *", ru: "Количество взрослых *" })}</strong>
+							{typeof leftSeats === "number" && <span>{mzPick(lang, { ar: `المقاعد المتاحة: ${leftSeats}`, en: `${leftSeats} seats available`, fr: `${leftSeats} places disponibles`, tr: `${leftSeats} koltuk mevcut`, ur: `${leftSeats} نشستیں دستیاب`, ms: `${leftSeats} tempat tersedia`, ru: `Свободно мест: ${leftSeats}` })}</span>}
 						</div>
 						<div className={styles.counterRow}>
-							<p>{adultGroup?.name || (isAr ? "بالغ، ١٢ سنة فأكثر" : "Adult, 12 years and over")}<small>{price(adultUnitWithTax)} {isAr ? "للشخص" : "per person"}</small></p>
+							<p>{adultGroup?.name || (mzPick(lang, { ar: "بالغ، ١٢ سنة فأكثر", en: "Adult, 12 years and over", fr: "Adulte, 12 ans et plus", tr: "Yetişkin, 12 yaş ve üzeri", ur: "بالغ، 12 سال اور اس سے زائد", ms: "Dewasa, 12 tahun ke atas", ru: "Взрослый, от 12 лет" }))}<small>{price(adultUnitWithTax)} {mzPick(lang, { ar: "للشخص", en: "per person", fr: "par personne", tr: "kişi başı", ur: "فی فرد", ms: "seorang", ru: "с человека" })}</small></p>
 							<div className={styles.counter}>
-								<button type="button" aria-label={isAr ? "تقليل عدد البالغين" : "Fewer adults"} onClick={() => setAdultCount(adultQuantity - 1)} disabled={adultQuantity <= 1 || loading}>−</button>
-								<output aria-live="polite" aria-label={isAr ? "عدد البالغين" : "Number of adults"}>{adultQuantity}</output>
-								<button type="button" aria-label={isAr ? "زيادة عدد البالغين" : "More adults"} onClick={() => setAdultCount(adultQuantity + 1)} disabled={adultQuantity >= maxCount || loading}>+</button>
+								<button type="button" aria-label={mzPick(lang, { ar: "تقليل عدد البالغين", en: "Fewer adults", fr: "Moins d'adultes", tr: "Daha az yetişkin", ur: "کم بالغ", ms: "Kurangkan dewasa", ru: "Меньше взрослых" })} onClick={() => setAdultCount(adultQuantity - 1)} disabled={adultQuantity <= 1 || loading}>−</button>
+								<output aria-live="polite" aria-label={mzPick(lang, { ar: "عدد البالغين", en: "Number of adults", fr: "Nombre d'adultes", tr: "Yetişkin sayısı", ur: "بالغوں کی تعداد", ms: "Bilangan dewasa", ru: "Количество взрослых" })}>{adultQuantity}</output>
+								<button type="button" aria-label={mzPick(lang, { ar: "زيادة عدد البالغين", en: "More adults", fr: "Plus d'adultes", tr: "Daha fazla yetişkin", ur: "زیادہ بالغ", ms: "Tambah dewasa", ru: "Больше взрослых" })} onClick={() => setAdultCount(adultQuantity + 1)} disabled={adultQuantity >= maxCount || loading}>+</button>
 							</div>
 						</div>
-						<p className={styles.childrenNote}>{isAr ? "الأطفال دون ١٢ سنة مجانًا. أدخل عدد البالغين فقط." : "Children under 12 go free. Count adults only."}</p>
+						<p className={styles.childrenNote}>{mzPick(lang, { ar: "الأطفال دون ١٢ سنة مجانًا. أدخل عدد البالغين فقط.", en: "Children under 12 go free. Count adults only.", fr: "Gratuit pour les enfants de moins de 12 ans. Ne comptez que les adultes.", tr: "12 yaş altı çocuklar ücretsizdir. Yalnızca yetişkinleri sayın.", ur: "12 سال سے کم عمر بچے مفت ہیں۔ صرف بالغوں کی تعداد لکھیں۔", ms: "Kanak-kanak bawah 12 tahun percuma. Kira dewasa sahaja.", ru: "Дети до 12 лет — бесплатно. Укажите только взрослых." })}</p>
 						{errors.group_age_counts && <small className={styles.error}>{errors.group_age_counts.message}</small>}
 					</div>
 
 					<label className={styles.field}>
-						<span>{isAr ? "الاسم الكامل *" : "Full name *"}</span>
-						<input {...form.register("name")} autoComplete="name" type="text" maxLength={100} placeholder={isAr ? "اسم صاحب الحجز" : "Booking holder’s name"} disabled={loading} required />
+						<span>{mzPick(lang, { ar: "الاسم الكامل *", en: "Full name *", fr: "Nom complet *", tr: "Ad soyad *", ur: "پورا نام *", ms: "Nama penuh *", ru: "Полное имя *" })}</span>
+						<input {...form.register("name")} autoComplete="name" type="text" maxLength={100} placeholder={mzPick(lang, { ar: "اسم صاحب الحجز", en: "Booking holder’s name", fr: "Nom du titulaire de la réservation", tr: "Rezervasyon sahibinin adı", ur: "بُکنگ کرنے والے کا نام", ms: "Nama pemegang tempahan", ru: "Имя на бронирование" })} disabled={loading} required />
 						{errors.name && <small className={styles.error}>{errors.name.message}</small>}
 					</label>
 
 					<label className={styles.field}>
-						<span>{isAr ? "رقم الواتساب *" : "WhatsApp number *"}</span>
+						<span>{mzPick(lang, { ar: "رقم الواتساب *", en: "WhatsApp number *", fr: "Numéro WhatsApp *", tr: "WhatsApp numarası *", ur: "واٹس ایپ نمبر *", ms: "Nombor WhatsApp *", ru: "Номер WhatsApp *" })}</span>
 						<div className={styles.phoneInput} dir="ltr">
 							<PhoneInput
 								defaultCountry={countryCode ? countryCode.toLowerCase() : "sa"}
@@ -386,7 +385,7 @@ export default function BusTripBookingCard({
 
 					<div className={styles.promoField}>
 						<label className={styles.promoLabel} htmlFor="bus-promo-code">
-							{isAr ? "البرومو كود (اختياري)" : "Promo code (optional)"}
+							{mzPick(lang, { ar: "البرومو كود (اختياري)", en: "Promo code (optional)", fr: "Code promo (facultatif)", tr: "Promosyon kodu (isteğe bağlı)", ur: "پرومو کوڈ (اختیاری)", ms: "Kod promo (pilihan)", ru: "Промокод (необязательно)" })}
 						</label>
 						<div className={styles.promoRow}>
 							<input
@@ -396,15 +395,15 @@ export default function BusTripBookingCard({
 									setPromo(event.target.value);
 									invalidatePromo();
 								}}
-								placeholder={isAr ? "أدخل كود الخصم" : "Enter promo code"}
+								placeholder={mzPick(lang, { ar: "أدخل كود الخصم", en: "Enter promo code", fr: "Saisissez le code promo", tr: "Promosyon kodunu girin", ur: "پرومو کوڈ درج کریں", ms: "Masukkan kod promo", ru: "Введите промокод" })}
 								disabled={loading || promoLoading}
 							/>
 							<button type="button" onClick={applyPromo} disabled={loading || promoLoading || !promo.trim()}>
-								{promoLoading ? "…" : isAr ? "تطبيق" : "Apply"}
+								{promoLoading ? "…" : mzPick(lang, { ar: "تطبيق", en: "Apply", fr: "Appliquer", tr: "Uygula", ur: "لاگو کریں", ms: "Guna", ru: "Применить" })}
 							</button>
 						</div>
 						{promoMessage && <p className={promoValid ? styles.successText : styles.error}>{promoMessage}</p>}
-						{promoDiscountPercent > 0 && <span className={styles.promoApplied}>{isAr ? `تم تطبيق خصم ${promoDiscountPercent}٪` : `${promoDiscountPercent}% discount applied`}</span>}
+						{promoDiscountPercent > 0 && <span className={styles.promoApplied}>{mzPick(lang, { ar: `تم تطبيق خصم ${promoDiscountPercent}٪`, en: `${promoDiscountPercent}% discount applied`, fr: `Réduction de ${promoDiscountPercent} % appliquée`, tr: `%${promoDiscountPercent} indirim uygulandı`, ur: `${promoDiscountPercent}٪ رعایت لاگو ہو گئی`, ms: `Diskaun ${promoDiscountPercent}% digunakan`, ru: `Скидка ${promoDiscountPercent} % применена` })}</span>}
 					</div>
 
 					<BusTripPriceSummary
@@ -425,17 +424,17 @@ export default function BusTripBookingCard({
 
 					<button className={styles.bookingSubmit} type="button" onClick={onSubmitBooking} disabled={payDisabled}>
 						{loading
-							? (isAr ? "جارٍ المعالجة…" : "Processing…")
+							? (mzPick(lang, { ar: "جارٍ المعالجة…", en: "Processing…", fr: "Traitement en cours…", tr: "İşleniyor…", ur: "کارروائی جاری ہے…", ms: "Sedang diproses…", ru: "Обработка…" }))
 							: paymentMethod === "online"
-								? (isAr ? "ادفع أونلاين وأكّد الحجز ←" : "Pay online & confirm →")
-								: (isAr ? "تأكيد الحجز والدفع نقدًا ←" : "Confirm & pay in cash →")}
+								? (mzPick(lang, { ar: "ادفع أونلاين وأكّد الحجز ←", en: "Pay online & confirm →", fr: "Payer en ligne et confirmer →", tr: "Çevrimiçi öde ve onayla →", ur: "آن لائن ادائیگی کریں اور تصدیق کریں ←", ms: "Bayar dalam talian & sahkan →", ru: "Оплатить онлайн и подтвердить →" }))
+								: (mzPick(lang, { ar: "تأكيد الحجز والدفع نقدًا ←", en: "Confirm & pay in cash →", fr: "Confirmer et payer en espèces →", tr: "Onayla ve nakit öde →", ur: "تصدیق کریں اور نقد ادا کریں ←", ms: "Sahkan & bayar tunai →", ru: "Подтвердить и оплатить наличными →" }))}
 					</button>
-					<p className={styles.trustNote}>{isAr ? "لن يتم خصم أي مبلغ حتى تأكيد الحجز نهائيًا" : "No amount will be deducted until the booking is fully confirmed."}</p>
+					<p className={styles.trustNote}>{mzPick(lang, { ar: "لن يتم خصم أي مبلغ حتى تأكيد الحجز نهائيًا", en: "No amount will be deducted until the booking is fully confirmed.", fr: "Aucun montant ne sera débité avant la confirmation complète de la réservation.", tr: "Rezervasyon tamamen onaylanana kadar hiçbir tutar tahsil edilmez.", ur: "بُکنگ مکمل طور پر کنفرم ہونے تک کوئی رقم نہیں کاٹی جائے گی۔", ms: "Tiada jumlah akan ditolak sehingga tempahan disahkan sepenuhnya.", ru: "Деньги не списываются до полного подтверждения бронирования." })}</p>
 					<p className={styles.terms}>
-						{isAr ? "بالتأكيد توافق على " : "By confirming, you agree to our "}
-						<a href={"/" + lang + "/terms-and-conditions"}>{isAr ? "شروط الحجز" : "booking terms"}</a>
-						{isAr ? " و" : " and "}
-						<a href={"/" + lang + "/cancellation-policy"}>{isAr ? "سياسة الإلغاء" : "cancellation policy"}</a>.
+						{mzPick(lang, { ar: "بالتأكيد توافق على ", en: "By confirming, you agree to our ", fr: "En confirmant, vous acceptez nos ", tr: "Onaylayarak şunları kabul edersiniz: ", ur: "تصدیق کر کے آپ ہماری ", ms: "Dengan mengesahkan, anda bersetuju dengan ", ru: "Подтверждая, вы соглашаетесь с " })}
+						<a href={"/" + lang + "/terms-and-conditions"}>{mzPick(lang, { ar: "شروط الحجز", en: "booking terms", fr: "conditions de réservation", tr: "rezervasyon koşulları", ur: "بُکنگ کی شرائط", ms: "terma tempahan", ru: "условиями бронирования" })}</a>
+						{mzPick(lang, { ar: " و", en: " and ", fr: " et la ", tr: " ve ", ur: " اور ", ms: " dan ", ru: " и " })}
+						<a href={"/" + lang + "/cancellation-policy"}>{mzPick(lang, { ar: "سياسة الإلغاء", en: "cancellation policy", fr: "politique d'annulation", tr: "iptal politikası", ur: "منسوخی کی پالیسی", ms: "polisi pembatalan", ru: "правилами отмены" })}</a>.
 					</p>
 				</div>
 			</Form>
