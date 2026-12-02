@@ -772,3 +772,9 @@
 	color: var(--x-green);
 	font-weight: 500;
 }
+
+@media (min-width: 640px) {
+	.placeNoImg {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -279,10 +279,12 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 									{locations.map((l) => {
 										const slug = placeSlug.get(Number(l.id));
 										return (
-											<li key={l.id || l.name} className={s.place}>
-												<div className={s.placeImg}>
-													{l.image ? <Image src={l.image} alt={cleanLine(l.name)} fill sizes="(min-width: 700px) 200px, 100vw" style={{ objectFit: "cover" }} loading="lazy" /> : null}
-												</div>
+											<li key={l.id || l.name} className={`${s.place} ${l.image ? "" : s.placeNoImg}`}>
+												{l.image ? (
+													<div className={s.placeImg}>
+														<Image src={l.image} alt={cleanLine(l.name)} fill sizes="(min-width: 700px) 200px, 100vw" style={{ objectFit: "cover" }} loading="lazy" />
+													</div>
+												) : null}
 												<div>
 													<h3>{cleanLine(l.name)}</h3>
 													{l.description ? <p>{cleanLine(l.description)}</p> : null}
