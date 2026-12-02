@@ -1,3 +1,4 @@
+import { decodeDeep } from "@/lib/text";
 import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import PageWrapper from "./PageWrapper";
@@ -20,7 +21,7 @@ const getData = cache(async (lang, qs) => {
 
 	if (!res.ok) return null;
 	const json = await res.json();
-	return json?.data || null;
+	return decodeDeep(json?.data || null);
 });
 
 function determineLang() {

@@ -16,7 +16,7 @@ import {
 
 export default function AudioGuideSection({ lang = "ar" }) {
   const isAr = lang === "ar";
-  const [selectedLanguage, setSelectedLanguage] = useState("ar");
+  const [selectedLanguage, setSelectedLanguage] = useState(["ar","en","fr","tr","ur","ms","ru"].includes(lang) ? lang : "ar");
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(30); // 30 seconds demo default

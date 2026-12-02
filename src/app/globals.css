@@ -882,12 +882,17 @@ html[data-mz-theme="dark"] header .bg-white.shadow-md :where(a, button, span):no
 	unicode-range: U+0600-06FF, U+200C-200F, U+FD3E-FD3F, U+FDF2, U+FDFA-FDFB, U+FDFD;
 }
 html[lang="ur"] body,
-html[lang="ur"] body :where(*:not(i):not(svg):not(svg *):not(code):not(pre):not([class*="fa-"]):not([data-font="quran"])) {
+html[lang="ur"] body :where(*:not(i):not(svg):not(svg *):not(code):not(pre):not([class*="fa-"]):not([data-font="quran"]):not([lang="ar"]):not([lang="ar"] *)) {
 	font-family: "Mzar Urdu", var(--font-readex), "ReadexPro", system-ui, sans-serif !important;
 }
 html[lang="ur"] body {
 	line-height: 2;
 }
+/* Nastaliq reads small at the same size as Naskh; enlarge Urdu text a little. */
+html[lang="ur"] {
+	font-size: 110%;
+}
+
 html[lang="ur"] :is(h1, h2, h3, h4, h5, h6) {
 	line-height: 1.75 !important;
 }

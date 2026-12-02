@@ -1,5 +1,6 @@
 import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { headers } from "next/headers";
+import { decodeDeep } from "@/lib/text";
 import HomeHero from "@/components/site/HomeHero";
 import FeaturedToursSection from "@/components/new-home/FeaturedToursSection";
 import AudioGuideSection from "@/components/new-home/AudioGuideSection";
@@ -81,7 +82,7 @@ export default async function TourPage() {
 
 	if (!toursRes || !toursRes.ok) return null;
 	const toursJson = await toursRes.json();
-	const topData = toursJson?.data || null;
+	const topData = decodeDeep(toursJson?.data || null);
 
 	if (!topData) notFound();
 

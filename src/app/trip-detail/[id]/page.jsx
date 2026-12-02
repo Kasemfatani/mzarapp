@@ -1,4 +1,5 @@
 import { LOCALES as MZ_LOCALES } from "@/i18n/locales";
+import { decodeDeep } from "@/lib/text";
 import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -49,7 +50,7 @@ const getData = cache(async (id, lang) => {
 
 	if (!res.ok) return null;
 	const json = await res.json();
-	return json?.data || null;
+	return decodeDeep(json?.data || null);
 });
 
 const getBusBookingData = cache(async (lang) => {
@@ -366,7 +367,7 @@ async function getRelatedExperiences(lang, data) {
 		const res = await fetch(`${API_BASE_URL_NEW}/landing/packages/list`, { headers: { lang }, next: { revalidate: 600 } });
 		if (!res.ok) return [];
 		const json = await res.json();
-		const all = Array.isArray(json?.data) ? json.data : [];
+		const all = Array.isArray(json?.data) ? decodeDeep(json.data) : [];
 		return all
 			.filter((p) => p && p.id !== data.id && Number(p.is_available) === 1)
 			.sort((x, y) => (y.type === data.type) - (x.type === data.type) || (y.city_id === data.city_id) - (x.city_id === data.city_id))
