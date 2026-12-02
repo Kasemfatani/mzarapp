@@ -25,7 +25,7 @@ function getItinerary(id, lang) {
 	}));
 }
 
-function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
+export function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
 	if (id === "88") return getHaramTripFaqItems({ lang, bookingData, schedule });
 	if (id === "96") {
 		return busTripCopy[lang].faqs
