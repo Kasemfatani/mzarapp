@@ -723,3 +723,7 @@
 		transition: none;
 	}
 }
+
+/* Hide the browser's own clear button; the explorer has its own. */
+.explorer input[type="search"]::-webkit-search-cancel-button,
+.explorer input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
