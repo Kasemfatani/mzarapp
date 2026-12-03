@@ -233,6 +233,15 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		const canPick = bookingOpen && o.enabled;
 		const next = isShared ? sessions.find((x) => x.bookable) : null;
 		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : c.privatePoints(o.lead_hours);
+		// Once one option is chosen, the other folds into a compact row (switching stays one tap away).
+		if (mode && !active && canPick) {
+			return (
+				<button type="button" key={m} className={s.optionCompact} onClick={() => choose(m)}>
+					<span>{isShared ? c.sharedTitle : c.privateTitle}</span>
+					<strong>{money(o.price)} <small>{isShared ? c.perPerson : c.perGroup(o.max_people).split(/[,،]/)[0]}</small></strong>
+				</button>
+			);
+		}
 		return (
 			<div key={m} className={`${s.option} ${active ? s.optionActive : ""} ${!canPick ? s.optionDisabled : ""}`}>
 				<div className={s.optionHead}>
