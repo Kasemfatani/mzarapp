@@ -71,7 +71,7 @@ export function haramainOffers(offer, lang, url) {
 			price: Number(o.price),
 			priceCurrency: "SAR",
 			availability,
-			description,
+			...(offer.booking_enabled ? { description } : {}),
 			seller,
 			priceSpecification: [
 				{ "@type": "UnitPriceSpecification", price: Number(o.price), priceCurrency: "SAR", unitText: unit(o.price_unit), valueAddedTaxIncluded: true },
