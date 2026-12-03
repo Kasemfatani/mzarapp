@@ -233,6 +233,19 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		const canPick = bookingOpen && o.enabled;
 		const next = isShared ? sessions.find((x) => x.bookable) : null;
 		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : c.privatePoints(o.lead_hours);
+		// Booking closed (e.g. Prophet's Mosque for now): show the price only, no schedule or rules.
+		if (!bookingOpen) {
+			return (
+				<div key={m} className={`${s.option} ${s.optionDisabled}`}>
+					<div className={s.priceRow}>
+						<strong className={s.price}>{money(o.price)}</strong>
+						{o.price_original > o.price && <del>{money(o.price_original)}</del>}
+						{o.savings_percent > 0 && <span className={s.save}>{c.save(o.savings_percent)}</span>}
+					</div>
+					<p className={s.unit}>{isShared ? c.perPerson : c.perGroup(o.max_people)} {usdHint(o.price)}</p>
+				</div>
+			);
+		}
 		// Once one option is chosen, the other folds into a compact row (switching stays one tap away).
 		if (mode && !active && canPick) {
 			return (
@@ -270,7 +283,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		<section id="booking" className={s.wrap} dir={dirOf(lang)} aria-labelledby="haramain-booking-title">
 			<div className={s.card}>
 				<div className={s.head}>
-					<h2 id="haramain-booking-title">{c.chooseTitle}</h2>
+					<h2 id="haramain-booking-title">{bookingOpen || !offer ? c.chooseTitle : tourName || c.chooseTitle}</h2>
 					<p>{c.vat}</p>
 				</div>
 
