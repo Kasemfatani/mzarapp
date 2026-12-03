@@ -1,8 +1,14 @@
-import { API_BASE_URL_NEW } from "@/lib/apiConfig";
+import { API_BASE_URL_NEW, API_BETA_URL } from "@/lib/apiConfig";
 import { intlFor } from "@/i18n/locales";
 
-/** Haramain tours API. NEXT_PUBLIC_HARAMAIN_API_BASE lets a preview point at a test backend. */
-export const HARAMAIN_API = (process.env.NEXT_PUBLIC_HARAMAIN_API_BASE || API_BASE_URL_NEW).replace(/\/+$/, "");
+/**
+ * Haramain tours API. Vercel previews use the beta backend (test database); production uses the
+ * live backend. NEXT_PUBLIC_HARAMAIN_API_BASE overrides both.
+ */
+export const HARAMAIN_API = (
+	process.env.NEXT_PUBLIC_HARAMAIN_API_BASE ||
+	(process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" ? API_BETA_URL : API_BASE_URL_NEW)
+).replace(/\/+$/, "");
 
 export const HARAMAIN_PACKAGES = { grandMosque: 88, prophetsMosque: 87 };
 
