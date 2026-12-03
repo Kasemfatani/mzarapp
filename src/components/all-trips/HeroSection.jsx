@@ -31,6 +31,7 @@ export default function HeroSection({ lang, totalResults }) {
 			<div className="absolute inset-0">
 				<Image
 					src="/all-trips/makkah-mountains-view.webp"
+					style={{ objectPosition: "50% 32%" }}
 					alt={mzPick(lang, { ar: "إطلالة على مكة المكرمة وبرج الساعة من أعالي جبالها", en: "View of Makkah and the Clock Tower from its mountains", fr: "Vue sur La Mecque et la tour de l'Horloge depuis ses montagnes", tr: "Dağlardan Mekke ve Saat Kulesi manzarası", ur: "پہاڑوں سے مکہ مکرمہ اور کلاک ٹاور کا منظر", ms: "Pemandangan Makkah dan Menara Jam dari pergunungannya", ru: "Вид на Мекку и Часовую башню с окрестных гор" })}
 					className="object-cover"
 					fill
