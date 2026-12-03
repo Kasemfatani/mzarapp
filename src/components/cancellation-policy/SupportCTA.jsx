@@ -1,6 +1,9 @@
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { MessageCircle, HelpCircle } from 'lucide-react';
 
 export default function SupportCTA({ isAr }) {
+	const __loc = useMzLocale();
 
   return (
     <section className="bg-gradient-to-br from-[#0d5940] to-[#116149] py-20 md:py-32" >
@@ -12,21 +15,21 @@ export default function SupportCTA({ isAr }) {
         </div>
 
         <h2 className="mb-6 text-4xl text-white md:text-5xl">
-          {isAr ? "هل تحتاج مساعدة في الحجز أو الإلغاء؟ " : "Need help with booking or cancellation?"}
+          {mzPick(__loc, { ar: "هل تحتاج مساعدة في الحجز أو الإلغاء؟ ", en: "Need help with booking or cancellation?", fr: "Besoin d'aide pour une réservation ou une annulation ?", tr: "Rezervasyon veya iptal için yardıma mı ihtiyacınız var?", ur: "بُکنگ یا منسوخی میں مدد چاہیے؟", ms: "Perlukan bantuan dengan tempahan atau pembatalan?", ru: "Нужна помощь с бронированием или отменой?" })}
         </h2>
 
         <p className="mb-12 text-2xl leading-relaxed text-white/90">
-          {isAr ? "فريقنا جاهز لمساعدتك في أي وقت" : "Our team is here to help 24/7 "}
+          {mzPick(__loc, { ar: "فريقنا جاهز لمساعدتك في أي وقت", en: "Our team is here to help 24/7 ", fr: "Notre équipe est là pour vous aider 24 h/24, 7 j/7 ", tr: "Ekibimiz 7/24 yardıma hazır ", ur: "ہماری ٹیم 24/7 مدد کے لیے موجود ہے ", ms: "Pasukan kami sedia membantu 24/7 ", ru: "Наша команда на связи круглосуточно " })}
         </p>
 
         <div className="flex flex-col justify-center gap-5 sm:flex-row">
           <a  href="/contact-us#contact-us-form" className="group flex items-center justify-center gap-3 rounded-full bg-white px-10 py-5 text-xl text-[#0d5940] transition-all duration-300 hover:bg-[#c9a961] hover:text-white hover:shadow-2xl">
-            <span>{isAr ? "تواصل مع الدعم" : "Contact Support"}</span>
+            <span>{mzPick(__loc, { ar: "تواصل مع الدعم", en: "Contact Support", fr: "Contacter l'assistance", tr: "Destekle iletişime geç", ur: "سپورٹ سے رابطہ کریں", ms: "Hubungi Sokongan", ru: "Связаться с поддержкой" })}</span>
             <MessageCircle className="h-6 w-6 transition-transform group-hover:scale-110" />
           </a>
 
           <a href="/faq" className="flex items-center justify-center gap-3 rounded-full border-2 border-white bg-transparent px-10 py-5 text-xl text-white transition-all duration-300 hover:bg-white hover:text-[#0d5940] hover:shadow-2xl">
-            <span>{isAr ? "الأسئلة الشائعة" : "FAQ"}</span>
+            <span>{mzPick(__loc, { ar: "الأسئلة الشائعة", en: "FAQ", fr: "FAQ", tr: "SSS", ur: "عام سوالات", ms: "Soalan Lazim", ru: "Вопросы и ответы" })}</span>
             <HelpCircle className="h-6 w-6" />
           </a>
         </div>

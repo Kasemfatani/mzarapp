@@ -1,3 +1,4 @@
+import { intlFor as mzIntl } from "@/i18n/locales";
 // Content helpers for the editorial article template (server-side, no React).
 
 const SOURCES_RE = /^\s*(sources|references|المصادر|المراجع|مصادر|مراجع)\b/i;
@@ -132,7 +133,7 @@ export function formatDate(iso, lang) {
 	if (!iso) return "";
 	const d = new Date(iso);
 	if (Number.isNaN(d.getTime())) return "";
-	return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {
+	return new Intl.DateTimeFormat(mzIntl(lang, "ar-SA-u-ca-gregory-nu-latn", "en-GB"), {
 		day: "numeric",
 		month: "long",
 		year: "numeric",
@@ -143,7 +144,7 @@ export function formatDate(iso, lang) {
 export function formatCount(n, lang) {
 	const v = Number(n);
 	if (!Number.isFinite(v) || v <= 0) return "";
-	return new Intl.NumberFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en", {
+	return new Intl.NumberFormat(mzIntl(lang, "ar-SA-u-nu-latn", "en"), {
 		notation: "compact",
 		maximumFractionDigits: 1,
 	}).format(v);

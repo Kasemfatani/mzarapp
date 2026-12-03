@@ -1,3 +1,4 @@
+import { pick as mzPick } from "@/i18n/locales";
 export const DEFAULT_WHATSAPP_NUMBER = "966580121025";
 
 /**
@@ -26,32 +27,44 @@ export function getBookingWhatsAppUrl({
 
   if (numId === 88) {
     // 1. Book Haram (Al-Haram Grand Mosque Tour)
-    message = isAr
-      ? "السلام عليكم، أرغب بحجز جولة المسجد الحرام الإثرائية"
-      : "Hello, I would like to book the Grand Mosque Tour";
+    message = mzPick(lang, { ar: "السلام عليكم، أرغب بحجز جولة المسجد الحرام الإثرائية", en: "Hello, I would like to book the Grand Mosque Tour", fr: "Bonjour, je souhaite réserver la visite de la Grande Mosquée", tr: "Merhaba, Mescid-i Haram turunu rezerve etmek istiyorum", ur: "السلام علیکم، میں مسجد الحرام کا دورہ بُک کرنا چاہتا ہوں", ms: "Assalamualaikum, saya ingin menempah Lawatan Masjidil Haram", ru: "Здравствуйте, хочу забронировать экскурсию по Заповедной мечети" });
   } else if (numId === 87) {
     // 2. Book Madinah (Al-Masjid An-Nabawi Tour)
-    message = isAr
-      ? "السلام عليكم، أرغب بحجز جولة المسجد النبوي الإثرائية"
-      : "Hello, I would like to book the Prophet's Mosque Tour";
+    message = mzPick(lang, { ar: "السلام عليكم، أرغب بحجز جولة المسجد النبوي الإثرائية", en: "Hello, I would like to book the Prophet's Mosque Tour", fr: "Bonjour, je souhaite réserver la visite de la Mosquée du Prophète", tr: "Merhaba, Mescid-i Nebevî turunu rezerve etmek istiyorum", ur: "السلام علیکم، میں مسجد نبوی کا دورہ بُک کرنا چاہتا ہوں", ms: "Assalamualaikum, saya ingin menempah Lawatan Masjid Nabawi", ru: "Здравствуйте, хочу забронировать экскурсию по Мечети Пророка" });
   } else if (type === 3 || String(type) === "3") {
     // 3. Book Tour (/book-tour/{id})
-    message = isAr
-      ? cleanName
+    message = mzPick(lang, { ar: cleanName
         ? `السلام عليكم، أرغب بحجز جولة ${cleanName}`
-        : "السلام عليكم، أرغب بحجز جولة سياحية"
-      : cleanName
+        : "السلام عليكم، أرغب بحجز جولة سياحية", en: cleanName
       ? `Hello, I would like to book the ${cleanName} tour`
-      : "Hello, I would like to book a tour";
+      : "Hello, I would like to book a tour", fr: cleanName
+      ? `Bonjour, je souhaite réserver la visite ${cleanName}`
+      : "Bonjour, je souhaite réserver une visite", tr: cleanName
+      ? `Merhaba, ${cleanName} turunu rezerve etmek istiyorum`
+      : "Merhaba, bir tur rezerve etmek istiyorum", ur: cleanName
+      ? `السلام علیکم، میں ${cleanName} کا دورہ بُک کرنا چاہتا ہوں`
+      : "السلام علیکم، میں ایک دورہ بُک کرنا چاہتا ہوں", ms: cleanName
+      ? `Assalamualaikum, saya ingin menempah lawatan ${cleanName}`
+      : "Assalamualaikum, saya ingin menempah lawatan", ru: cleanName
+      ? `Здравствуйте, хочу забронировать тур «${cleanName}»`
+      : "Здравствуйте, хочу забронировать экскурсию" });
   } else {
     // 4. Book Path (/book-path/{id})
-    message = isAr
-      ? cleanName
+    message = mzPick(lang, { ar: cleanName
         ? `السلام عليكم، أرغب بحجز مسار ${cleanName}`
-        : "السلام عليكم، أرغب بحجز مسار إثرائي"
-      : cleanName
+        : "السلام عليكم، أرغب بحجز مسار إثرائي", en: cleanName
       ? `Hello, I would like to book the ${cleanName} trail`
-      : "Hello, I would like to book a trail experience";
+      : "Hello, I would like to book a trail experience", fr: cleanName
+      ? `Bonjour, je souhaite réserver le parcours ${cleanName}`
+      : "Bonjour, je souhaite réserver un parcours", tr: cleanName
+      ? `Merhaba, ${cleanName} rotasını rezerve etmek istiyorum`
+      : "Merhaba, bir rota deneyimi rezerve etmek istiyorum", ur: cleanName
+      ? `السلام علیکم، میں ${cleanName} کا راستہ بُک کرنا چاہتا ہوں`
+      : "السلام علیکم، میں ایک راستے کا تجربہ بُک کرنا چاہتا ہوں", ms: cleanName
+      ? `Assalamualaikum, saya ingin menempah laluan ${cleanName}`
+      : "Assalamualaikum, saya ingin menempah pengalaman laluan", ru: cleanName
+      ? `Здравствуйте, хочу забронировать маршрут «${cleanName}»`
+      : "Здравствуйте, хочу забронировать маршрут" });
   }
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;

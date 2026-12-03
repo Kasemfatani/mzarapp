@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { useEffect } from "react";
 import {
 	Calendar,
@@ -57,16 +58,16 @@ export function BookingForm({
 				<div className="flex flex-col md:flex-row items-center justify-between w-full gap-2">
 					<div className="flex flex-col">
 						<h3 className="text-[#3c6652] text-[30px] tracking-[-0.45px]">
-							{isAr ? "اختر موعد رحلتك" : "Choose Your Trip Date"}{" "}
+							{mzPick(lang, { ar: "اختر موعد رحلتك", en: "Choose Your Trip Date", fr: "Choisissez la date de votre voyage", tr: "Gezi tarihinizi seçin", ur: "اپنے سفر کی تاریخ منتخب کریں", ms: "Pilih Tarikh Perjalanan", ru: "Выберите дату поездки" })}{" "}
 							 
 							<span className="ms-2 rounded-full bg-[#fdf0ec] text-[#aa0d07] text-base px-3 py-1">
-								{isAr ? `للرجال فقط` : `Only For Men`}
+								{mzPick(lang, { ar: `للرجال فقط`, en: `Only For Men`, fr: `Réservé aux hommes`, tr: `Yalnızca erkekler için`, ur: `صرف مردوں کے لیے`, ms: `Untuk Lelaki Sahaja`, ru: `Только для мужчин` })}
 							</span>
 						</h3>
-						<p className="text-[#4a5565]" >{isAr ? "حدد التاريخ والوقت المناسب لك" : "Select the date and time that suits you"}</p>
+						<p className="text-[#4a5565]" >{mzPick(lang, { ar: "حدد التاريخ والوقت المناسب لك", en: "Select the date and time that suits you", fr: "Choisissez la date et l'heure qui vous conviennent", tr: "Size uygun tarih ve saati seçin", ur: "اپنی سہولت کی تاریخ اور وقت منتخب کریں", ms: "Pilih tarikh dan masa yang sesuai untuk anda", ru: "Выберите удобные дату и время" })}</p>
 					</div>
 					<div className="bg-[rgba(231,211,175,0.2)] border-[0.8px] border-[#e7d3af] rounded-full px-2 py-2">
-						<p className="text-[#867957]">{isAr ? "خطوة 2 من  2" : "Step 2 of 2"}</p>
+						<p className="text-[#867957]">{mzPick(lang, { ar: "خطوة 2 من  2", en: "Step 2 of 2", fr: "Étape 2 sur 2", tr: "Adım 2 / 2", ur: "مرحلہ 2 از 2", ms: "Langkah 2 daripada 2", ru: "Шаг 2 из 2" })}</p>
 					</div>
 				</div>
 
@@ -77,7 +78,7 @@ export function BookingForm({
 							lang={lang}
 							minDate={tomorrow}
 							maxDate={maxDate}
-							label={isAr ? "اختر التاريخ المناسب" : "Pick a date"}
+							label={mzPick(lang, { ar: "اختر التاريخ المناسب", en: "Pick a date", fr: "Choisir une date", tr: "Tarih seçin", ur: "تاریخ منتخب کریں", ms: "Pilih tarikh", ru: "Выберите дату" })}
 							disabledDays={disabledDays}
 						/>
 
@@ -85,7 +86,7 @@ export function BookingForm({
 						<div className="flex flex-col gap-2">
 							<div className="flex items-center gap-3">
 								<Clock className="w-5 h-5 text-[#867957]" strokeWidth={1.67} />
-								<p className="text-[#364153]">{isAr ? "اختر الوقت المناسب" : "Choose the appropriate time"}</p>
+								<p className="text-[#364153]">{mzPick(lang, { ar: "اختر الوقت المناسب", en: "Choose the appropriate time", fr: "Choisissez l'horaire approprié", tr: "Uygun saati seçin", ur: "مناسب وقت منتخب کریں", ms: "Pilih masa yang sesuai", ru: "Выберите подходящее время" })}</p>
 							</div>
 							<FormField
 								control={form.control}
@@ -127,12 +128,10 @@ export function BookingForm({
 						<div className="flex flex-col gap-1 my-2">
 							<div className="flex items-center gap-3">
 								<Users className="w-5 h-5 text-[#867957]" strokeWidth={1.67} />
-								<p className="text-[#364153]">{isAr ? "عدد الأشخاص" : "Number of People"}</p>
+								<p className="text-[#364153]">{mzPick(lang, { ar: "عدد الأشخاص", en: "Number of People", fr: "Nombre de personnes", tr: "Kişi sayısı", ur: "افراد کی تعداد", ms: "Bilangan Orang", ru: "Количество человек" })}</p>
 								{typeof leftSeats === "number" && (
 									<span className="ms-2 rounded-full bg-[#ecfdf5] text-[#065f46] text-xs px-3 py-1">
-										{isAr
-											? `المقاعد المتاحة: ${leftSeats}`
-											: `Available seats: ${leftSeats}`}
+										{mzPick(lang, { ar: `المقاعد المتاحة: ${leftSeats}`, en: `Available seats: ${leftSeats}`, fr: `Places disponibles : ${leftSeats}`, tr: `Mevcut koltuk: ${leftSeats}`, ur: `دستیاب نشستیں: ${leftSeats}`, ms: `Tempat tersedia: ${leftSeats}`, ru: `Свободных мест: ${leftSeats}` })}
 									</span>
 								)}
 							</div>
@@ -164,7 +163,7 @@ export function BookingForm({
 													<p className="text-[#3c6652]">
 														{field.value || minSeats}
 													</p>
-													<p className="text-[#4a5565]">{isAr ? "شخص" : "Person"}</p>
+													<p className="text-[#4a5565]">{mzPick(lang, { ar: "شخص", en: "Person", fr: "Personne", tr: "Kişi", ur: "فرد", ms: "Orang", ru: "Человек" })}</p>
 												</div>
 												<button
 													type="button"

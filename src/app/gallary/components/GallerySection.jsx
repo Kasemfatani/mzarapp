@@ -1,4 +1,5 @@
 "use client";
+import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import BlurFade from "@/components/ui/blur-fade";
@@ -111,7 +112,7 @@ export default function GallerySection() {
 		<div
 			className="gallery"
 			id="gallery"
-			style={{ direction: language === "en" ? "ltr" : "rtl" }}
+			style={{ direction: mzDir(language) }}
 		>
 			<div className="container mx-auto">
 				{/* <h2>{language === 'en' ? 'Gallery' : 'المعرض' }</h2>
@@ -127,7 +128,7 @@ export default function GallerySection() {
     `}
 						onClick={() => setActiveTab("all")}
 					>
-						{language === "en" ? "All" : "الكل"}
+						{mzPick(language, { ar: "الكل", en: "All", fr: "Tout", tr: "Tümü", ur: "سب", ms: "Semua", ru: "Все" })}
 					</button>
 					<button
 						className={`px-8 py-2 rounded-lg border transition font-medium
@@ -139,7 +140,7 @@ export default function GallerySection() {
     `}
 						onClick={() => setActiveTab("photos")}
 					>
-						{language === "en" ? "Photos" : "الصور"}
+						{mzPick(language, { ar: "الصور", en: "Photos", fr: "Photos", tr: "Fotoğraflar", ur: "تصاویر", ms: "Foto", ru: "Фото" })}
 					</button>
 					<button
 						className={`px-8 py-2 rounded-lg border transition font-medium
@@ -151,7 +152,7 @@ export default function GallerySection() {
     `}
 						onClick={() => setActiveTab("videos")}
 					>
-						{language === "en" ? "Videos" : "الفيديوهات"}
+						{mzPick(language, { ar: "الفيديوهات", en: "Videos", fr: "Vidéos", tr: "Videolar", ur: "ویڈیوز", ms: "Video", ru: "Видео" })}
 					</button>
 				</div>
 				<section id="photos">

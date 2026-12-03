@@ -871,3 +871,42 @@ html[data-mz-theme="dark"] header .bg-white.shadow-md :where(a, button, span):no
 		padding: 0 12px;
 	}
 }
+
+/* ---------- Urdu: Jameel Noori Nastaleeq ----------
+   Only Urdu pages use it, so other visitors never download it. It covers the Arabic script only;
+   Latin letters and digits fall back to Readex Pro. Nastaliq needs taller lines. */
+@font-face {
+	font-family: "Mzar Urdu";
+	src: url("/fonts/JameelNooriNastaleeq-Urdu.woff2") format("woff2");
+	font-display: swap;
+	unicode-range: U+0600-06FF, U+200C-200F, U+FD3E-FD3F, U+FDF2, U+FDFA-FDFB, U+FDFD;
+}
+html[lang="ur"] body,
+html[lang="ur"] body :where(*:not(i):not(svg):not(svg *):not(code):not(pre):not([class*="fa-"]):not([data-font="quran"]):not([lang="ar"]):not([lang="ar"] *)) {
+	font-family: "Mzar Urdu", var(--font-readex), "ReadexPro", system-ui, sans-serif !important;
+}
+html[lang="ur"] body {
+	line-height: 2;
+}
+/* Nastaliq reads small at the same size as Naskh; enlarge Urdu text a little. */
+html[lang="ur"] {
+	font-size: 110%;
+}
+
+html[lang="ur"] :is(h1, h2, h3, h4, h5, h6) {
+	line-height: 1.75 !important;
+}
+html[lang="ur"] :is(p, li, a, button, label, span, small, dd, dt, td, th, input, textarea, select) {
+	line-height: 1.95 !important;
+}
+
+/* ---------- Language menu (header) ---------- */
+.mz-lang { position: relative; display: inline-flex; }
+.mz-lang__btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: #3c6652; background: transparent; border: 1px solid rgba(60, 102, 82, 0.25); font-weight: 500; }
+.mz-lang__list { position: absolute; z-index: 10000; top: calc(100% + 6px); inset-inline-end: 0; min-width: 170px; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #e6e1d6; border-radius: 12px; box-shadow: 0 12px 30px rgba(20, 40, 30, 0.14); }
+.mz-lang--menu .mz-lang__list { inset-inline-end: auto; inset-inline-start: 0; }
+.mz-lang__list a { display: block; padding: 8px 12px; border-radius: 8px; color: #1f3a2e; text-decoration: none; font-size: 14px; line-height: 1.5; }
+.mz-lang__list a:hover { background: #f3efe6; }
+.mz-lang__list a.is-current { background: #3c6652; color: #fff; }
+.mz-lang__list a[dir="rtl"] { text-align: right; }
+.mz-lang__list a[dir="ltr"] { text-align: left; }

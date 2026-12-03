@@ -1,11 +1,14 @@
 "use client";
 
+import { pick as mzPick, intlFor as mzIntl } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useEffect, useState } from 'react';
 import { Users, MapIcon, Award, Star , Globe } from 'lucide-react';
 
 
 
 function AnimatedCounter({ value, isRating = false , isAr = false}) {
+	const __loc = useMzLocale();
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -27,7 +30,7 @@ function AnimatedCounter({ value, isRating = false , isAr = false}) {
     return () => clearInterval(timer);
   }, [value]);
 
-  return <>{isRating ? count.toFixed(1) :  Math.floor(count).toLocaleString(isAr ? 'ar-SA' : 'en-US')}</>;
+  return <>{isRating ? count.toFixed(1) :  Math.floor(count).toLocaleString(mzIntl(__loc, "ar-SA", "en-US"))}</>;
 }
 
 export default function Stats({lang}) {
@@ -38,25 +41,25 @@ export default function Stats({lang}) {
   {
     icon: Users,
     value: 15000,
-    label:  isAr ? 'عميل ' : 'Customers',
+    label:  mzPick(lang, { ar: 'عميل ', en: 'Customers', fr: "Clients", tr: "Müşteri", ur: "صارفین", ms: "Pelanggan", ru: "Клиенты" }),
     prefix: '+',
   },
   {
     icon: MapIcon,
     value: 1300,
-    label: isAr ? 'جولة' : 'Tours',
+    label: mzPick(lang, { ar: 'جولة', en: 'Tours', fr: "Visites", tr: "Tur", ur: "دورے", ms: "Lawatan", ru: "Экскурсии" }),
     prefix: '+',
   },
   {
     icon: Globe,
     value: 50,
-    label: isAr ? 'جنسية' : 'Nationalities',
+    label: mzPick(lang, { ar: 'جنسية', en: 'Nationalities', fr: "Nationalités", tr: "Milliyet", ur: "قومیتیں", ms: "Kewarganegaraan", ru: "Национальности" }),
     prefix: '+',
   },
   {
     icon: Star,
     value: 4.9,
-    label: isAr ? 'تقييم المستخدمين' : 'User Ratings',
+    label: mzPick(lang, { ar: 'تقييم المستخدمين', en: 'User Ratings', fr: "Note des utilisateurs", tr: "Kullanıcı puanı", ur: "صارفین کی ریٹنگ", ms: "Penilaian Pengguna", ru: "Оценка пользователей" }),
     prefix: '',
     isRating: true,
   },

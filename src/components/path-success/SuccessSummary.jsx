@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import React, { useEffect, useState } from "react";
 import { CheckCircle2, Calendar, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,126 @@ const messages = {
 		emailUs: "Email us",
 		copy: "Copy",
 		copied: "Copied",
+	}, fr: {
+		title: "Votre réservation est confirmée",
+		bookingNo: "N° de réservation :",
+		thanks: "Merci !",
+		done: "Votre réservation est finalisée.",
+		downloadTicket: "Télécharger votre billet",
+		sendWhatsapp: "Envoyer votre billet sur WhatsApp",
+		getApp: "Obtenir l'application",
+		googlePlay: "Disponible sur Google Play",
+		appStore: "Télécharger dans l'App Store",
+
+		// Fallback (payment ok but booking not finalized)
+		paymentOk: "Paiement reçu",
+		finalizeFailedTitle: "Nous n'avons pas pu finaliser votre réservation",
+		finalizeFailedDesc:
+			" Un problème est survenu. Veuillez conserver l'identifiant de transaction ci-dessous et contacter notre équipe d'assistance.",
+		transactionId: "Identifiant de transaction",
+		takeScreenshot: "Astuce : faites une capture d'écran de cette page.",
+		contactSupport: "Contacter l'assistance",
+		callUs: "Appelez-nous",
+		whatsappUs: "Écrivez-nous sur WhatsApp",
+		emailUs: "Envoyez-nous un e-mail",
+		copy: "Copier",
+		copied: "Copié",
+	}, tr: {
+		title: "Rezervasyonunuz onaylandı",
+		bookingNo: "Rezervasyon no:",
+		thanks: "Teşekkürler!",
+		done: "Rezervasyonunuz tamamlandı.",
+		downloadTicket: "Biletinizi indirin",
+		sendWhatsapp: "Biletinizi WhatsApp'a gönderin",
+		getApp: "Uygulamayı edinin",
+		googlePlay: "Google Play'den edinin",
+		appStore: "App Store'dan indirin",
+
+		// Fallback (payment ok but booking not finalized)
+		paymentOk: "Ödeme alındı",
+		finalizeFailedTitle: "Rezervasyonunuzu tamamlayamadık",
+		finalizeFailedDesc:
+			" Bir sorun oluştu. Lütfen aşağıdaki işlem numarasını kaydedin ve destek ekibimizle iletişime geçin.",
+		transactionId: "İşlem numarası",
+		takeScreenshot: "İpucu: Bu sayfanın ekran görüntüsünü alın.",
+		contactSupport: "Destekle iletişime geç",
+		callUs: "Bizi arayın",
+		whatsappUs: "WhatsApp'tan yazın",
+		emailUs: "Bize e-posta gönderin",
+		copy: "Kopyala",
+		copied: "Kopyalandı",
+	}, ur: {
+		title: "آپ کی بُکنگ کنفرم ہو گئی",
+		bookingNo: "بُکنگ نمبر:",
+		thanks: "شکریہ!",
+		done: "آپ کی بُکنگ مکمل ہو گئی۔",
+		downloadTicket: "اپنا ٹکٹ ڈاؤن لوڈ کریں",
+		sendWhatsapp: "اپنا ٹکٹ واٹس ایپ پر بھیجیں",
+		getApp: "ایپ حاصل کریں",
+		googlePlay: "Google Play پر حاصل کریں",
+		appStore: "App Store سے ڈاؤن لوڈ کریں",
+
+		// Fallback (payment ok but booking not finalized)
+		paymentOk: "ادائیگی موصول ہو گئی",
+		finalizeFailedTitle: "ہم آپ کی بُکنگ مکمل نہیں کر سکے",
+		finalizeFailedDesc:
+			" ایک مسئلہ پیش آیا۔ براہ کرم نیچے دیا گیا ٹرانزیکشن آئی ڈی محفوظ کریں اور ہماری سپورٹ ٹیم سے رابطہ کریں۔",
+		transactionId: "ٹرانزیکشن آئی ڈی",
+		takeScreenshot: "مشورہ: اس صفحے کا اسکرین شاٹ لے لیں۔",
+		contactSupport: "سپورٹ سے رابطہ کریں",
+		callUs: "ہمیں کال کریں",
+		whatsappUs: "واٹس ایپ پر پیغام بھیجیں",
+		emailUs: "ہمیں ای میل کریں",
+		copy: "کاپی کریں",
+		copied: "کاپی ہو گیا",
+	}, ms: {
+		title: "Tempahan anda telah disahkan",
+		bookingNo: "No. Tempahan:",
+		thanks: "Terima kasih!",
+		done: "Tempahan anda telah lengkap.",
+		downloadTicket: "Muat turun tiket anda",
+		sendWhatsapp: "Hantar tiket anda ke WhatsApp",
+		getApp: "Dapatkan aplikasi",
+		googlePlay: "Dapatkan di Google Play",
+		appStore: "Muat turun di App Store",
+
+		// Fallback (payment ok but booking not finalized)
+		paymentOk: "Pembayaran diterima",
+		finalizeFailedTitle: "Kami tidak dapat memuktamadkan tempahan anda",
+		finalizeFailedDesc:
+			" Terdapat masalah. Sila simpan ID transaksi di bawah dan hubungi pasukan sokongan kami.",
+		transactionId: "ID Transaksi",
+		takeScreenshot: "Petua: Ambil tangkapan skrin halaman ini.",
+		contactSupport: "Hubungi sokongan",
+		callUs: "Hubungi kami",
+		whatsappUs: "WhatsApp kami",
+		emailUs: "E-mel kami",
+		copy: "Salin",
+		copied: "Disalin",
+	}, ru: {
+		title: "Ваше бронирование подтверждено",
+		bookingNo: "№ бронирования:",
+		thanks: "Спасибо!",
+		done: "Бронирование завершено.",
+		downloadTicket: "Скачать билет",
+		sendWhatsapp: "Отправить билет в WhatsApp",
+		getApp: "Установить приложение",
+		googlePlay: "Доступно в Google Play",
+		appStore: "Загрузите в App Store",
+
+		// Fallback (payment ok but booking not finalized)
+		paymentOk: "Платёж получен",
+		finalizeFailedTitle: "Не удалось завершить бронирование",
+		finalizeFailedDesc:
+			" Возникла проблема. Сохраните номер транзакции ниже и свяжитесь со службой поддержки.",
+		transactionId: "Номер транзакции",
+		takeScreenshot: "Совет: сделайте снимок экрана этой страницы.",
+		contactSupport: "Связаться с поддержкой",
+		callUs: "Позвонить нам",
+		whatsappUs: "Написать в WhatsApp",
+		emailUs: "Написать на почту",
+		copy: "Копировать",
+		copied: "Скопировано",
 	},
 	ar: {
 		title: "تم تأكيد حجزك بنجاح",
@@ -67,7 +188,7 @@ const messages = {
 };
 
 export default function SuccessSummary({ initialLang = "en" }) {
-	const lang = initialLang === "ar" ? "ar" : "en";
+	const lang = initialLang;
 	const t = messages[lang];
 
 	const [submitting, setSubmitting] = useState(true);
@@ -112,9 +233,7 @@ export default function SuccessSummary({ initialLang = "en" }) {
 
 			if (!cartId && status !== "failed") {
 				toast.error(
-					lang === "ar"
-						? "لم يتم العثور على بيانات الحجز"
-						: "Booking data not found"
+					mzPick(lang, { ar: "لم يتم العثور على بيانات الحجز", en: "Booking data not found", fr: "Données de réservation introuvables", tr: "Rezervasyon bilgileri bulunamadı", ur: "بُکنگ کا ڈیٹا نہیں ملا", ms: "Data tempahan tidak ditemui", ru: "Данные бронирования не найдены" })
 				);
 				window.location.replace("/book-path"); ///// /// change redirect path
 				return;
@@ -157,9 +276,7 @@ export default function SuccessSummary({ initialLang = "en" }) {
 				} catch (err) {
 					console.error("Payment verification error:", err);
 					toast.error(
-						lang === "ar"
-							? "فشل التحقق من الدفع. يرجى الاتصال بالدعم."
-							: "Payment verification failed. Please contact support."
+						mzPick(lang, { ar: "فشل التحقق من الدفع. يرجى الاتصال بالدعم.", en: "Payment verification failed. Please contact support.", fr: "La vérification du paiement a échoué. Veuillez contacter l'assistance.", tr: "Ödeme doğrulaması başarısız oldu. Lütfen destekle iletişime geçin.", ur: "ادائیگی کی تصدیق ناکام ہو گئی۔ براہ کرم سپورٹ سے رابطہ کریں۔", ms: "Pengesahan pembayaran gagal. Sila hubungi sokongan.", ru: "Не удалось проверить платёж. Свяжитесь с поддержкой." })
 					);
 					setFinalizeError(true);
 					setSubmitting(false);
@@ -243,9 +360,7 @@ export default function SuccessSummary({ initialLang = "en" }) {
 				const json = await res.json().catch(() => ({}));
 				if (!res.ok || !json.status) {
 					toast.error(
-						(lang === "ar"
-							? "حدث خطأ أثناء إتمام الحجز: "
-							: "Something went wrong finalizing the booking: ") +
+						(mzPick(lang, { ar: "حدث خطأ أثناء إتمام الحجز: ", en: "Something went wrong finalizing the booking: ", fr: "Un problème est survenu lors de la finalisation de la réservation : ", tr: "Rezervasyon tamamlanırken bir sorun oluştu: ", ur: "بُکنگ مکمل کرتے وقت ایک مسئلہ پیش آیا: ", ms: "Berlaku masalah semasa memuktamadkan tempahan: ", ru: "Ошибка при завершении бронирования: " })) +
 							(json.message || "")
 					);
 					setFinalizeError(true);
@@ -321,9 +436,7 @@ export default function SuccessSummary({ initialLang = "en" }) {
 
 	const whatsappHref = `https://wa.me/+966580121025`;
 	const emailSubject =
-		lang === "ar"
-			? `مزار - تم الدفع وتعذر إتمام الحجز - ${tranId}`
-			: `Mzar - Payment received, booking not finalized - ${tranId}`;
+		mzPick(lang, { ar: `مزار - تم الدفع وتعذر إتمام الحجز - ${tranId}`, en: `Mzar - Payment received, booking not finalized - ${tranId}`, fr: `Mzar - Paiement reçu, réservation non finalisée - ${tranId}`, tr: `Mzar - Ödeme alındı, rezervasyon tamamlanmadı - ${tranId}`, ur: `مزار - ادائیگی موصول، بُکنگ مکمل نہیں ہوئی - ${tranId}`, ms: `Mzar - Pembayaran diterima, tempahan belum dimuktamadkan - ${tranId}`, ru: `Mzar — платёж получен, бронирование не завершено — ${tranId}` });
 	const emailBody = lang === "ar" ? baseLineAr : baseLineEn;
 	const emailHref = `mailto:contact@mzarapp.com?subject=${encodeURIComponent(
 		emailSubject

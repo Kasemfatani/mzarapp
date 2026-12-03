@@ -1,5 +1,6 @@
 "use client";
 
+import { dirOf as mzDir } from "@/i18n/locales";
 import React, { useEffect, useState } from "react";
 import HeroTop from "@/components/book-haram/HeroTop";
 import SuccessSummary from "@/components/book-haram/SuccessSummary";
@@ -43,7 +44,7 @@ export default function TourSuccess() {
 	if (!lang) return <Loading />;
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			{/* <HeroTop initialLang={lang} /> */}
 			<SuccessSummary initialLang={lang} />
 		</div>

@@ -1,3 +1,4 @@
+import { pick as mzPick, isRtl as mzIsRtl, dirOf as mzDir, intlFor as mzIntl } from "@/i18n/locales";
 import { getServerLocale } from "@/lib/localeServer";
 import { getFacts, LAST_UPDATED, ORG } from "@/components/facts/factsData";
 
@@ -14,7 +15,7 @@ export function generateMetadata() {
 }
 
 function formatDate(iso, lang) {
-	return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", {
+	return new Intl.DateTimeFormat(mzIntl(lang, "ar-SA-u-ca-gregory-nu-latn", "en-GB"), {
 		day: "numeric",
 		month: "long",
 		year: "numeric",
@@ -43,11 +44,11 @@ function jsonLd(lang, f) {
 				"@id": `${SITE}#organization`,
 				name: "مزار",
 				alternateName: ["Mzar", "MzarApp"],
-				legalName: lang === "en" ? ORG.legalNameEn : ORG.legalNameAr,
+				legalName: lang !== "ar" ? ORG.legalNameEn : ORG.legalNameAr,
 				url: SITE,
 				logo: `${SITE}/Home/header-logo.png`,
 				description: f.definition[0],
-				slogan: lang === "en" ? "Mzar… Destination and Path" : "مزار… وجهة ومسار",
+				slogan: mzPick(lang, { ar: "مزار… وجهة ومسار", en: "Mzar… Destination and Path", fr: "Mzar… une destination et un chemin", tr: "Mzar… Bir varış noktası ve bir yol", ur: "مزار… منزل بھی، راستہ بھی", ms: "Mzar… Destinasi dan Laluan", ru: "Mzar… место и путь" }),
 				foundingDate: ORG.foundingDate,
 				address: { "@type": "PostalAddress", addressLocality: "Makkah", addressCountry: "SA" },
 				areaServed: ORG.cities.map((c) => ({ "@type": "City", name: c })),
@@ -85,7 +86,7 @@ function jsonLd(lang, f) {
 			{
 				"@type": "BreadcrumbList",
 				itemListElement: [
-					{ "@type": "ListItem", position: 1, name: lang === "en" ? "Home" : "الرئيسية", item: `${SITE}/${lang}` },
+					{ "@type": "ListItem", position: 1, name: mzPick(lang, { ar: "الرئيسية", en: "Home", fr: "Accueil", tr: "Ana sayfa", ur: "ہوم", ms: "Utama", ru: "Главная" }), item: `${SITE}/${lang}` },
 					{ "@type": "ListItem", position: 2, name: f.title, item: url },
 				],
 			},
@@ -135,10 +136,10 @@ function Section({ id, title, children }) {
 export default function FactsPage() {
 	const lang = getServerLocale();
 	const f = getFacts(lang);
-	const isAr = lang !== "en";
+	const isAr = lang === "ar";
 
 	return (
-		<div className={isAr ? "rtl" : "ltr"} dir={isAr ? "rtl" : "ltr"}>
+		<div className={mzDir(lang)} dir={mzDir(lang)}>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang, f)) }} />
 			<main className="container mx-auto max-w-5xl px-6 pb-20 pt-32 lg:px-8">
 				<h1 className="text-4xl text-[#3C6652] md:text-5xl">{f.title}</h1>
@@ -180,7 +181,7 @@ export default function FactsPage() {
 				</Section>
 
 				<Section id="services" title={f.servicesTitle}>
-					<ul className={`list-disc space-y-2 text-lg text-[#4a5568] ${isAr ? "pr-6" : "pl-6"}`}>
+					<ul className={`list-disc space-y-2 text-lg text-[#4a5568] ${mzIsRtl(lang) ? "pr-6" : "pl-6"}`}>
 						{f.services.map((s) => (
 							<li key={s}>{s}</li>
 						))}
@@ -210,12 +211,12 @@ export default function FactsPage() {
 				</Section>
 
 				<Section id="languages" title={f.languagesTitle}>
-					<p className="text-lg text-[#4a5568]">{f.languages.join(isAr ? "، " : ", ")}.</p>
+					<p className="text-lg text-[#4a5568]">{f.languages.join(mzPick(lang, { ar: "، ", en: ", " }))}.</p>
 					<p className="mt-2 text-base text-[#718096]">{f.languagesNote}</p>
 				</Section>
 
 				<Section id="technology" title={f.techTitle}>
-					<ul className={`list-disc space-y-2 text-lg text-[#4a5568] ${isAr ? "pr-6" : "pl-6"}`}>
+					<ul className={`list-disc space-y-2 text-lg text-[#4a5568] ${mzIsRtl(lang) ? "pr-6" : "pl-6"}`}>
 						{f.tech.map((t) => (
 							<li key={t}>{t}</li>
 						))}

@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useEffect, useState } from "react";
 import { Facebook, Linkedin, Link2, MessageCircle, Send, Share2 } from "lucide-react";
 import { pushDataLayer } from "@/lib/analytics";
@@ -18,6 +20,7 @@ function XIcon(props) {
  * never carry tracking parameters from the current address bar.
  */
 export function ShareTools({ url, title, isAr, position = "top" }) {
+	const __loc = useMzLocale();
 	const [copied, setCopied] = useState(false);
 	const [canNative, setCanNative] = useState(false);
 
@@ -55,15 +58,15 @@ export function ShareTools({ url, title, isAr, position = "top" }) {
 		setTimeout(() => setCopied(false), 2200);
 	};
 
-	const shareLabel = isAr ? "مشاركة عبر" : "Share on";
+	const shareLabel = mzPick(__loc, { ar: "مشاركة عبر", en: "Share on", fr: "Partager sur", tr: "Şurada paylaş:", ur: "شیئر کریں", ms: "Kongsi di", ru: "Поделиться в" });
 
 	return (
-		<div className={`${s.iconBtns} ${s.noPrint}`} role="group" aria-label={isAr ? "مشاركة المقال" : "Share this article"}>
+		<div className={`${s.iconBtns} ${s.noPrint}`} role="group" aria-label={mzPick(__loc, { ar: "مشاركة المقال", en: "Share this article", fr: "Partager cet article", tr: "Bu makaleyi paylaşın", ur: "یہ مضمون شیئر کریں", ms: "Kongsi artikel ini", ru: "Поделиться статьёй" })}>
 			{canNative ? (
 				<button
 					type="button"
 					className={s.iconBtn}
-					aria-label={isAr ? "مشاركة" : "Share"}
+					aria-label={mzPick(__loc, { ar: "مشاركة", en: "Share", fr: "Partager", tr: "Paylaş", ur: "شیئر کریں", ms: "Kongsi", ru: "Поделиться" })}
 					onClick={async () => {
 						try {
 							await navigator.share({ title, url });
@@ -92,12 +95,12 @@ export function ShareTools({ url, title, isAr, position = "top" }) {
 				type="button"
 				className={s.iconBtn}
 				onClick={copy}
-				aria-label={isAr ? "نسخ رابط المقال" : "Copy article link"}
+				aria-label={mzPick(__loc, { ar: "نسخ رابط المقال", en: "Copy article link", fr: "Copier le lien de l'article", tr: "Makale bağlantısını kopyala", ur: "مضمون کا لنک کاپی کریں", ms: "Salin pautan artikel", ru: "Скопировать ссылку" })}
 			>
 				<Link2 aria-hidden="true" />
 			</button>
 			<span className={s.toast} role="status" aria-live="polite">
-				{copied ? (isAr ? "تم نسخ الرابط" : "Link copied") : ""}
+				{copied ? (mzPick(__loc, { ar: "تم نسخ الرابط", en: "Link copied", fr: "Lien copié", tr: "Bağlantı kopyalandı", ur: "لنک کاپی ہو گیا", ms: "Pautan disalin", ru: "Ссылка скопирована" })) : ""}
 			</span>
 		</div>
 	);

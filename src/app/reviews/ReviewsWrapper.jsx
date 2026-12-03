@@ -1,5 +1,6 @@
 "use client";
 
+import { dirOf as mzDir } from "@/i18n/locales";
 import {
 	reviews,
 	reviewsEn,
@@ -103,7 +104,7 @@ export default function FaqWrapper({ lang }) {
 	});
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			<PageHeader isAr={isAr} />
 			<ReviewsSummary isAr={isAr} />
 			<FilterBar

@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { pushDataLayer } from "@/lib/analytics";
@@ -54,10 +56,11 @@ function TocList({ items, active, onPick }) {
 
 /** Desktop: sticky sidebar. Mobile: collapsible panel above the article body. */
 export function Toc({ items, isAr, variant, ctaHref }) {
+	const __loc = useMzLocale();
 	const ids = useRef(items.map((i) => i.id)).current;
 	const active = useActiveId(ids);
 	const details = useRef(null);
-	const title = isAr ? "محتويات المقال" : "In this article";
+	const title = mzPick(__loc, { ar: "محتويات المقال", en: "In this article", fr: "Dans cet article", tr: "Bu makalede", ur: "اس مضمون میں", ms: "Dalam artikel ini", ru: "В статье" });
 
 	const onPick = (it) => {
 		pushDataLayer({ event: "article_toc_click", toc_target: it.id, toc_variant: variant });
@@ -93,7 +96,7 @@ export function Toc({ items, isAr, variant, ctaHref }) {
 					data-cta="article"
 					data-position="toc"
 				>
-					{isAr ? "استكشف تجارب مزار" : "Explore Mzar experiences"}
+					{mzPick(__loc, { ar: "استكشف تجارب مزار", en: "Explore Mzar experiences", fr: "Découvrir les expériences Mzar", tr: "Mzar deneyimlerini keşfedin", ur: "مزار کے تجربات دیکھیں", ms: "Terokai pengalaman Mzar", ru: "Смотреть программы Mzar" })}
 				</a>
 			) : null}
 		</nav>

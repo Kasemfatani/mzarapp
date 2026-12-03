@@ -1,7 +1,10 @@
+import { pick as mzPick } from "@/i18n/locales";
+import { getServerLocale } from "@/lib/localeServer";
 import { Shield } from "lucide-react";
 import Image from "next/image";
 
 export function Hero({ isAr }) {
+	const __loc = getServerLocale();
 	return (
 		<section className="relative overflow-hidden bg-gradient-to-br from-[#0d5940] via-[#116149] to-[#0d5940] py-24 md:py-36">
 			{/* Decorative Pattern */}
@@ -30,14 +33,12 @@ export function Hero({ isAr }) {
 
 				{/* Title */}
 				<h1 className="mb-6 text-5xl text-white md:text-6xl lg:text-7xl">
-					{isAr ? "سياسة الخصوصية" : "Privacy Policy"}
+					{mzPick(__loc, { ar: "سياسة الخصوصية", en: "Privacy Policy", fr: "Politique de confidentialité", tr: "Gizlilik politikası", ur: "رازداری کی پالیسی", ms: "Dasar Privasi", ru: "Политика конфиденциальности" })}
 				</h1>
 
 				{/* Subtitle */}
 				<p className="mx-auto max-w-3xl text-2xl leading-relaxed text-white/95 md:text-3xl">
-					{isAr
-						? "نحترم خصوصيتك ونحمي بياناتك."
-						: "We respect your privacy and protect your data."}
+					{mzPick(__loc, { ar: "نحترم خصوصيتك ونحمي بياناتك.", en: "We respect your privacy and protect your data.", fr: "Nous respectons votre vie privée et protégeons vos données.", tr: "Gizliliğinize saygı duyuyor ve verilerinizi koruyoruz.", ur: "ہم آپ کی رازداری کا احترام کرتے ہیں اور آپ کے ڈیٹا کی حفاظت کرتے ہیں۔", ms: "Kami menghormati privasi anda dan melindungi data anda.", ru: "Мы уважаем вашу конфиденциальность и защищаем ваши данные." })}
 				</p>
 
 				{/* Last Updated */}

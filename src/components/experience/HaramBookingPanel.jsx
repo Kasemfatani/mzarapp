@@ -8,7 +8,7 @@ import styles from "@/components/trip-detail/haram/HaramTripDetail.module.css";
 
 /** The Grand Mosque booking form (live schedule) inside the unified experience page. */
 export default function HaramBookingPanel({ lang = "ar", bookingData, initialSchedule, countryCode = "SA" }) {
-	const copy = haramTripCopy[lang === "ar" ? "ar" : "en"];
+	const copy = haramTripCopy[(lang)];
 	const [schedule, setSchedule] = useState(initialSchedule || null);
 	const refresh = useCallback(() => setSchedule(getHaramSchedule(bookingData, new Date())), [bookingData]);
 	useEffect(() => {

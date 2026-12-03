@@ -1,5 +1,6 @@
 "use client";
 
+import { dirOf as mzDir } from "@/i18n/locales";
 import HeroSection from "@/components/all-trips/HeroSection";
 import { FiltersBar } from "@/components/all-trips/FiltersBar";
 // import { TripsGrid } from "@/components/all-trips/TripsGrid";
@@ -45,7 +46,7 @@ export default function AllTripPageWrapper({ lang, data , isSaudi = true }) {
 	};
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			<HeroSection lang={lang} totalResults={Array.isArray(data) ? data.length : 0} />
 			<FiltersBar
 				totalResults={Array.isArray(data) ? data.length : 0}

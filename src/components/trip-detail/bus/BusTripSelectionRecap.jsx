@@ -1,3 +1,4 @@
+import { pick as mzPick } from "@/i18n/locales";
 import { formatBusDate } from "./busTripPricing";
 import styles from "./BusTripBookingCard.module.css";
 
@@ -15,7 +16,7 @@ export default function BusTripSelectionRecap({
 	].filter(Boolean);
 
 	return (
-		<div className={styles.selectionRecap} aria-label={isAr ? "ملخص تفاصيل الجولة" : "Tour selection summary"}>
+		<div className={styles.selectionRecap} aria-label={mzPick(lang, { ar: "ملخص تفاصيل الجولة", en: "Tour selection summary", fr: "Récapitulatif de la visite choisie", tr: "Tur seçimi özeti", ur: "منتخب دورے کا خلاصہ", ms: "Ringkasan pilihan lawatan", ru: "Сводка по выбранной экскурсии" })}>
 			{items.map((item, index) => (
 				<span key={`${item}-${index}`}>{item}</span>
 			))}

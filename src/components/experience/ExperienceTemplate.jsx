@@ -1,3 +1,4 @@
+import { pick as mzPick, dirOf as mzDir, intlFor as mzIntl } from "@/i18n/locales";
 import Image from "next/image";
 import { Clock, CalendarClock, Users, Languages, MapPin, Check, X, Star, ShieldCheck, MessageCircle, Building2 } from "lucide-react";
 import { experiencePath, realRating } from "@/lib/experiences";
@@ -7,6 +8,7 @@ import ExperienceReviews from "@/components/site/ExperienceReviews";
 import TrustBar from "@/components/site/TrustBar";
 import ExperienceTracker from "./ExperienceTracker";
 import { COPY, KIND, cleanLine, cleanParagraphs, meetingFor } from "./copy";
+import { localizeDuration } from "@/lib/text";
 import s from "./experience.module.css";
 
 const SAR_PER_USD = 3.75;
@@ -22,7 +24,7 @@ function money(value, isSaudi, lang) {
 	const v = Number(value);
 	if (!Number.isFinite(v) || v <= 0) return null;
 	const amount = isSaudi ? v : v / SAR_PER_USD;
-	return new Intl.NumberFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en", { maximumFractionDigits: 0 }).format(Math.round(amount));
+	return new Intl.NumberFormat(mzIntl(lang, "ar-SA-u-nu-latn", "en"), { maximumFractionDigits: 0 }).format(Math.round(amount));
 }
 
 function startTime(t, lang) {
@@ -30,7 +32,7 @@ function startTime(t, lang) {
 	const [h, m] = String(t).split(":").map(Number);
 	if (!Number.isFinite(h)) return null;
 	const d = new Date(Date.UTC(2026, 0, 1, h, m || 0));
-	return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(d);
+	return new Intl.DateTimeFormat(mzIntl(lang, "ar-SA-u-nu-latn", "en"), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(d);
 }
 
 const list = (a) => (Array.isArray(a) ? a.filter((x) => x && (x.title || x.name)) : []);
@@ -44,7 +46,7 @@ const list = (a) => (Array.isArray(a) ? a.filter((x) => x && (x.title || x.name)
  */
 export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = true, seo, related = [], canonical, booking = null, meetingText = null }) {
 	const isAr = lang === "ar";
-	const c = COPY[isAr ? "ar" : "en"];
+	const c = COPY[(lang)];
 	const kind = KIND[Number(data.type)] || "private";
 	const name = seo?.name || data.name;
 	const rating = realRating(data.rating, data.rating_count);
@@ -66,13 +68,13 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	const faq = (seo?.faq || []).map(([q, a]) => [cleanLine(q), cleanLine(a)]);
 
 	// Landmark pages for the stations (when the places API knows them).
-	const places = (await getPlaces(isAr ? "ar" : "en")) || [];
+	const places = (await getPlaces(lang)) || [];
 	const placeSlug = new Map((Array.isArray(places) ? places : []).map((p) => [Number(p.id), p.slug]));
 
 	const meet = meetingFor(data.id, data.type, lang);
 	const images = [data.image, ...locations.map((l) => l.image)].filter(Boolean).slice(0, 5);
 	const facts = [
-		data.duration ? { Icon: Clock, label: c.facts.duration, value: cleanLine(data.duration) } : null,
+		data.duration ? { Icon: Clock, label: c.facts.duration, value: localizeDuration(cleanLine(data.duration), lang) } : null,
 		startTime(data.trip_start_from, lang) && kind === "private" ? { Icon: CalendarClock, label: c.facts.start, value: startTime(data.trip_start_from, lang) } : null,
 		{
 			Icon: Users,
@@ -110,7 +112,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 			<ul className={s.points}>
 				{freeCancel ? (
 					<li>
-						<Check aria-hidden="true" /> {isAr ? "إلغاء مجاني حتى 24 ساعة قبل الموعد" : "Free cancellation up to 24 hours before"}
+						<Check aria-hidden="true" /> {mzPick(lang, { ar: "إلغاء مجاني حتى 24 ساعة قبل الموعد", en: "Free cancellation up to 24 hours before", fr: "Annulation gratuite jusqu'à 24 heures avant", tr: "24 saat öncesine kadar ücretsiz iptal", ur: "24 گھنٹے پہلے تک مفت منسوخی", ms: "Pembatalan percuma sehingga 24 jam sebelum", ru: "Бесплатная отмена за 24 часа" })}
 					</li>
 				) : null}
 				{c.bookingPoints[kind].map((p) => (
@@ -138,10 +140,10 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	);
 
 	return (
-		<article className={s.page} lang={lang} dir={isAr ? "rtl" : "ltr"}>
+		<article className={s.page} lang={lang} dir={mzDir(lang)}>
 			<ExperienceTracker id={data.id} type={data.type} city={data.city} name={name} price={Number(data.start_price) || 0} />
 			<div className={s.container}>
-				<nav className={s.crumbs} aria-label={isAr ? "مسار التنقل" : "Breadcrumb"}>
+				<nav className={s.crumbs} aria-label={mzPick(lang, { ar: "مسار التنقل", en: "Breadcrumb", fr: "Fil d'Ariane", tr: "Sayfa yolu", ur: "راستہ", ms: "Laluan", ru: "Навигация" })}>
 					<a href={`/${lang}`}>{c.home}</a>
 					<span aria-hidden="true">/</span>
 					<a href={`/${lang}/all-trips`}>{c.experiences}</a>
@@ -291,7 +293,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 													<h3>{cleanLine(l.name)}</h3>
 													{l.description ? <p>{cleanLine(l.description)}</p> : null}
 													{slug ? (
-														<a href={placePath(slug, isAr ? "ar" : "en")} className={s.placeLink}>
+														<a href={placePath(slug, lang)} className={s.placeLink}>
 															{c.placeMore}
 														</a>
 													) : null}
@@ -346,7 +348,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 												{pt.time ? <small>{pt.time}</small> : null}
 											</span>
 											<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pt.map)}`} target="_blank" rel="noopener noreferrer" className={s.link}>
-												{isAr ? "الخريطة" : "Map"}
+												{mzPick(lang, { ar: "الخريطة", en: "Map", fr: "Carte", tr: "Harita", ur: "نقشہ", ms: "Peta", ru: "Карта" })}
 											</a>
 										</li>
 									))}
@@ -449,7 +451,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 				</div>
 				{available ? (
 					<a className={s.bookBtn} href={href} data-cta="experience" data-position="mobile-bar" data-service-id={data.id}>
-						{isAr ? "احجز الآن" : "Book now"}
+						{mzPick(lang, { ar: "احجز الآن", en: "Book now", fr: "Réserver", tr: "Rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah sekarang", ru: "Забронировать" })}
 					</a>
 				) : (
 					<span className={`${s.bookBtn} ${s.disabled}`}>{c.unavailable}</span>

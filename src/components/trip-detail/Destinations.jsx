@@ -1,4 +1,5 @@
 "use client";
+import { pick as mzPick, isRtl as mzIsRtl, dirOf as mzDir } from "@/i18n/locales";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Clock, ChevronDown } from "lucide-react";
@@ -17,9 +18,7 @@ export default function Destinations({ data, lang }) {
 
 	const destinations = data.locations || [];
 	const t =
-		language === "ar"
-			? { title: "الوجهات", prev: "السابق", next: "التالي" }
-			: { title: "Destinations", prev: "Prev", next: "Next" };
+		mzPick(language, { ar: { title: "الوجهات", prev: "السابق", next: "التالي" }, en: { title: "Destinations", prev: "Prev", next: "Next" }, fr: { title: "Destinations", prev: "Préc.", next: "Suivant" }, tr: { title: "Duraklar", prev: "Önceki", next: "Sonraki" }, ur: { title: "مقامات", prev: "پچھلا", next: "اگلا" }, ms: { title: "Destinasi", prev: "Sebelum", next: "Seterusnya" }, ru: { title: "Остановки", prev: "Назад", next: "Далее" } });
 
 	// console.log("data is", data);
 
@@ -36,7 +35,7 @@ export default function Destinations({ data, lang }) {
 						<Clock className="w-7 h-7 text-white" />
 					</motion.div>
 					<h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]">
-						{isAr ? "الوجهات" : "Destinations"}
+						{mzPick(language, { ar: "الوجهات", en: "Destinations", fr: "Destinations", tr: "Duraklar", ur: "مقامات", ms: "Destinasi", ru: "Остановки" })}
 					</h2>
 				</div>
 
@@ -57,7 +56,7 @@ export default function Destinations({ data, lang }) {
 					0: { slidesPerView: 1, spaceBetween: 12 },
 				}}
 				className="destinations-swiper"
-				style={{ direction: language === "ar" ? "rtl" : "ltr" }}
+				style={{ direction: mzDir(language) }}
 			>
 				{destinations.map((item, idx) => (
 					<React.Fragment key={item.id}>
@@ -73,9 +72,9 @@ export default function Destinations({ data, lang }) {
 								<div className="relative h-48 w-full">
 									{data.id === 45 && item.id === 1000 && (
 										<div
-											className={language === "ar" ? "ribbon-rtl" : "ribbon"}
+											className={mzIsRtl(language) ? "ribbon-rtl" : "ribbon"}
 										>
-											<span>{language === "ar" ? "خاص" : "SPECIAL"}</span>
+											<span>{mzPick(language, { ar: "خاص", en: "SPECIAL", fr: "SPÉCIAL", tr: "ÖZEL", ur: "خصوصی", ms: "ISTIMEWA", ru: "СПЕЦПРЕДЛОЖЕНИЕ" })}</span>
 										</div>
 									)}
 									<Image

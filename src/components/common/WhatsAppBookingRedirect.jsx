@@ -1,11 +1,14 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useEffect } from "react";
 import { useCurrentLocale } from "@/lib/useLocale";
 
 const WHATSAPP_NUMBER = "966580121025";
 
 export default function WhatsAppBookingRedirect() {
+	const __loc = useMzLocale();
 	const { isAr } = useCurrentLocale();
 
 	useEffect(() => {
@@ -52,29 +55,41 @@ export default function WhatsAppBookingRedirect() {
 
 			let message = "";
 			if (isBookMadinah) {
-				message = isAr
-					? "السلام عليكم، أرغب بحجز جولة المسجد النبوي الإثرائية"
-					: "Hello, I would like to book the Prophet's Mosque Tour";
+				message = mzPick(__loc, { ar: "السلام عليكم، أرغب بحجز جولة المسجد النبوي الإثرائية", en: "Hello, I would like to book the Prophet's Mosque Tour", fr: "Bonjour, je souhaite réserver la visite de la Mosquée du Prophète", tr: "Merhaba, Mescid-i Nebevî turunu rezerve etmek istiyorum", ur: "السلام علیکم، میں مسجد نبوی کا دورہ بُک کرنا چاہتا ہوں", ms: "Assalamualaikum, saya ingin menempah Lawatan Masjid Nabawi", ru: "Здравствуйте, хочу забронировать экскурсию по Мечети Пророка" });
 			} else if (isBookHaram) {
-				message = isAr
-					? "السلام عليكم، أرغب بحجز جولة المسجد الحرام الإثرائية"
-					: "Hello, I would like to book the Grand Mosque Tour";
+				message = mzPick(__loc, { ar: "السلام عليكم، أرغب بحجز جولة المسجد الحرام الإثرائية", en: "Hello, I would like to book the Grand Mosque Tour", fr: "Bonjour, je souhaite réserver la visite de la Grande Mosquée", tr: "Merhaba, Mescid-i Haram turunu rezerve etmek istiyorum", ur: "السلام علیکم، میں مسجد الحرام کا دورہ بُک کرنا چاہتا ہوں", ms: "Assalamualaikum, saya ingin menempah Lawatan Masjidil Haram", ru: "Здравствуйте, хочу забронировать экскурсию по Заповедной мечети" });
 			} else if (isBookTour) {
-				message = isAr
-					? extractedName
+				message = mzPick(__loc, { ar: extractedName
 						? `السلام عليكم، أرغب بحجز جولة ${extractedName}`
-						: "السلام عليكم، أرغب بحجز جولة سياحية"
-					: extractedName
+						: "السلام عليكم، أرغب بحجز جولة سياحية", en: extractedName
 					? `Hello, I would like to book the ${extractedName} tour`
-					: "Hello, I would like to book a tour";
+					: "Hello, I would like to book a tour", fr: extractedName
+					? `Bonjour, je souhaite réserver la visite ${extractedName}`
+					: "Bonjour, je souhaite réserver une visite", tr: extractedName
+					? `Merhaba, ${extractedName} turunu rezerve etmek istiyorum`
+					: "Merhaba, bir tur rezerve etmek istiyorum", ur: extractedName
+					? `السلام علیکم، میں ${extractedName} کا دورہ بُک کرنا چاہتا ہوں`
+					: "السلام علیکم، میں ایک دورہ بُک کرنا چاہتا ہوں", ms: extractedName
+					? `Assalamualaikum, saya ingin menempah lawatan ${extractedName}`
+					: "Assalamualaikum, saya ingin menempah lawatan", ru: extractedName
+					? `Здравствуйте, хочу забронировать тур «${extractedName}»`
+					: "Здравствуйте, хочу забронировать экскурсию" });
 			} else if (isBookPath) {
-				message = isAr
-					? extractedName
+				message = mzPick(__loc, { ar: extractedName
 						? `السلام عليكم، أرغب بحجز مسار ${extractedName}`
-						: "السلام عليكم، أرغب بحجز مسار إثرائي"
-					: extractedName
+						: "السلام عليكم، أرغب بحجز مسار إثرائي", en: extractedName
 					? `Hello, I would like to book the ${extractedName} trail`
-					: "Hello, I would like to book a trail experience";
+					: "Hello, I would like to book a trail experience", fr: extractedName
+					? `Bonjour, je souhaite réserver le parcours ${extractedName}`
+					: "Bonjour, je souhaite réserver un parcours", tr: extractedName
+					? `Merhaba, ${extractedName} rotasını rezerve etmek istiyorum`
+					: "Merhaba, bir rota deneyimi rezerve etmek istiyorum", ur: extractedName
+					? `السلام علیکم، میں ${extractedName} کا راستہ بُک کرنا چاہتا ہوں`
+					: "السلام علیکم، میں ایک راستے کا تجربہ بُک کرنا چاہتا ہوں", ms: extractedName
+					? `Assalamualaikum, saya ingin menempah laluan ${extractedName}`
+					: "Assalamualaikum, saya ingin menempah pengalaman laluan", ru: extractedName
+					? `Здравствуйте, хочу забронировать маршрут «${extractedName}»`
+					: "Здравствуйте, хочу забронировать маршрут" });
 			}
 
 			const targetUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { experiencePath, realRating } from "@/lib/experiences";
 import { Star, Clock, TrendingUp, MapPin, Users } from "lucide-react";
 import Image from "next/image";
@@ -42,6 +44,7 @@ export function FeaturedToursCard({
 	type,
 	is_available,
 }) {
+	const __loc = useMzLocale();
 	// --- Currency Logic ---
 	const SAR_RATE = 3.75;
 	let displayPrice;
@@ -52,7 +55,7 @@ export function FeaturedToursCard({
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
 		displayPrice = start_price / SAR_RATE;
-		currencySymbol = isAr ? "دولار" : "USD";
+		currencySymbol = mzPick(__loc, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---
 
@@ -94,7 +97,7 @@ export function FeaturedToursCard({
 						style={{ fontFamily: '"Readex Pro", sans-serif', fontWeight: 500 }}
 					>
 						<TrendingUp size={16} />
-						<span>{isAr ? "الأكثر طلبًا" : "Most Popular"} </span>
+						<span>{mzPick(__loc, { ar: "الأكثر طلبًا", en: "Most Popular", fr: "Le plus populaire", tr: "En popüler", ur: "سب سے مقبول", ms: "Paling Popular", ru: "Самое популярное" })} </span>
 					</div>
 				)}
 
@@ -129,7 +132,7 @@ export function FeaturedToursCard({
 					{/* start_price */}
 					<div className="mb-4 ">
 						<span className="text-sm text-gray-600">
-							{isAr ? "ابتداءً من" : "Starting from"}
+							{mzPick(__loc, { ar: "ابتداءً من", en: "Starting from", fr: "À partir de", tr: "Başlangıç", ur: "شروع از", ms: "Bermula dari", ru: "От" })}
 						</span>
 						<div
 							className="text-2xl text-[#867957] mt-1 "
@@ -156,7 +159,7 @@ export function FeaturedToursCard({
 								style={{ fontFamily: '"Readex Pro", sans-serif' }}
 							>
 								<span>
-									{min_people_count} {isAr ? "شخص" : "people"}
+									{min_people_count} {mzPick(__loc, { ar: "شخص", en: "people", fr: "personnes", tr: "kişi", ur: "افراد", ms: "orang", ru: "чел." })}
 								</span>
 								<Users size={16} className="text-[#867957]" />
 							</div>
@@ -169,7 +172,7 @@ export function FeaturedToursCard({
 								className="text-gray-600 text-sm"
 								style={{ fontFamily: '"Readex Pro", sans-serif' }}
 							>
-								({rating_count} {isAr ? "تقييم" : "reviews"} )
+								({rating_count} {mzPick(__loc, { ar: "تقييم", en: "reviews", fr: "avis", tr: "değerlendirme", ur: "جائزے", ms: "ulasan", ru: "отзывов" })} )
 							</span>
 							<div className="flex items-center gap-1">
 								{[...Array(5)].map((_, i) => (
@@ -196,7 +199,7 @@ export function FeaturedToursCard({
 						className="w-full text-center bg-[#3C6652] text-white py-3 rounded-xl hover:bg-[#1E3A5F] transition-all shadow-md hover:shadow-lg"
 						style={{ fontFamily: '"Readex Pro", sans-serif', fontWeight: 500 }}
 					>
-						{isAr ? "شاهد التفاصيل" : "View Details"}
+						{mzPick(__loc, { ar: "شاهد التفاصيل", en: "View Details", fr: "Voir les détails", tr: "Ayrıntıları gör", ur: "تفصیلات دیکھیں", ms: "Lihat Butiran", ru: "Подробнее" })}
 					</a>
 
 					{disableBooking ? (
@@ -208,7 +211,7 @@ export function FeaturedToursCard({
 								fontWeight: 500,
 							}}
 						>
-							{isAr ? " قريباً ..." : "Soon ..."}
+							{mzPick(__loc, { ar: " قريباً ...", en: "Soon ...", fr: "Bientôt…", tr: "Yakında...", ur: "جلد آ رہا ہے...", ms: "Akan datang...", ru: "Скоро…" })}
 						</a>
 					) : (
 						<a
@@ -219,7 +222,7 @@ export function FeaturedToursCard({
 								fontWeight: 500,
 							}}
 						>
-							{isAr ? "احجز الآن ←" : "Book Now →"}
+							{mzPick(__loc, { ar: "احجز الآن ←", en: "Book Now →", fr: "Réserver →", tr: "Hemen rezervasyon →", ur: "ابھی بُک کریں ←", ms: "Tempah Sekarang →", ru: "Забронировать →" })}
 						</a>
 					)}
 				</div>

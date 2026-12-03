@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { experiencePath } from "@/lib/experiences";
 import { useState } from 'react';
 import { Star, ThumbsUp, MapPin } from 'lucide-react';
@@ -8,6 +10,7 @@ import { Star, ThumbsUp, MapPin } from 'lucide-react';
 
 
 export function ReviewCard({ review , isAr }) {
+	const __loc = useMzLocale();
   const [isExpanded, setIsExpanded] = useState(false);
   const [helpfulClicked, setHelpfulClicked] = useState(false);
   const [helpfulCount, setHelpfulCount] = useState(review.helpfulCount);
@@ -26,12 +29,12 @@ export function ReviewCard({ review , isAr }) {
 
   let cityName = 'Makkah';
   if (review.city=="makkah") 
-    cityName = isAr ? 'مكة المكرمة' : 'Makkah';
+    cityName = mzPick(__loc, { ar: 'مكة المكرمة', en: 'Makkah', fr: "La Mecque", tr: "Mekke", ur: "مکہ مکرمہ", ms: "Makkah", ru: "Мекка" });
   else if (review.city=="madinah") 
-    cityName = isAr ? 'المدينة المنورة' : 'Madinah';
+    cityName = mzPick(__loc, { ar: 'المدينة المنورة', en: 'Madinah', fr: "Médine", tr: "Medine", ur: "مدینہ منورہ", ms: "Madinah", ru: "Медина" });
 
-  let showLess = isAr ? 'عرض أقل' : 'Show Less';
-  let readMore = isAr ? 'قراءة المزيد' : 'Read More';
+  let showLess = mzPick(__loc, { ar: 'عرض أقل', en: 'Show Less', fr: "Voir moins", tr: "Daha az göster", ur: "کم دکھائیں", ms: "Tunjuk Kurang", ru: "Свернуть" });
+  let readMore = mzPick(__loc, { ar: 'قراءة المزيد', en: 'Read More', fr: "Lire la suite", tr: "Devamını oku", ur: "مزید پڑھیں", ms: "Baca Lagi", ru: "Читать далее" });
 
   return (
     <article className="rounded-2xl border-2 border-[#e2e8f0] bg-white p-6 shadow-md transition-all hover:shadow-lg md:p-8" >

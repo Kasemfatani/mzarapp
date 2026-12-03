@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
@@ -58,12 +59,10 @@ export default function RamadanSection({ lang, isSaudi = true }) {
 					<div>
 						<div className="text-[#867957] text-sm font-bold mb-3 flex items-center gap-3">
 							<span className="w-10 h-[2px] bg-[#867957]"></span>
-							{isAr ? "اكتشف تجاربنا" : "Discover our experiences"}
+							{mzPick(lang, { ar: "اكتشف تجاربنا", en: "Discover our experiences", fr: "Découvrez nos expériences", tr: "Deneyimlerimizi keşfedin", ur: "ہمارے تجربات دیکھیں", ms: "Terokai pengalaman kami", ru: "Наши программы" })}
 						</div>
 						<h2 className="text-3xl md:text-4xl font-bold text-[#004B40]">
-							{isAr
-								? "تجارب عيد الفطر"
-								: "Eid Al-Fitr Experiences"}
+							{mzPick(lang, { ar: "تجارب عيد الفطر", en: "Eid Al-Fitr Experiences", fr: "Expériences de l'Aïd al-Fitr", tr: "Ramazan Bayramı deneyimleri", ur: "عید الفطر کے تجربات", ms: "Pengalaman Aidilfitri", ru: "Программы на Ид аль-Фитр" })}
 						</h2>
 					</div>
 
@@ -72,7 +71,7 @@ export default function RamadanSection({ lang, isSaudi = true }) {
 							href="/all-trips"
 							className="text-[#004B40] font-bold flex items-center gap-2 hover:text-[#867957] transition-colors"
 						>
-							{isAr ? "عرض كافة التجارب" : "View all experiences"}
+							{mzPick(lang, { ar: "عرض كافة التجارب", en: "View all experiences", fr: "Voir toutes les expériences", tr: "Tüm deneyimleri görün", ur: "تمام تجربات دیکھیں", ms: "Lihat semua pengalaman", ru: "Все программы" })}
 							{isAr ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
 						</Link>
 					)}

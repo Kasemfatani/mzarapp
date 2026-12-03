@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getAddonUnitPrice } from "@/lib/addonPricing";
 
@@ -32,7 +33,7 @@ export function BookingAddonsField({
 	return (
 		<div className="flex flex-col gap-2 mt-4">
 			<p className="text-[#364153] font-semibold mb-2">
-				{isAr ? "إضافات اختيارية" : "Optional Add-ons"}
+				{mzPick(lang, { ar: "إضافات اختيارية", en: "Optional Add-ons", fr: "Options supplémentaires", tr: "İsteğe bağlı ekler", ur: "اختیاری اضافی سہولیات", ms: "Tambahan Pilihan", ru: "Дополнительные услуги" })}
 			</p>
 
 			{addons.map((addon) => {

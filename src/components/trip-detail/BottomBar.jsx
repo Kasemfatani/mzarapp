@@ -1,3 +1,4 @@
+import { pick as mzPick } from "@/i18n/locales";
 import { ArrowLeft, ArrowRight, Clock, Shield } from "lucide-react";
 import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
@@ -44,7 +45,7 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
 		displayPrice = data.start_price / SAR_RATE;
-		currencySymbol = isAr ? "دولار" : "USD";
+		currencySymbol = mzPick(lang, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 
 	// if path is /haram multiply price by 4
@@ -72,13 +73,9 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 	// WhatsApp prefilled message for special pages (language dependent)
 	let waMessage = "";
 	if (pathname === "/mashair") {
-		waMessage = isAr
-			? "مرحبًا مزار، أرغب في معرفة المزيد عن رحلة المشاعر."
-			: "Hello Mzar, I am interested to know more about Mashair trip.";
+		waMessage = mzPick(lang, { ar: "مرحبًا مزار، أرغب في معرفة المزيد عن رحلة المشاعر.", en: "Hello Mzar, I am interested to know more about Mashair trip.", fr: "Bonjour Mzar, je souhaite en savoir plus sur le voyage des Mashaer.", tr: "Merhaba Mzar, Meşair gezisi hakkında daha fazla bilgi almak istiyorum.", ur: "السلام علیکم مزار، میں مشاعر کے سفر کے بارے میں مزید جاننا چاہتا ہوں۔", ms: "Assalamualaikum Mzar, saya ingin mengetahui lebih lanjut tentang perjalanan Mashair.", ru: "Здравствуйте, Mzar! Хочу узнать больше о поездке по Машаир." });
 	} else if (pathname === "/haram") {
-		waMessage = isAr
-			? "مرحبًا مزار، أرغب في معرفة المزيد عن رحلة المسجد الحرام."
-			: "Hello Mzar, I am interested to know more about Masjid Al-Haram tour.";
+		waMessage = mzPick(lang, { ar: "مرحبًا مزار، أرغب في معرفة المزيد عن رحلة المسجد الحرام.", en: "Hello Mzar, I am interested to know more about Masjid Al-Haram tour.", fr: "Bonjour Mzar, je souhaite en savoir plus sur la visite de la Grande Mosquée.", tr: "Merhaba Mzar, Mescid-i Haram turu hakkında daha fazla bilgi almak istiyorum.", ur: "السلام علیکم مزار، میں مسجد الحرام کے دورے کے بارے میں مزید جاننا چاہتا ہوں۔", ms: "Assalamualaikum Mzar, saya ingin mengetahui lebih lanjut tentang lawatan Masjidil Haram.", ru: "Здравствуйте, Mzar! Хочу узнать больше об экскурсии по Заповедной мечети." });
 	}
 
 	return (
@@ -94,7 +91,7 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 					{/* Price Section */}
 					<div className="flex flex-col md:flex-row items-center gap-1">
 						<p className="text-[13px] md:text-[20px] leading-[1.5] text-white/80">
-							{isAr ? "السعر يبدأ من" : "Price starts from"}
+							{mzPick(lang, { ar: "السعر يبدأ من", en: "Price starts from", fr: "Prix à partir de", tr: "Başlangıç fiyatı", ur: "قیمت شروع از", ms: "Harga bermula dari", ru: "Цена от" })}
 						</p>
 						<div className="flex items-center gap-1">
 							<div className="">
@@ -107,7 +104,7 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 						</div>
 						{specialPage && (
 							<span className="text-white/80">
-								{isAr ? " لأربعة أشخاص" : " for 4 people"}
+								{mzPick(lang, { ar: " لأربعة أشخاص", en: " for 4 people", fr: " pour 4 personnes", tr: " 4 kişi için", ur: " 4 افراد کے لیے", ms: " untuk 4 orang", ru: " за 4 человек" })}
 							</span>
 						)}
 					</div>
@@ -119,7 +116,7 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 							className="bg-[#857856] hover:bg-[#756849] text-white px-6 py-3 rounded-[18px] flex items-center gap-3 transition-all shadow-md hover:shadow-lg"
 						>
 							<span className="text-[11px] md:text-[18px]  leading-[1.3]">
-								{isAr ? " قريباً ..." : "Soon ..."}
+								{mzPick(lang, { ar: " قريباً ...", en: "Soon ...", fr: "Bientôt…", tr: "Yakında...", ur: "جلد آ رہا ہے...", ms: "Akan datang...", ru: "Скоро…" })}
 							</span>
 						</a>
 					) : specialPage ? (
@@ -133,7 +130,7 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 						>
 							<i className="fa-brands fa-whatsapp"></i>
 							<span className="text-[13px] md:text-lg">
-								{isAr ? "تواصل عبر واتساب" : "Contact via WhatsApp"}
+								{mzPick(lang, { ar: "تواصل عبر واتساب", en: "Contact via WhatsApp", fr: "Contacter via WhatsApp", tr: "WhatsApp ile iletişim", ur: "واٹس ایپ پر رابطہ کریں", ms: "Hubungi melalui WhatsApp", ru: "Связаться в WhatsApp" })}
 							</span>
 						</a>
 					) : (
@@ -142,7 +139,7 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 							className="bg-[#857856] hover:bg-[#756849] text-white px-6 py-3 rounded-[18px] flex items-center gap-3 transition-all shadow-md hover:shadow-lg"
 						>
 							<span className="text-[11px] md:text-[18px]  leading-[1.3]">
-								{isAr ? "احجز الآن" : "Book Now"}
+								{mzPick(lang, { ar: "احجز الآن", en: "Book Now", fr: "Réserver", tr: "Hemen rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah Sekarang", ru: "Забронировать" })}
 							</span>
 							{isAr ? (
 								<ArrowLeft className="w-4 h-4" />
@@ -158,16 +155,14 @@ export function BottomBar({ lang, data, isSaudi = true }) {
 					<div className="flex items-center gap-2.5 py-1">
 						<Shield className="w-4 h-4 text-[#c9a463]" />
 						<span className="text-[11px] leading-[1.5] text-white/70">
-							{isAr
-								? "إلغاء مجاني قبل 24 ساعة"
-								: "Free cancellation before 24 hours"}
+							{mzPick(lang, { ar: "إلغاء مجاني قبل 24 ساعة", en: "Free cancellation before 24 hours", fr: "Annulation gratuite jusqu'à 24 heures avant", tr: "24 saat öncesine kadar ücretsiz iptal", ur: "24 گھنٹے پہلے تک مفت منسوخی", ms: "Pembatalan percuma sebelum 24 jam", ru: "Бесплатная отмена за 24 часа" })}
 						</span>
 					</div>
 					<div className="w-px h-4 bg-white/30"></div>
 					<div className="flex items-center gap-2.5 py-1">
 						<Clock className="w-4 h-4 text-[#c9a463]" />
 						<span className="text-[11px] leading-[1.5] text-white/70">
-							{isAr ? "تأكيد فوري" : "Instant confirmation"}
+							{mzPick(lang, { ar: "تأكيد فوري", en: "Instant confirmation", fr: "Confirmation instantanée", tr: "Anında onay", ur: "فوری تصدیق", ms: "Pengesahan segera", ru: "Мгновенное подтверждение" })}
 						</span>
 					</div>
 				</div>

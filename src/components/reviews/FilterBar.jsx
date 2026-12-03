@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick, isRtl as mzIsRtl } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useState, useEffect } from 'react';
 import { ChevronDown, RotateCcw } from 'lucide-react';
 import { ratingFilters, ratingFiltersEn  , cities, citiesEn ,  tourTypes, tourTypesEn , sortOptions } from './reviews';
@@ -7,6 +9,7 @@ import { ratingFilters, ratingFiltersEn  , cities, citiesEn ,  tourTypes, tourTy
 
 
 export function FilterBar({ onFiltersChange, totalResults , isAr }) {
+	const __loc = useMzLocale();
   const [isSticky, setIsSticky] = useState(false);
   const [rating, setRating] = useState('all');
   const [city, setCity] = useState('all');
@@ -43,14 +46,14 @@ export function FilterBar({ onFiltersChange, totalResults , isAr }) {
       <div className="container mx-auto max-w-7xl px-6 py-6 lg:px-8">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-lg text-[#718096]">
-            <span className="text-[#3C6652]">{totalResults}</span>  {isAr ? 'نتيجة' : 'Results'}
+            <span className="text-[#3C6652]">{totalResults}</span>  {mzPick(__loc, { ar: 'نتيجة', en: 'Results', fr: "Résultats", tr: "Sonuçlar", ur: "نتائج", ms: "Keputusan", ru: "Результаты" })}
           </p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
           {/* Rating Filter */}
           <div className="relative">
-            <label className="mb-2 block text-base text-[#4a5568]" >{isAr ? 'التقييم' : 'Rating'}</label>
+            <label className="mb-2 block text-base text-[#4a5568]" >{mzPick(__loc, { ar: 'التقييم', en: 'Rating', fr: "Note", tr: "Puan", ur: "ریٹنگ", ms: "Penilaian", ru: "Рейтинг" })}</label>
             <div className="relative">
               <select
                 value={rating}
@@ -63,13 +66,13 @@ export function FilterBar({ onFiltersChange, totalResults , isAr }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className={`pointer-events-none absolute ${isAr ? 'left-3' : 'right-3'} top-1/2 h-5 w-5 -translate-y-1/2 text-[#718096]`} />
+              <ChevronDown className={`pointer-events-none absolute ${mzIsRtl(__loc) ? 'left-3' : 'right-3'} top-1/2 h-5 w-5 -translate-y-1/2 text-[#718096]`} />
             </div>
           </div>
 
           {/* City Filter */}
           <div className="relative">
-            <label className="mb-2 block text-base text-[#4a5568]" >{isAr ? 'المدينة' : 'City'}</label>
+            <label className="mb-2 block text-base text-[#4a5568]" >{mzPick(__loc, { ar: 'المدينة', en: 'City', fr: "Ville", tr: "Şehir", ur: "شہر", ms: "Bandar", ru: "Город" })}</label>
             <div className="relative">
               <select
                 value={city}
@@ -82,13 +85,13 @@ export function FilterBar({ onFiltersChange, totalResults , isAr }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className={`pointer-events-none absolute ${isAr ? 'left-3' : 'right-3'} top-1/2 h-5 w-5 -translate-y-1/2 text-[#718096]`} />
+              <ChevronDown className={`pointer-events-none absolute ${mzIsRtl(__loc) ? 'left-3' : 'right-3'} top-1/2 h-5 w-5 -translate-y-1/2 text-[#718096]`} />
             </div>
           </div>
 
           {/* Tour Type Filter */}
           <div className="relative">
-            <label className="mb-2 block text-base text-[#4a5568]" >{isAr ? 'نوع الجولة' : 'Tour Type'}</label>
+            <label className="mb-2 block text-base text-[#4a5568]" >{mzPick(__loc, { ar: 'نوع الجولة', en: 'Tour Type', fr: "Type de visite", tr: "Tur türü", ur: "دورے کی قسم", ms: "Jenis Lawatan", ru: "Тип экскурсии" })}</label>
             <div className="relative">
               <select
                 value={tourType}
@@ -101,7 +104,7 @@ export function FilterBar({ onFiltersChange, totalResults , isAr }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className={`pointer-events-none absolute ${isAr ? 'left-3' : 'right-3'} top-1/2 h-5 w-5 -translate-y-1/2 text-[#718096]`} />
+              <ChevronDown className={`pointer-events-none absolute ${mzIsRtl(__loc) ? 'left-3' : 'right-3'} top-1/2 h-5 w-5 -translate-y-1/2 text-[#718096]`} />
             </div>
           </div>
 
@@ -131,7 +134,7 @@ export function FilterBar({ onFiltersChange, totalResults , isAr }) {
               className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#3C6652] bg-transparent px-4 py-3 text-lg text-[#3C6652] transition-all hover:bg-[#3C6652] hover:text-white"
             >
               <RotateCcw className="h-5 w-5" />
-              <span>{isAr ? 'إعادة التصفية' : 'Reset Filters'}</span>
+              <span>{mzPick(__loc, { ar: 'إعادة التصفية', en: 'Reset Filters', fr: "Réinitialiser les filtres", tr: "Filtreleri sıfırla", ur: "فلٹرز ری سیٹ کریں", ms: "Set Semula Penapis", ru: "Сбросить фильтры" })}</span>
             </button>
           </div>
         </div>

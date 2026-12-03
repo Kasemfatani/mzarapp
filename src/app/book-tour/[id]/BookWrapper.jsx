@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import { getAttributionPayload } from "@/lib/attribution";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { TripSummaryCard } from "@/components/book-components/TripSummaryCard";
@@ -31,14 +32,14 @@ const STORAGE_KEY = "bookTour.selection";
 
 const getSchema = (lang, max_people_count = 20) => {
 	const requiredDate =
-		lang === "ar" ? "يرجى اختيار تاريخ" : "Please select a date";
+		mzPick(lang, { ar: "يرجى اختيار تاريخ", en: "Please select a date", fr: "Veuillez choisir une date", tr: "Lütfen bir tarih seçin", ur: "براہ کرم تاریخ منتخب کریں", ms: "Sila pilih tarikh", ru: "Выберите дату" });
 	const requiredTime =
-		lang === "ar" ? "يرجى اختيار الوقت" : "Please choose a time";
+		mzPick(lang, { ar: "يرجى اختيار الوقت", en: "Please choose a time", fr: "Veuillez choisir un horaire", tr: "Lütfen bir saat seçin", ur: "براہ کرم وقت منتخب کریں", ms: "Sila pilih masa", ru: "Выберите время" });
 	const requiredMeet =
-		lang === "ar" ? "يرجى اختيار نقطة التجمع" : "Please select a meeting point";
-	const reqName = lang === "ar" ? "الاسم مطلوب" : "Name is required";
+		mzPick(lang, { ar: "يرجى اختيار نقطة التجمع", en: "Please select a meeting point", fr: "Veuillez choisir un point de rendez-vous", tr: "Lütfen bir buluşma noktası seçin", ur: "براہ کرم ملاقات کی جگہ منتخب کریں", ms: "Sila pilih tempat pertemuan", ru: "Выберите место встречи" });
+	const reqName = mzPick(lang, { ar: "الاسم مطلوب", en: "Name is required", fr: "Le nom est obligatoire", tr: "Ad zorunludur", ur: "نام درج کرنا ضروری ہے", ms: "Nama diperlukan", ru: "Укажите имя" });
 	const reqPhone =
-		lang === "ar" ? "رقم الواتساب مطلوب" : "WhatsApp is required";
+		mzPick(lang, { ar: "رقم الواتساب مطلوب", en: "WhatsApp is required", fr: "Le numéro WhatsApp est obligatoire", tr: "WhatsApp numarası zorunludur", ur: "واٹس ایپ نمبر ضروری ہے", ms: "Nombor WhatsApp diperlukan", ru: "Укажите номер WhatsApp" });
 
 	return z
 		.object({
@@ -83,9 +84,7 @@ const getSchema = (lang, max_people_count = 20) => {
 			{
 				path: ["group_age_counts"],
 				message:
-					lang === "ar"
-						? "يرجى إضافة شخص واحد على الأقل"
-						: "Please add at least one person",
+					mzPick(lang, { ar: "يرجى إضافة شخص واحد على الأقل", en: "Please add at least one person", fr: "Veuillez ajouter au moins une personne", tr: "Lütfen en az bir kişi ekleyin", ur: "براہ کرم کم از کم ایک فرد شامل کریں", ms: "Sila tambah sekurang-kurangnya seorang", ru: "Добавьте хотя бы одного человека" }),
 			},
 		);
 };
@@ -139,9 +138,7 @@ export default function BookTourPage({
 				const params = new URLSearchParams(window.location.search);
 				if (params.get("status") === "failed") {
 					toast.error(
-						lang === "ar"
-							? "فشلت عملية الدفع. يرجى المحاولة مرة أخرى."
-							: "Payment failed. Please try again.",
+						mzPick(lang, { ar: "فشلت عملية الدفع. يرجى المحاولة مرة أخرى.", en: "Payment failed. Please try again.", fr: "Le paiement a échoué. Veuillez réessayer.", tr: "Ödeme başarısız oldu. Lütfen tekrar deneyin.", ur: "ادائیگی ناکام ہو گئی۔ براہ کرم دوبارہ کوشش کریں۔", ms: "Pembayaran gagal. Sila cuba lagi.", ru: "Оплата не прошла. Попробуйте ещё раз." }),
 					);
 				}
 			}
@@ -338,9 +335,7 @@ export default function BookTourPage({
 					Number(bookingValues.people || 0) > Number(leftSeats)
 				) {
 					toast.error(
-						lang === "ar"
-							? `الحد الأقصى للمقاعد المتاحة هو ${leftSeats}`
-							: `Available seats limit is ${leftSeats}`,
+						mzPick(lang, { ar: `الحد الأقصى للمقاعد المتاحة هو ${leftSeats}`, en: `Available seats limit is ${leftSeats}`, fr: `Le nombre maximal de places disponibles est ${leftSeats}`, tr: `Mevcut koltuk sınırı ${leftSeats}`, ur: `دستیاب نشستوں کی حد ${leftSeats} ہے`, ms: `Had tempat duduk yang tersedia ialah ${leftSeats}`, ru: `Максимум доступных мест: ${leftSeats}` }),
 					);
 					return;
 				}
@@ -396,9 +391,7 @@ export default function BookTourPage({
 						if (!customerResponse.ok || !customerResult?.status) {
 							throw new Error(
 								customerResult?.message ||
-									(lang === "ar"
-										? "تعذر حفظ معلومات الحجز"
-										: "Could not save your booking details."),
+									(mzPick(lang, { ar: "تعذر حفظ معلومات الحجز", en: "Could not save your booking details.", fr: "Impossible d'enregistrer les détails de votre réservation.", tr: "Rezervasyon bilgileriniz kaydedilemedi.", ur: "آپ کی بکنگ کی تفصیلات محفوظ نہیں ہو سکیں۔", ms: "Butiran tempahan anda tidak dapat disimpan.", ru: "Не удалось сохранить данные бронирования." })),
 							);
 						}
 					}
@@ -439,9 +432,7 @@ export default function BookTourPage({
 
 					if (!res.ok || !json.status) {
 						toast.error(
-							lang === "ar"
-								? "حدث خطأ أثناء إرسال المعلومات"
-								: "Something went wrong sending the info",
+							mzPick(lang, { ar: "حدث خطأ أثناء إرسال المعلومات", en: "Something went wrong sending the info", fr: "Une erreur s'est produite lors de l'envoi des informations", tr: "Bilgiler gönderilirken bir hata oluştu", ur: "معلومات بھیجتے وقت کوئی خرابی پیش آئی", ms: "Berlaku ralat semasa menghantar maklumat", ru: "Не удалось отправить данные" }),
 						);
 						return;
 					}
@@ -589,7 +580,7 @@ export default function BookTourPage({
 					if (!clickpayRes.ok || !clickpayJson?.paymentUrl) {
 						toast.error(
 							clickpayJson?.error ||
-								(lang === "ar" ? "فشل بدء الدفع" : "Failed to start payment"),
+								(mzPick(lang, { ar: "فشل بدء الدفع", en: "Failed to start payment", fr: "Impossible de lancer le paiement", tr: "Ödeme başlatılamadı", ur: "ادائیگی شروع نہیں ہو سکی", ms: "Gagal memulakan pembayaran", ru: "Не удалось начать оплату" })),
 						);
 						return;
 					}
@@ -597,9 +588,7 @@ export default function BookTourPage({
 				} catch (e) {
 					console.error("Booking or ClickPay error", e);
 					toast.error(
-						lang === "ar"
-							? "فشل إرسال المعلومات أو بدء الدفع"
-							: "Failed to send info or start payment",
+						mzPick(lang, { ar: "فشل إرسال المعلومات أو بدء الدفع", en: "Failed to send info or start payment", fr: "Impossible d'envoyer les informations ou de lancer le paiement", tr: "Bilgiler gönderilemedi veya ödeme başlatılamadı", ur: "معلومات بھیجنا یا ادائیگی شروع کرنا ممکن نہیں ہوا", ms: "Gagal menghantar maklumat atau memulakan pembayaran", ru: "Не удалось отправить данные или начать оплату" }),
 					);
 				} finally {
 					setLoading(false); // reset loading if error occurs
@@ -663,7 +652,7 @@ export default function BookTourPage({
 	}
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
+		<div className={mzDir(lang)}>
 			<div className=" bg-[#fafbfc] py-8">
 				<div className="max-w-7xl mx-auto px-4">
 					<div className="flex flex-col-reverse md:flex-row  gap-8 md:gap-12">

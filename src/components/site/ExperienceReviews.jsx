@@ -1,3 +1,4 @@
+import { pick as mzPick, dirOf as mzDir, intlFor as mzIntl } from "@/i18n/locales";
 import { Star } from "lucide-react";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 import s from "./reviews.module.css";
@@ -34,10 +35,10 @@ export default async function ExperienceReviews({ id, lang = "ar", name, url, im
 	const data = await getReviews(id, lang);
 	if (!data || !data.count || !data.average) return null;
 	const isAr = lang === "ar";
-	const nf = new Intl.NumberFormat(isAr ? "ar-SA-u-nu-latn" : "en", { maximumFractionDigits: 1 });
+	const nf = new Intl.NumberFormat(mzIntl(lang, "ar-SA-u-nu-latn", "en"), { maximumFractionDigits: 1 });
 	const fmtDate = (d) =>
 		d
-			? new Intl.DateTimeFormat(isAr ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { month: "long", year: "numeric" }).format(new Date(d))
+			? new Intl.DateTimeFormat(mzIntl(lang, "ar-SA-u-ca-gregory-nu-latn", "en-GB"), { month: "long", year: "numeric" }).format(new Date(d))
 			: "";
 	const reviews = Array.isArray(data.reviews) ? data.reviews : [];
 
@@ -61,7 +62,7 @@ export default async function ExperienceReviews({ id, lang = "ar", name, url, im
 					review: reviews.slice(0, 5).map((r) => ({
 						"@type": "Review",
 						reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
-						author: { "@type": "Person", name: r.name || (isAr ? "ضيف مزار" : "Mzar guest") },
+						author: { "@type": "Person", name: r.name || (mzPick(lang, { ar: "ضيف مزار", en: "Mzar guest", fr: "Visiteur Mzar", tr: "Mzar misafiri", ur: "مزار کا مہمان", ms: "Tetamu Mzar", ru: "Гость Mzar" })) },
 						...(r.date ? { datePublished: r.date } : {}),
 						reviewBody: r.text,
 					})),
@@ -70,19 +71,17 @@ export default async function ExperienceReviews({ id, lang = "ar", name, url, im
 	};
 
 	return (
-		<section className={embedded ? s.embedded : s.wrap} dir={isAr ? "rtl" : "ltr"} aria-labelledby={`reviews-${id}`} id="reviews">
+		<section className={embedded ? s.embedded : s.wrap} dir={mzDir(lang)} aria-labelledby={`reviews-${id}`} id="reviews">
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 			<h2 id={`reviews-${id}`} className={s.title}>
-				{isAr ? "آراء ضيوف التجربة" : "What guests say"}
+				{mzPick(lang, { ar: "آراء ضيوف التجربة", en: "What guests say", fr: "Ce qu'en disent les visiteurs", tr: "Misafirler ne diyor", ur: "مہمان کیا کہتے ہیں", ms: "Kata tetamu", ru: "Что говорят гости" })}
 			</h2>
 			<div className={s.summary}>
 				<strong className={s.avg}>{nf.format(data.average)}</strong>
 				<div>
 					<Stars value={data.average} size={20} />
 					<p className={s.count}>
-						{isAr
-							? `من ${nf.format(data.count)} تقييم من ضيوف حضروا التجربة`
-							: `from ${nf.format(data.count)} ratings by guests who took this experience`}
+						{mzPick(lang, { ar: `من ${nf.format(data.count)} تقييم من ضيوف حضروا التجربة`, en: `from ${nf.format(data.count)} ratings by guests who took this experience`, fr: `sur ${nf.format(data.count)} évaluations de visiteurs ayant vécu cette expérience`, tr: `bu deneyimi yaşayan misafirlerin ${nf.format(data.count)} değerlendirmesinden`, ur: `یہ تجربہ کرنے والے مہمانوں کی ${nf.format(data.count)} ریٹنگز سے`, ms: `daripada ${nf.format(data.count)} penilaian oleh tetamu yang menyertai pengalaman ini`, ru: `по ${nf.format(data.count)} оценкам гостей, побывавших на программе` })}
 					</p>
 				</div>
 			</div>
@@ -93,7 +92,7 @@ export default async function ExperienceReviews({ id, lang = "ar", name, url, im
 							<div className={s.cardHead}>
 								<Stars value={r.rating} />
 								<span className={s.meta}>
-									{r.name || (isAr ? "ضيف مزار" : "Mzar guest")}
+									{r.name || (mzPick(lang, { ar: "ضيف مزار", en: "Mzar guest", fr: "Visiteur Mzar", tr: "Mzar misafiri", ur: "مزار کا مہمان", ms: "Tetamu Mzar", ru: "Гость Mzar" }))}
 									{r.date ? ` · ${fmtDate(r.date)}` : ""}
 								</span>
 							</div>

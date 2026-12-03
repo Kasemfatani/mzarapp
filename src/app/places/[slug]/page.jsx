@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import EditorialArticle from "@/components/editorial/EditorialArticle";
 import PlaceExtras from "@/components/places/PlaceExtras";
 import { categoryLabel, g } from "@/lib/placesGuideI18n";
 import { BLOG_URL } from "@/lib/apiConfig";
 import { CITY_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placePath, t } from "@/lib/places";
-import { getArticlesAbout, getPackages, getPlace, getPlaces, placeLang } from "@/components/places/data";
+import { getArticlesAbout, getPackages, getPlace, getPlaces, isUntranslated, placeLang, placeLanguages } from "@/components/places/data";
 
 // Landmark pages use the same editorial template as the articles (typography, layout,
 // contents, reading tools, share, related experiences), with the landmark's content from the app.
@@ -12,8 +12,9 @@ import { getArticlesAbout, getPackages, getPlace, getPlaces, placeLang } from "@
 export const revalidate = 1800;
 const SITE = "https://www.mzarapp.com";
 
+// The whole site now exists in every guide language.
 function siteLang(lang) {
-	return lang === "ar" || lang === "ur" ? "ar" : "en";
+	return lang;
 }
 
 function esc(s) {
@@ -61,11 +62,16 @@ export async function generateMetadata({ params }) {
 	const lang = placeLang();
 	const place = await getPlace(params.slug, lang);
 	if (!place) return {};
+	// Not translated yet: the page itself forwards to /en (a streamed, client-side redirect
+	// because of the root loading state), so keep this URL out of the index meanwhile.
+	if (isUntranslated(place, lang)) {
+		return { robots: { index: false, follow: true }, alternates: { canonical: `${SITE}${placePath(place.slug, "en")}` } };
+	}
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
-	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" ? "مزار" : "Mzar"}`;
+	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" || lang === "ur" ? "مزار" : "Mzar"}`;
 	const description = plainDescription(place);
 	const languages = Object.fromEntries(
-		(place.languages || []).filter((l) => PLACE_LOCALES.includes(l)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
+		(await placeLanguages(place)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
 	);
 	if (languages.ar) languages["x-default"] = languages.ar;
 	const canonical = `${SITE}${placePath(place.slug, lang)}`;
@@ -99,6 +105,8 @@ export default async function PlacePage({ params }) {
 	const lang = placeLang();
 	const [place, places] = await Promise.all([getPlace(params.slug, lang), getPlaces(lang)]);
 	if (!place) notFound();
+	// Not translated into this language yet: send readers to the English page.
+	if (isUntranslated(place, lang)) redirect(placePath(place.slug, "en"));
 
 	const sl = siteLang(lang);
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";

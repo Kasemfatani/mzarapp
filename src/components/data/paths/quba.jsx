@@ -1,71 +1,55 @@
+import { pick as mzPick } from "@/i18n/locales";
+import { getServerLocale } from "@/lib/localeServer";
 export default function getQuba(isAr) {
+	const __loc = getServerLocale();
 	return {
 		id: 73,
-		title: isAr
-			? "جربة زيارة دروب الهجرة الأولى"
-			: "Experience the Visit to the First Migration Paths",
-		description: isAr
-			? "مسار قباء رحلة تاريخية نسير فيها على خُطى النبي ﷺ وصحابته الكرام، بين المواقع التي شهدت بداية النور في المدينة المنورة."
-			: "Quba Tour ــ a historical journey in which we follow the footsteps of the Prophet ﷺ and his noble Companions, moving between the locations that witnessed the dawn of light in Al-Madinah Al-Munawwarah. ",
+		title: mzPick(__loc, { ar: "جربة زيارة دروب الهجرة الأولى", en: "Experience the Visit to the First Migration Paths", fr: "Expérience de visite des chemins de la première Hégire", tr: "İlk Hicret Yollarını Ziyaret Deneyimi", ur: "پہلی ہجرت کے راستوں کی زیارت کا تجربہ", ms: "Pengalaman Melawat Laluan Hijrah Pertama", ru: "Программа «Пути первой хиджры»" }),
+		description: mzPick(__loc, { ar: "مسار قباء رحلة تاريخية نسير فيها على خُطى النبي ﷺ وصحابته الكرام، بين المواقع التي شهدت بداية النور في المدينة المنورة.", en: "Quba Tour ــ a historical journey in which we follow the footsteps of the Prophet ﷺ and his noble Companions, moving between the locations that witnessed the dawn of light in Al-Madinah Al-Munawwarah. ", fr: "Circuit de Quba — un voyage historique sur les pas du Prophète ﷺ et de ses nobles Compagnons, entre les lieux qui ont vu l'aube de la lumière à Médine. ", tr: "Kuba Turu — Peygamber ﷺ ve değerli sahabelerinin izinden giderek Medine-i Münevvere'de nurun doğuşuna tanıklık eden mekânlar arasında tarihî bir yolculuk. ", ur: "قباء کا دورہ — ایک تاریخی سفر جس میں ہم نبی کریم ﷺ اور آپ کے جلیل القدر صحابہ کے نقشِ قدم پر چلتے ہوئے ان مقامات کی زیارت کرتے ہیں جنہوں نے مدینہ منورہ میں نور کی سحر دیکھی۔ ", ms: "Lawatan Quba — perjalanan sejarah menjejaki langkah Nabi ﷺ dan para sahabat baginda yang mulia, antara lokasi yang menyaksikan fajar cahaya di Al-Madinah Al-Munawwarah. ", ru: "Тур в Кубу — историческое путешествие по стопам Пророка ﷺ и его благородных сподвижников, по местам, где в Медине занялась заря света. " }),
 		image: "/trip-detail/water-bottles.webp",
 		capacity: 45,
-		duration: isAr ? " ساعتين و 5 دقائق" : "2 hours and 5 minutes",
+		duration: mzPick(__loc, { ar: " ساعتين و 5 دقائق", en: "2 hours and 5 minutes", fr: "2 h 05", tr: "2 saat 5 dakika", ur: "2 گھنٹے 5 منٹ", ms: "2 jam 5 minit", ru: "2 часа 5 минут" }),
 		rating: 4.7,
 		reviewCount: 512,
 		price: 89,
-		availability: isAr ? "متاحة يومياً" : "Available daily",
-		times: isAr ? " 6:00 ص - 5:00 م" : " 6:00 AM - 5:00 PM",
+		availability: mzPick(__loc, { ar: "متاحة يومياً", en: "Available daily", fr: "Disponible tous les jours", tr: "Her gün mevcut", ur: "روزانہ دستیاب", ms: "Tersedia setiap hari", ru: "Ежедневно" }),
+		times: mzPick(__loc, { ar: " 6:00 ص - 5:00 م", en: " 6:00 AM - 5:00 PM", fr: " 6 h - 17 h", tr: " 06:00 - 17:00", ur: " صبح 6:00 - شام 5:00", ms: " 6:00 pagi - 5:00 petang", ru: " 6:00–17:00" }),
 		meetingPoint: "-",
 		highlights: [
 			{
 				icon: "map-pin",
-				title: isAr ? "نقطة الانطلاق" : "Meeting  Point",
-				detail: isAr
-					? "السائق يصل إلى موقعك في أي مكان"
-					: "Driver arrives at your location anywhere",
+				title: mzPick(__loc, { ar: "نقطة الانطلاق", en: "Meeting  Point", fr: "Point de rendez-vous", tr: "Buluşma noktası", ur: "ملاقات کی جگہ", ms: "Tempat Pertemuan", ru: "Место встречи" }),
+				detail: mzPick(__loc, { ar: "السائق يصل إلى موقعك في أي مكان", en: "Driver arrives at your location anywhere", fr: "Le chauffeur vient vous chercher où que vous soyez", tr: "Sürücü bulunduğunuz her yere gelir", ur: "ڈرائیور جہاں بھی آپ ہوں وہاں پہنچ جاتا ہے", ms: "Pemandu tiba di lokasi anda di mana-mana sahaja", ru: "Водитель приедет за вами в любое место" }),
 			},
 			{
 				icon: "compass",
-				title: isAr ? "تحقق ذكي " : "Smart Verification",
-				detail: isAr
-					? "تحقق من الوصول للوجهة تلقائياً"
-					: "Automatic verification upon arrival at each destination",
+				title: mzPick(__loc, { ar: "تحقق ذكي ", en: "Smart Verification", fr: "Vérification intelligente", tr: "Akıllı doğrulama", ur: "اسمارٹ تصدیق", ms: "Pengesahan Pintar", ru: "Умная проверка" }),
+				detail: mzPick(__loc, { ar: "تحقق من الوصول للوجهة تلقائياً", en: "Automatic verification upon arrival at each destination", fr: "Vérification automatique à l'arrivée à chaque destination", tr: "Her durağa varışta otomatik doğrulama", ur: "ہر مقام پر پہنچنے پر خودکار تصدیق", ms: "Pengesahan automatik semasa tiba di setiap destinasi", ru: "Автоматическая отметка по прибытии в каждую точку" }),
 			},
 			{
 				icon: "globe",
-				title: isAr ? "محتوى بعدة لغات" : "Multilingual Content",
-				detail: isAr
-					? "محتوى إثرائي متوفر بـ8 لغات عالمية"
-					: "Enriching content available in 8 international languages",
+				title: mzPick(__loc, { ar: "محتوى بعدة لغات", en: "Multilingual Content", fr: "Contenu multilingue", tr: "Çok dilli içerik", ur: "کثیر لسانی مواد", ms: "Kandungan Pelbagai Bahasa", ru: "Контент на многих языках" }),
+				detail: mzPick(__loc, { ar: "محتوى إثرائي متوفر بـ8 لغات عالمية", en: "Enriching content available in 8 international languages", fr: "Un contenu enrichissant disponible en 8 langues internationales", tr: "8 uluslararası dilde zenginleştirici içerik", ur: "8 بین الاقوامی زبانوں میں معلوماتی مواد", ms: "Kandungan pengayaan tersedia dalam 8 bahasa antarabangsa", ru: "Познавательный контент на 8 международных языках" }),
 			},
 			{
 				icon: "calendar",
-				title: isAr ? "حجز مرن" : "Flexible Booking",
-				detail: isAr
-					? "إلغاء مجاني حتى 24 ساعة قبل الموعد"
-					: "Free cancellation up to 24 hours before the appointment",
+				title: mzPick(__loc, { ar: "حجز مرن", en: "Flexible Booking", fr: "Réservation flexible", tr: "Esnek rezervasyon", ur: "لچکدار بُکنگ", ms: "Tempahan Fleksibel", ru: "Гибкое бронирование" }),
+				detail: mzPick(__loc, { ar: "إلغاء مجاني حتى 24 ساعة قبل الموعد", en: "Free cancellation up to 24 hours before the appointment", fr: "Annulation gratuite jusqu'à 24 heures avant le rendez-vous", tr: "Randevudan 24 saat öncesine kadar ücretsiz iptal", ur: "وقت سے 24 گھنٹے پہلے تک مفت منسوخی", ms: "Pembatalan percuma sehingga 24 jam sebelum temu janji", ru: "Бесплатная отмена не позднее чем за 24 часа" }),
 			},
 			{
 				icon: "shield",
-				title: isAr ? "روايات موثوقة" : "Verified Narratives",
-				detail: isAr
-					? "قصص إثرائية معتمدة تُحكى لأول مرة"
-					: "Authentic enrichment stories shared for the first time",
+				title: mzPick(__loc, { ar: "روايات موثوقة", en: "Verified Narratives", fr: "Des récits vérifiés", tr: "Doğrulanmış anlatılar", ur: "مستند روایات", ms: "Kisah Disahkan", ru: "Проверенные рассказы" }),
+				detail: mzPick(__loc, { ar: "قصص إثرائية معتمدة تُحكى لأول مرة", en: "Authentic enrichment stories shared for the first time", fr: "Des récits enrichissants authentiques partagés pour la première fois", tr: "İlk kez paylaşılan özgün zenginleştirici anlatılar", ur: "پہلی بار پیش کی جانے والی مستند معلوماتی کہانیاں", ms: "Kisah pengayaan autentik yang dikongsi buat kali pertama", ru: "Подлинные познавательные истории, впервые доступные публике" }),
 			},
 			{
 				icon: "map-pin",
-				title: isAr ? "شهادة إتمام الزيارة وفلاتر تصوير" : "Certificate of Completion & Photo Filters",
-				detail: isAr
-					? "توثيق التجربة وتخليد الذكرى"
-					: "Document your experience & preserve the memory ",
+				title: mzPick(__loc, { ar: "شهادة إتمام الزيارة وفلاتر تصوير", en: "Certificate of Completion & Photo Filters", fr: "Certificat de participation et filtres photo", tr: "Tamamlama sertifikası ve fotoğraf filtreleri", ur: "تکمیل کا سرٹیفکیٹ اور فوٹو فلٹرز", ms: "Sijil Penyertaan & Penapis Foto", ru: "Сертификат и фотофильтры" }),
+				detail: mzPick(__loc, { ar: "توثيق التجربة وتخليد الذكرى", en: "Document your experience & preserve the memory ", fr: "Immortalisez votre expérience et gardez-en le souvenir ", tr: "Deneyiminizi belgeleyin ve hatırasını saklayın ", ur: "اپنے تجربے کو محفوظ کریں اور یاد کو قائم رکھیں ", ms: "Abadikan pengalaman anda dan simpan kenangannya ", ru: "Сохраните впечатления и память о поездке " }),
 			},
 		],
 		about: {
-			desc: isAr
-				? "نأخذكم في رحلة تاريخية نسير فيها على خُطى النبي ﷺ وصحابته الكرام، بين المواقع التي شهدت بداية النور في طيبة الطيبة."
-				: "We take you on a historical journey, walking in the footsteps of the Prophet ﷺ and his noble Companions, through places that witnessed the beginning of light in the blessed city of Taybah.",
-			list: isAr
-				? [
+			desc: mzPick(__loc, { ar: "نأخذكم في رحلة تاريخية نسير فيها على خُطى النبي ﷺ وصحابته الكرام، بين المواقع التي شهدت بداية النور في طيبة الطيبة.", en: "We take you on a historical journey, walking in the footsteps of the Prophet ﷺ and his noble Companions, through places that witnessed the beginning of light in the blessed city of Taybah.", fr: "Nous vous emmenons dans un voyage historique sur les pas du Prophète ﷺ et de ses nobles Compagnons, à travers les lieux qui ont vu les débuts de la lumière dans la ville bénie de Tayba.", tr: "Sizi Peygamber ﷺ ve değerli sahabelerinin izinden giden, mübarek Tayyibe şehrinde nurun başlangıcına tanıklık eden mekânlarda tarihî bir yolculuğa çıkarıyoruz.", ur: "ہم آپ کو ایک تاریخی سفر پر لے جاتے ہیں، نبی کریم ﷺ اور آپ کے جلیل القدر صحابہ کے نقشِ قدم پر، ان مقامات سے گزرتے ہوئے جنہوں نے مبارک شہر طیبہ میں نور کا آغاز دیکھا۔", ms: "Kami membawa anda dalam perjalanan sejarah menjejaki langkah Nabi ﷺ dan para sahabat baginda, melalui tempat-tempat yang menyaksikan permulaan cahaya di kota Taibah yang diberkati.", ru: "Мы отправимся в историческое путешествие по стопам Пророка ﷺ и его благородных сподвижников — по местам, где зародился свет в благословенной Тайбе." }),
+			list: mzPick(__loc, { ar: [
 						"بئر الفقير ــ البئر التي غرس عندها النبي ﷺ النخيل بيديه الشريفتين.",
 						"بئر غرس ــ بئر شرب منها النبي ﷺ.",
 						"دار كلثوم بن الهدم ــ أول دار نزل فيها النبي ﷺ عند قدومه المدينة.",
@@ -75,8 +59,7 @@ export default function getQuba(isAr) {
 						"بستان المستظل وبئر عذق ــ موضع استراح فيه النبي ﷺ.",
 						"وفي ختام المسار، سنزور المساجد السبعة ــ مواقع شهدت قصصا في غزوة الأحزاب.",
 						"رحلة تمتزج فيها أنوار النبوة بروح الدعاء، وتُجسّد تحول المدينة إلى منطلق النور والرسالة.",
-				  ]
-				: [
+				  ], en: [
 						"Bir Al-Faqir ــ The well near which the Prophet ﷺ planted palm trees with his blessed hands.",
 						"Ghars Well ــ A well from which the Prophet ﷺ drank.",
 						"The House of Kulthoom ibn Al-Hedem ــ The first home the Prophet ﷺ stayed in upon arriving in Madinah.",
@@ -86,34 +69,130 @@ export default function getQuba(isAr) {
 						"Al-Mustazall Garden & ‘Edhq ــ A place where the Prophet ﷺ rested.",
 						"At the end of the route, we will visit the Seven Mosques, sites associated with the Battle of the Trench.",
 						"A journey where the light of Prophethood meets the spirit of devotion, embodying Madinah as the birthplace of the message.",
-				  ],
+				  ], fr: [
+						"Bir al-Faqir — le puits près duquel le Prophète ﷺ planta des palmiers de ses mains bénies.",
+						"Le puits de Ghars — un puits dont le Prophète ﷺ a bu.",
+						"La maison de Kulthum ibn al-Hidm — la première demeure où le Prophète ﷺ séjourna à son arrivée à Médine.",
+						"La maison de Sa'd ibn Khaythama — lieu de rencontre des Muhajirun et des Ansar.",
+						"La mosquée de Quba — la première mosquée fondée sur la piété.",
+						"Le puits d'Aris — où s'assit le Prophète ﷺ, lié à l'histoire de la bague du Prophète ﷺ.",
+						"Le jardin d'al-Mustazall et 'Idhq — un lieu où le Prophète ﷺ se reposa.",
+						"À la fin du parcours, nous visiterons les Sept Mosquées, sites liés à la bataille du Fossé.",
+						"Un voyage où la lumière de la Prophétie rencontre l'esprit de dévotion, et où Médine apparaît comme le berceau du message.",
+				  ], tr: [
+						"Bi'r-i Fakîr — Peygamber ﷺ'in mübarek elleriyle hurma ağaçları diktiği kuyu.",
+						"Gars Kuyusu — Peygamber ﷺ'in suyundan içtiği kuyu.",
+						"Külsüm bin Hidm'in evi — Peygamber ﷺ'in Medine'ye vardığında ilk kaldığı ev.",
+						"Sa'd bin Hayseme'nin evi — Muhacirlerle Ensar'ın buluşma yeri.",
+						"Kuba Mescidi — takva üzerine kurulan ilk mescit.",
+						"Eris Kuyusu — Peygamber ﷺ'in oturduğu ve Peygamber ﷺ'in yüzüğü kıssasıyla bilinen kuyu.",
+						"Müstazall Bahçesi ve Izk — Peygamber ﷺ'in dinlendiği yer.",
+						"Rotanın sonunda Hendek Savaşı ile ilişkili Yedi Mescit'i ziyaret edeceğiz.",
+						"Nübüvvet nurunun ibadet ruhuyla buluştuğu ve Medine'nin risaletin doğduğu yer olarak hayat bulduğu bir yolculuk.",
+				  ], ur: [
+						"بئرِ فقیر — وہ کنواں جس کے قریب نبی کریم ﷺ نے اپنے مبارک ہاتھوں سے کھجور کے درخت لگائے۔",
+						"بئرِ غرس — وہ کنواں جس سے نبی کریم ﷺ نے پانی پیا۔",
+						"کلثوم بن ہدم کا گھر — مدینہ پہنچنے پر نبی کریم ﷺ کا پہلا قیام گاہ۔",
+						"سعد بن خیثمہ کا گھر — مہاجرین اور انصار کے ملنے کی جگہ۔",
+						"مسجدِ قباء — تقویٰ کی بنیاد پر قائم ہونے والی پہلی مسجد۔",
+						"بئرِ اریس — جہاں نبی کریم ﷺ تشریف فرما ہوئے، اور جو آپ ﷺ کی انگوٹھی کے واقعے سے جڑا ہے۔",
+						"مستظل کا باغ اور عذق — وہ جگہ جہاں نبی کریم ﷺ نے آرام فرمایا۔",
+						"راستے کے اختتام پر ہم سات مساجد کی زیارت کریں گے، جو غزوۂ خندق سے وابستہ مقامات ہیں۔",
+						"ایک ایسا سفر جہاں نبوت کا نور عبادت کی روح سے ملتا ہے اور مدینہ منورہ رسالت کی جائے پیدائش کے طور پر سامنے آتا ہے۔",
+				  ], ms: [
+						"Bir al-Faqir — perigi tempat Nabi ﷺ menanam pokok kurma dengan tangan baginda yang mulia.",
+						"Perigi Ghars — perigi yang airnya pernah diminum oleh Nabi ﷺ.",
+						"Rumah Kulthum ibn al-Hidm — rumah pertama tempat Nabi ﷺ menginap ketika tiba di Madinah.",
+						"Rumah Sa'd ibn Khaythamah — tempat pertemuan kaum Muhajirin dan Ansar.",
+						"Masjid Quba — masjid pertama yang diasaskan atas dasar takwa.",
+						"Perigi Aris — tempat Nabi ﷺ duduk, dan yang berkait dengan kisah cincin Nabi ﷺ.",
+						"Taman al-Mustazall & 'Idhq — tempat Nabi ﷺ berehat.",
+						"Di akhir laluan, kita akan melawat Masjid Tujuh, tapak yang berkait dengan Perang Khandaq.",
+						"Perjalanan di mana cahaya kenabian bertemu semangat pengabdian, menggambarkan Madinah sebagai tempat lahirnya risalah.",
+				  ], ru: [
+						"Колодец аль-Факир — у него Пророк ﷺ своими благословенными руками посадил финиковые пальмы.",
+						"Колодец Гарс — колодец, из которого пил Пророк ﷺ.",
+						"Дом Кульсума ибн аль-Хидма — первый дом, где остановился Пророк ﷺ по прибытии в Медину.",
+						"Дом Са'да ибн Хайсамы — место встреч мухаджиров и ансаров.",
+						"Мечеть Куба — первая мечеть, основанная на богобоязненности.",
+						"Колодец Арис — здесь сидел Пророк ﷺ; с ним связана история перстня Пророка ﷺ.",
+						"Сад аль-Мустазалль и Изк — место, где отдыхал Пророк ﷺ.",
+						"В конце маршрута посетим Семь мечетей — места, связанные с Битвой у рва.",
+						"Путешествие, где свет пророчества встречается с духом поклонения, а Медина предстаёт колыбелью послания.",
+				  ] }),
 		},
-		included: isAr
-			? [
+		included: mzPick(__loc, { ar: [
 					"مرشد ذكي صوتي ونصي موثوق وبعدة لغات.",
 					"نقل آمن ومريح عبر مركبات مكيفة.",
 					"دخول جميع المواقع والأماكن المقدسة. ",
 					"وسائل الراحة: واي فاي، كيابل الشحن، مياه معدنية.",
 					"مواقف مهيأة بجوار جبل الرحمة تسهل لك الوصول بدون مشي ومشقة. ",
-			  ]
-			: [
+			  ], en: [
 					"A reliable smart audio and text guide in multiple languages",
 					"Safe, comfortable transportation in air-conditioned vehicles ",
 					"Access to all sacred sites and locations ",
 					"Amenities: Wi-Fi, charging cables, bottled water",
 					"Dedicated parking areas near Jabal Al-Rahmah for easy access without walking or effort ",
-			  ],
-		notIncluded: isAr
-			? [
+			  ], fr: [
+					"Un guide intelligent audio et texte, fiable et multilingue",
+					"Un transport sûr et confortable en véhicules climatisés ",
+					"Accès à tous les lieux et sites saints ",
+					"Équipements : Wi-Fi, câbles de recharge, eau en bouteille",
+					"Des aires de stationnement dédiées près du Jabal al-Rahma pour un accès facile, sans marche ni effort ",
+			  ], tr: [
+					"Güvenilir, çok dilli akıllı sesli ve yazılı rehber",
+					"Klimalı araçlarla güvenli ve konforlu ulaşım ",
+					"Tüm kutsal mekânlara ve yerlere erişim ",
+					"Olanaklar: Wi-Fi, şarj kabloları, şişe su",
+					"Kolay erişim için Cebel-i Rahme yakınında yürüme veya zahmet gerektirmeyen özel park alanları ",
+			  ], ur: [
+					"کئی زبانوں میں قابلِ اعتماد اسمارٹ آڈیو اور تحریری گائیڈ",
+					"ایئر کنڈیشنڈ گاڑیوں میں محفوظ اور آرام دہ سفر ",
+					"تمام مقدس مقامات تک رسائی ",
+					"سہولیات: وائی فائی، چارجنگ کیبلز، بوتل بند پانی",
+					"جبلِ رحمت کے قریب مخصوص پارکنگ، تاکہ بغیر پیدل چلے اور مشقت کے آسانی سے پہنچا جا سکے ",
+			  ], ms: [
+					"Pemandu pintar audio dan teks yang dipercayai dalam pelbagai bahasa",
+					"Pengangkutan selamat dan selesa dengan kenderaan berhawa dingin ",
+					"Akses ke semua tempat dan lokasi suci ",
+					"Kemudahan: Wi-Fi, kabel pengecas, air botol",
+					"Kawasan letak kenderaan khas berhampiran Jabal Rahmah untuk akses mudah tanpa perlu berjalan atau bersusah payah ",
+			  ], ru: [
+					"Надёжный умный аудио- и текстовый гид на нескольких языках",
+					"Безопасный и комфортный трансфер на автомобилях с кондиционером ",
+					"Посещение всех священных мест ",
+					"Удобства: Wi-Fi, зарядные кабели, питьевая вода",
+					"Специальные парковки у горы Джабаль ар-Рахма — удобный доступ без долгой ходьбы ",
+			  ] }),
+		notIncluded: mzPick(__loc, { ar: [
 					"المشتريات والهدايا الشخصية.",
 					"الوجبات.",
 					"تذاكر المتاحف (يمكنك شراؤها عبر التطبيق). ",
-			  ]
-			: [
+			  ], en: [
 					"Personal purchases and souvenirs",
 					"Meals",
 					"Museum tickets (available for sale through the app)",
-			  ],
-		mapTitle: isAr ? "الوجهات" : "Destinations",
+			  ], fr: [
+					"Achats personnels et souvenirs",
+					"Repas",
+					"Billets de musée (en vente dans l'application)",
+			  ], tr: [
+					"Kişisel alışveriş ve hediyelik eşyalar",
+					"Yemekler",
+					"Müze biletleri (uygulama üzerinden satın alınabilir)",
+			  ], ur: [
+					"ذاتی خریداری اور تحائف",
+					"کھانا",
+					"عجائب گھروں کے ٹکٹ (ایپ کے ذریعے دستیاب)",
+			  ], ms: [
+					"Pembelian peribadi dan cenderamata",
+					"Makanan",
+					"Tiket muzium (boleh dibeli melalui aplikasi)",
+			  ], ru: [
+					"Личные покупки и сувениры",
+					"Питание",
+					"Билеты в музеи (продаются в приложении)",
+			  ] }),
+		mapTitle: mzPick(__loc, { ar: "الوجهات", en: "Destinations", fr: "Destinations", tr: "Duraklar", ur: "مقامات", ms: "Destinasi", ru: "Остановки" }),
 	};
 }

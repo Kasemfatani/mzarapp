@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { MapPin, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
@@ -24,24 +25,24 @@ export default function MultipleMap({ lang, data }) {
 		{
 			lat: 21.4225,
 			lng: 39.8262,
-			label: isAr ? "المسجد الحرام" : "Masjid al-Haram",
+			label: mzPick(lang, { ar: "المسجد الحرام", en: "Masjid al-Haram", fr: "La Grande Mosquée", tr: "Mescid-i Haram", ur: "مسجد الحرام", ms: "Masjidil Haram", ru: "Заповедная мечеть" }),
 		},
 		{
 			lat: 21.3891,
 			lng: 39.8579,
-			label: isAr ? "برج الساعة" : "Abraj Al Bait",
+			label: mzPick(lang, { ar: "برج الساعة", en: "Abraj Al Bait", fr: "Abraj Al Bait", tr: "Abraj Al Bait", ur: "ابراج البیت", ms: "Abraj Al Bait", ru: "Абрадж аль-Бейт" }),
 		},
-		{ lat: 21.4267, lng: 39.8256, label: isAr ? "جبل النور" : "Jabal al-Nour" },
-		{ lat: 21.4187, lng: 39.8937, label: isAr ? "جبل ثور" : "Jabal Thawr" },
+		{ lat: 21.4267, lng: 39.8256, label: mzPick(lang, { ar: "جبل النور", en: "Jabal al-Nour", fr: "Jabal al-Nour", tr: "Nur Dağı", ur: "جبلِ نور", ms: "Jabal Nur", ru: "Гора Ан-Нур" }) },
+		{ lat: 21.4187, lng: 39.8937, label: mzPick(lang, { ar: "جبل ثور", en: "Jabal Thawr", fr: "Jabal Thawr", tr: "Sevr Dağı", ur: "جبلِ ثور", ms: "Gunung Thur", ru: "Гора Саур" }) },
 		{
 			lat: 21.4225,
 			lng: 39.8262,
-			label: isAr ? "المسجد الحرام" : "Masjid al-Haram",
+			label: mzPick(lang, { ar: "المسجد الحرام", en: "Masjid al-Haram", fr: "La Grande Mosquée", tr: "Mescid-i Haram", ur: "مسجد الحرام", ms: "Masjidil Haram", ru: "Заповедная мечеть" }),
 		},
 		{
 			lat: 21.3891,
 			lng: 39.8579,
-			label: isAr ? "برج الساعة" : "Abraj Al Bait",
+			label: mzPick(lang, { ar: "برج الساعة", en: "Abraj Al Bait", fr: "Abraj Al Bait", tr: "Abraj Al Bait", ur: "ابراج البیت", ms: "Abraj Al Bait", ru: "Абрадж аль-Бейт" }),
 		},
 	];
 
@@ -65,7 +66,7 @@ return (
 						<MapPin className="w-7 h-7 text-white" />
 					</motion.div>
 					<h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]">
-						{isAr ? "مواقع التجمع" : "Gathering Locations"}
+						{mzPick(lang, { ar: "مواقع التجمع", en: "Gathering Locations", fr: "Points de rassemblement", tr: "Buluşma noktaları", ur: "جمع ہونے کے مقامات", ms: "Lokasi Berkumpul", ru: "Точки сбора" })}
 					</h2>
 				</div>
 				<div className="h-px bg-gradient-to-r from-[#c9a463] via-gray-200 to-transparent"></div>
@@ -108,7 +109,7 @@ return (
 							>
 								<ExternalLink className="w-4 h-4" />
 								<span className="text-[10px] w-fit">
-									{isAr ? "عرض الموقع على الخرائط" : "View on Map"}
+									{mzPick(lang, { ar: "عرض الموقع على الخرائط", en: "View on Map", fr: "Voir sur la carte", tr: "Haritada gör", ur: "نقشے پر دیکھیں", ms: "Lihat di Peta", ru: "Показать на карте" })}
 								</span>
 								
 							</a>

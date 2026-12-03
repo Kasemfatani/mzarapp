@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useState } from "react";
 import { Send, Shield } from "lucide-react";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
@@ -7,6 +9,7 @@ import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import Image from "next/image";
 
 export function ContactForm({ isAr, InquiryType }) {
+	const __loc = useMzLocale();
 	const [formData, setFormData] = useState({
 		name: "",
 		email: "",
@@ -23,52 +26,42 @@ export function ContactForm({ isAr, InquiryType }) {
 	const validate = () => {
 		if (!formData.name.trim()) {
 			setStatus({
-				text: isAr
-					? "الرجاء إدخال الاسم الكامل"
-					: "Please enter your full name",
+				text: mzPick(__loc, { ar: "الرجاء إدخال الاسم الكامل", en: "Please enter your full name", fr: "Veuillez saisir votre nom complet", tr: "Lütfen adınızı ve soyadınızı girin", ur: "براہ کرم اپنا پورا نام درج کریں", ms: "Sila masukkan nama penuh anda", ru: "Введите полное имя" }),
 				type: "error",
 			});
 			return false;
 		}
 		if (!formData.email.trim()) {
 			setStatus({
-				text: isAr
-					? "الرجاء إدخال البريد الإلكتروني"
-					: "Please enter your email address",
+				text: mzPick(__loc, { ar: "الرجاء إدخال البريد الإلكتروني", en: "Please enter your email address", fr: "Veuillez saisir votre adresse e-mail", tr: "Lütfen e-posta adresinizi girin", ur: "براہ کرم اپنا ای میل ایڈریس درج کریں", ms: "Sila masukkan alamat e-mel anda", ru: "Введите адрес электронной почты" }),
 				type: "error",
 			});
 			return false;
 		}
 		if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
 			setStatus({
-				text: isAr
-					? "الرجاء إدخال بريد إلكتروني صالح"
-					: "Please enter a valid email",
+				text: mzPick(__loc, { ar: "الرجاء إدخال بريد إلكتروني صالح", en: "Please enter a valid email", fr: "Veuillez saisir une adresse e-mail valide", tr: "Lütfen geçerli bir e-posta girin", ur: "براہ کرم درست ای میل درج کریں", ms: "Sila masukkan e-mel yang sah", ru: "Введите корректный адрес почты" }),
 				type: "error",
 			});
 			return false;
 		}
 		if (!formData.phone.trim()) {
 			setStatus({
-				text: isAr
-					? "الرجاء إدخال رقم الجوال"
-					: "Please enter your phone number",
+				text: mzPick(__loc, { ar: "الرجاء إدخال رقم الجوال", en: "Please enter your phone number", fr: "Veuillez saisir votre numéro de téléphone", tr: "Lütfen telefon numaranızı girin", ur: "براہ کرم اپنا فون نمبر درج کریں", ms: "Sila masukkan nombor telefon anda", ru: "Введите номер телефона" }),
 				type: "error",
 			});
 			return false;
 		}
 		if (!formData.inquiryType) {
 			setStatus({
-				text: isAr
-					? "الرجاء اختيار نوع الاستفسار"
-					: "Please select an inquiry type",
+				text: mzPick(__loc, { ar: "الرجاء اختيار نوع الاستفسار", en: "Please select an inquiry type", fr: "Veuillez choisir un type de demande", tr: "Lütfen bir talep türü seçin", ur: "براہ کرم استفسار کی قسم منتخب کریں", ms: "Sila pilih jenis pertanyaan", ru: "Выберите тип обращения" }),
 				type: "error",
 			});
 			return false;
 		}
 		if (!formData.message.trim()) {
 			setStatus({
-				text: isAr ? "الرجاء كتابة الرسالة" : "Please write your message",
+				text: mzPick(__loc, { ar: "الرجاء كتابة الرسالة", en: "Please write your message", fr: "Veuillez écrire votre message", tr: "Lütfen mesajınızı yazın", ur: "براہ کرم اپنا پیغام لکھیں", ms: "Sila tulis mesej anda", ru: "Напишите сообщение" }),
 				type: "error",
 			});
 			return false;
@@ -84,7 +77,7 @@ export function ContactForm({ isAr, InquiryType }) {
 
 		if (!executeRecaptcha) {
 			setStatus({
-				text: isAr ? "خدمة الكابتشا غير متاحة حالياً" : "Captcha not available",
+				text: mzPick(__loc, { ar: "خدمة الكابتشا غير متاحة حالياً", en: "Captcha not available", fr: "Captcha indisponible", tr: "Captcha kullanılamıyor", ur: "کیپچا دستیاب نہیں", ms: "Captcha tidak tersedia", ru: "Капча недоступна" }),
 				type: "error",
 			});
 			return;
@@ -95,7 +88,7 @@ export function ContactForm({ isAr, InquiryType }) {
 			const token = await executeRecaptcha("contact_form");
 			if (!token) {
 				setStatus({
-					text: isAr ? "يرجى التحقق من الكابتشا" : "Please complete captcha",
+					text: mzPick(__loc, { ar: "يرجى التحقق من الكابتشا", en: "Please complete captcha", fr: "Veuillez compléter le captcha", tr: "Lütfen captcha'yı tamamlayın", ur: "براہ کرم کیپچا مکمل کریں", ms: "Sila lengkapkan captcha", ru: "Пройдите проверку капчи" }),
 					type: "error",
 				});
 				setLoading(false);
@@ -111,7 +104,7 @@ export function ContactForm({ isAr, InquiryType }) {
 					phone: formData.phone,
 					inquiryType: formData.inquiryType,
 					message: formData.message,
-					lang: isAr ? "ar" : "en",
+					lang: __loc,
 					captcha_token: token,
 				}),
 			});
@@ -119,9 +112,7 @@ export function ContactForm({ isAr, InquiryType }) {
 			const json = await res.json();
 			if (!res.ok || !json?.status) {
 				setStatus({
-					text: isAr
-						? "فشل التحقق من الكابتشا أو الإرسال"
-						: "Captcha verification or send failed",
+					text: mzPick(__loc, { ar: "فشل التحقق من الكابتشا أو الإرسال", en: "Captcha verification or send failed", fr: "La vérification du captcha ou l'envoi a échoué", tr: "Captcha doğrulaması veya gönderim başarısız oldu", ur: "کیپچا کی تصدیق یا پیغام بھیجنا ناکام ہو گیا", ms: "Pengesahan captcha atau penghantaran gagal", ru: "Ошибка проверки капчи или отправки" }),
 					type: "error",
 				});
 				return;
@@ -135,16 +126,16 @@ export function ContactForm({ isAr, InquiryType }) {
 				message: "",
 			});
 			const successMsg =
-				json?.message || (isAr ? "تم الإرسال بنجاح" : "Sent successfully");
+				json?.message || (mzPick(__loc, { ar: "تم الإرسال بنجاح", en: "Sent successfully", fr: "Envoyé avec succès", tr: "Başarıyla gönderildi", ur: "کامیابی سے بھیج دیا گیا", ms: "Berjaya dihantar", ru: "Успешно отправлено" }));
 			const ref = json?.data?.ref_no ? ` (${json.data.ref_no})` : "";
-			let refText = isAr ? "المرجع" : "reference";
+			let refText = mzPick(__loc, { ar: "المرجع", en: "reference", fr: "référence", tr: "referans", ur: "حوالہ", ms: "rujukan", ru: "номер" });
 			setStatus({
 				text: `${successMsg} ${ref ? `, ${refText} ${ref}` : ""}`,
 				type: "success",
 			});
 		} catch (err) {
 			setStatus({
-				text: isAr ? "حدث خطأ في الاتصال" : "Network error",
+				text: mzPick(__loc, { ar: "حدث خطأ في الاتصال", en: "Network error", fr: "Erreur réseau", tr: "Ağ hatası", ur: "نیٹ ورک کی خرابی", ms: "Ralat rangkaian", ru: "Ошибка сети" }),
 				type: "error",
 			});
 		} finally {
@@ -170,12 +161,10 @@ export function ContactForm({ isAr, InquiryType }) {
 					{/* Right: Form */}
 					<div className="order-2 lg:order-1">
 						<h2 className="mb-4 text-4xl text-[#0d5940] md:text-5xl">
-							{isAr ? "أرسل لنا رسالة" : "Send Us a Message"}
+							{mzPick(__loc, { ar: "أرسل لنا رسالة", en: "Send Us a Message", fr: "Envoyez-nous un message", tr: "Bize mesaj gönderin", ur: "ہمیں پیغام بھیجیں", ms: "Hantar Mesej kepada Kami", ru: "Напишите нам" })}
 						</h2>
 						<p className="mb-6 text-xl text-[#718096]">
-							{isAr
-								? "املأ النموذج وسنقوم بالرد عليك في أسرع وقت."
-								: "Fill out the form, and we will respond as soon as possible"}
+							{mzPick(__loc, { ar: "املأ النموذج وسنقوم بالرد عليك في أسرع وقت.", en: "Fill out the form, and we will respond as soon as possible", fr: "Remplissez le formulaire et nous vous répondrons dans les plus brefs délais", tr: "Formu doldurun, en kısa sürede yanıt verelim", ur: "فارم پُر کریں، ہم جلد از جلد جواب دیں گے", ms: "Isi borang dan kami akan membalas secepat mungkin", ru: "Заполните форму, и мы ответим как можно скорее" })}
 						</p>
 
 						<form onSubmit={handleSubmit} className="space-y-6">
@@ -185,7 +174,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									htmlFor="name"
 									className="mb-2 block text-xl text-[#4a5568]"
 								>
-									{isAr ? "الاسم الكامل" : "Full Name"}
+									{mzPick(__loc, { ar: "الاسم الكامل", en: "Full Name", fr: "Nom complet", tr: "Ad soyad", ur: "پورا نام", ms: "Nama Penuh", ru: "Полное имя" })}
 								</label>
 								<input
 									type="text"
@@ -195,7 +184,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									onChange={handleChange}
 									className="w-full rounded-2xl border-2 border-[#e2e8f0] bg-white px-6 py-4 text-xl text-[#1a1a1a] transition-colors focus:border-[#c9a961] focus:outline-none"
 									placeholder={
-										isAr ? "أدخل اسمك الكامل" : "Enter your full name"
+										mzPick(__loc, { ar: "أدخل اسمك الكامل", en: "Enter your full name", fr: "Saisissez votre nom complet", tr: "Adınızı ve soyadınızı girin", ur: "اپنا پورا نام درج کریں", ms: "Masukkan nama penuh anda", ru: "Введите полное имя" })
 									}
 								/>
 							</div>
@@ -206,7 +195,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									htmlFor="email"
 									className="mb-2 block text-xl text-[#4a5568]"
 								>
-									{isAr ? "البريد الإلكتروني" : "Email Address"}
+									{mzPick(__loc, { ar: "البريد الإلكتروني", en: "Email Address", fr: "Adresse e-mail", tr: "E-posta adresi", ur: "ای میل ایڈریس", ms: "Alamat E-mel", ru: "Электронная почта" })}
 								</label>
 								<input
 									type="email"
@@ -225,7 +214,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									htmlFor="phone"
 									className="mb-2 block text-xl text-[#4a5568]"
 								>
-									{isAr ? "رقم الجوال" : "Phone Number"}
+									{mzPick(__loc, { ar: "رقم الجوال", en: "Phone Number", fr: "Numéro de téléphone", tr: "Telefon numarası", ur: "فون نمبر", ms: "Nombor Telefon", ru: "Номер телефона" })}
 								</label>
 								<input
 									type="tel"
@@ -244,7 +233,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									htmlFor="inquiryType"
 									className="mb-2 block text-xl text-[#4a5568]"
 								>
-									{isAr ? "نوع الاستفسار" : "Inquiry Type"}
+									{mzPick(__loc, { ar: "نوع الاستفسار", en: "Inquiry Type", fr: "Type de demande", tr: "Talep türü", ur: "استفسار کی قسم", ms: "Jenis Pertanyaan", ru: "Тип обращения" })}
 								</label>
 								<select
 									id="inquiryType"
@@ -254,7 +243,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									className="w-full rounded-2xl border-2 border-[#e2e8f0] bg-white px-6 py-4 text-xl text-[#1a1a1a] transition-colors focus:border-[#c9a961] focus:outline-none"
 								>
 									<option value="">
-										{isAr ? "اختر نوع الاستفسار" : "Select Inquiry Type"}
+										{mzPick(__loc, { ar: "اختر نوع الاستفسار", en: "Select Inquiry Type", fr: "Choisir le type de demande", tr: "Talep türünü seçin", ur: "استفسار کی قسم منتخب کریں", ms: "Pilih Jenis Pertanyaan", ru: "Выберите тип обращения" })}
 									</option>
 									{Array.isArray(InquiryType) &&
 										InquiryType.map((it) => (
@@ -271,7 +260,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									htmlFor="message"
 									className="mb-2 block text-xl text-[#4a5568]"
 								>
-									{isAr ? "الرسالة" : "Message"}
+									{mzPick(__loc, { ar: "الرسالة", en: "Message", fr: "Message", tr: "Mesaj", ur: "پیغام", ms: "Mesej", ru: "Сообщение" })}
 								</label>
 								<textarea
 									id="message"
@@ -281,7 +270,7 @@ export function ContactForm({ isAr, InquiryType }) {
 									rows={6}
 									className="w-full resize-none rounded-2xl border-2 border-[#e2e8f0] bg-white px-6 py-4 text-xl text-[#1a1a1a] transition-colors focus:border-[#c9a961] focus:outline-none"
 									placeholder={
-										isAr ? "اكتب رسالتك هنا..." : "Write your message here..."
+										mzPick(__loc, { ar: "اكتب رسالتك هنا...", en: "Write your message here...", fr: "Écrivez votre message ici…", tr: "Mesajınızı buraya yazın...", ur: "اپنا پیغام یہاں لکھیں...", ms: "Tulis mesej anda di sini...", ru: "Напишите сообщение здесь…" })
 									}
 								/>
 							</div>
@@ -321,9 +310,7 @@ export function ContactForm({ isAr, InquiryType }) {
 							<div className="flex items-center justify-center gap-2 text-center">
 								<Shield className="h-5 w-5 text-[#c9a961]" />
 								<p className="text-lg text-[#718096]">
-									{isAr
-										? "جميع بياناتك محفوظة بسرية تامة"
-										: "All your information is kept strictly confidential "}
+									{mzPick(__loc, { ar: "جميع بياناتك محفوظة بسرية تامة", en: "All your information is kept strictly confidential ", fr: "Toutes vos informations restent strictement confidentielles ", tr: "Tüm bilgileriniz kesinlikle gizli tutulur ", ur: "آپ کی تمام معلومات مکمل طور پر خفیہ رکھی جاتی ہیں ", ms: "Semua maklumat anda dirahsiakan sepenuhnya ", ru: "Все ваши данные строго конфиденциальны " })}
 								</p>
 							</div>
 						</form>
@@ -334,7 +321,7 @@ export function ContactForm({ isAr, InquiryType }) {
 						<div className="overflow-hidden rounded-3xl shadow-lg">
 							<img
 								src="/contact-us/contact-form.webp"
-								alt={isAr ? "دعم العملاء" : "Customer Support"}
+								alt={mzPick(__loc, { ar: "دعم العملاء", en: "Customer Support", fr: "Service client", tr: "Müşteri desteği", ur: "کسٹمر سپورٹ", ms: "Khidmat Pelanggan", ru: "Служба поддержки" })}
 								className="h-full w-full object-cover"
 								loading="lazy"
 							/>

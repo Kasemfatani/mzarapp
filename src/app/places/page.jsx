@@ -1,3 +1,5 @@
+import { dirOf as mzDir } from "@/i18n/locales";
+import { getServerLocale } from "@/lib/localeServer";
 import Image from "next/image";
 import { PLACE_LOCALES, RTL_LOCALES, LOCALE_NAMES, placePath, t } from "@/lib/places";
 import { CITY_INFO, cityName, g, listJoin } from "@/lib/placesGuideI18n";
@@ -14,7 +16,7 @@ const MAX_FEATURED = 8;
 
 export async function generateMetadata({ searchParams }) {
 	const lang = placeLang();
-	const brand = lang === "ar" ? "مزار" : "Mzar";
+	const brand = lang === "ar" || lang === "ur" ? "مزار" : "Mzar";
 	const title = `${g("guideTitle", lang)} | ${brand}`;
 	const description = `${g("tagline", lang)}. ${g("heroText", lang)}`;
 	const languages = Object.fromEntries(PLACE_LOCALES.map((l) => [l, `${SITE}/${l}/places`]));
@@ -41,9 +43,10 @@ function pickFeatured(places) {
 }
 
 export default async function PlacesGuidePage({ searchParams }) {
+	const __loc = getServerLocale();
 	const lang = placeLang();
 	const rtl = RTL_LOCALES.includes(lang);
-	const sl = lang === "ar" || lang === "ur" ? "ar" : "en"; // site pages exist in ar/en
+	const sl = lang; // the site exists in every guide language
 	const all = ((await getPlaces(lang)) || []).filter((p) => p && p.slug && p.name);
 	const packages = await getPackages(sl);
 
@@ -127,7 +130,7 @@ export default async function PlacesGuidePage({ searchParams }) {
 	];
 
 	return (
-		<article className={s.page} lang={lang} dir={rtl ? "rtl" : "ltr"}>
+		<article className={s.page} lang={lang} dir={mzDir(__loc)}>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
 			{/* Hero */}
@@ -230,7 +233,7 @@ export default async function PlacesGuidePage({ searchParams }) {
 											<span className={s.expName}>{e.name}</span>
 											<span className={s.expMeta}>
 												{g("stopsN", lang, { n: stops.get(e.id) })}
-												{Number(e.start_price) > 0 ? ` · ${sl === "ar" ? "يبدأ من" : "From"} ${Math.round(Number(e.start_price))} ${sl === "ar" ? "ريال" : "SAR"}` : ""}
+												{Number(e.start_price) > 0 ? ` · ${t("from", lang)} ${Math.round(Number(e.start_price))} ${t("currency", lang)}` : ""}
 											</span>
 											<span className={s.expCta}>{g("expView", lang)}</span>
 										</span>
