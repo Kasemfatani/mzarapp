@@ -30,8 +30,8 @@ export default function HeroSection({ lang, totalResults }) {
 		<section className="relative min-h-[400px] overflow-hidden" dir={mzDir(lang)}>
 			<div className="absolute inset-0">
 				<Image
-					src="/all-trips/haram-bg.webp"
-					alt={mzPick(lang, { ar: "المسجد الحرام في مكة المكرمة", en: "The Grand Mosque in Makkah", fr: "La Grande Mosquée de La Mecque", tr: "Mekke'deki Mescid-i Haram", ur: "مکہ مکرمہ میں مسجد الحرام", ms: "Masjidil Haram di Makkah", ru: "Заповедная мечеть в Мекке" })}
+					src="/all-trips/makkah-mountains-view.webp"
+					alt={mzPick(lang, { ar: "إطلالة على مكة المكرمة وبرج الساعة من أعالي جبالها", en: "View of Makkah and the Clock Tower from its mountains", fr: "Vue sur La Mecque et la tour de l'Horloge depuis ses montagnes", tr: "Dağlardan Mekke ve Saat Kulesi manzarası", ur: "پہاڑوں سے مکہ مکرمہ اور کلاک ٹاور کا منظر", ms: "Pemandangan Makkah dan Menara Jam dari pergunungannya", ru: "Вид на Мекку и Часовую башню с окрестных гор" })}
 					className="object-cover"
 					fill
 					priority
