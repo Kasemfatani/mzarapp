@@ -66,7 +66,7 @@ export function haramainOffers(offer, lang, url) {
 		if (!o || (!o.enabled && offer.booking_enabled)) return;
 		out.push({
 			"@type": "Offer",
-			name,
+			...(offer.booking_enabled ? { name } : {}),
 			url: `${url}#booking`,
 			price: Number(o.price),
 			priceCurrency: "SAR",
