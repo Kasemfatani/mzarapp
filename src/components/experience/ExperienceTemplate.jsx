@@ -15,7 +15,7 @@ const SAR_PER_USD = 3.75;
 
 function bookingHref(data, lang) {
 	if (Number(data.id) === 88) return `${experiencePath(88, lang)}#booking`;
-	if (Number(data.id) === 87) return `/${lang}/book-madinah`;
+	if (Number(data.id) === 87) return `${experiencePath(87, lang)}#booking`;
 	if (Number(data.type) === 3) return `/${lang}/book-tour/${data.id}`;
 	return `/${lang}/book-path/${data.id}`;
 }

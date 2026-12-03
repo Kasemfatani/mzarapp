@@ -18,7 +18,9 @@ import { cache } from "react";
 import { experienceUrl } from "@/lib/experiences";
 import ExperienceReviews from "@/components/site/ExperienceReviews";
 import ExperienceTemplate from "@/components/experience/ExperienceTemplate";
-import HaramBookingPanel from "@/components/experience/HaramBookingPanel";
+import HaramainBookingPanel from "@/components/haramain/HaramainBookingPanel";
+import { getHaramainOffer } from "@/components/haramain/haramainApi";
+import { haramainDescription, haramainFaq, haramainTitle } from "@/components/haramain/haramainSeo";
 import BusBookingPanel from "@/components/experience/BusBookingPanel";
 import { haramTripCopy } from "@/components/trip-detail/haram/haramTripContent";
 import { busTripCopy } from "@/components/trip-detail/bus/busTripContent";
@@ -265,6 +267,17 @@ function getPrivateTourMetadataDescription(data, bookingData, lang) {
 }
 
 
+// Short, price-free introduction; the live offer adds schedule and prices.
+const HARAM_INTRO = {
+	ar: "جولة معتمدة داخل المسجد الحرام مع مرشد مرخّص، تتعرف فيها على تاريخ الكعبة المشرفة وعمارة المسجد، وتنطلق من باب 114 لمدة ساعة ونصف.",
+	en: "A licensed guided tour inside Al-Masjid Al-Haram on the history of the Kaaba and the mosque's architecture, starting at Gate 114 and lasting 90 minutes.",
+	fr: "Visite guidée agréée à l'intérieur de la Grande Mosquée sur l'histoire de la Kaaba et l'architecture de la mosquée, au départ de la porte 114, durée 1 h 30.",
+	tr: "Mescid-i Haram'da lisanslı rehberle Kâbe'nin tarihi ve caminin mimarisi üzerine 90 dakikalık tur, 114 No'lu Kapı'dan başlar.",
+	ur: "مسجد الحرام کے اندر لائسنس یافتہ گائیڈ کے ساتھ دورہ، خانہ کعبہ کی تاریخ اور مسجد کے فنِ تعمیر پر، گیٹ 114 سے آغاز، دورانیہ 90 منٹ۔",
+	ms: "Lawatan berpandu berlesen di dalam Masjidil Haram tentang sejarah Kaabah dan seni bina masjid, bermula di Pintu 114 selama 90 minit.",
+	ru: "Лицензированная экскурсия с гидом по Заповедной мечети: история Каабы и архитектура мечети, старт у ворот № 114, 90 минут.",
+};
+
 export async function generateMetadata({ params }) {
 	const id = String(params?.id || "");
 	if (!id) return {};
@@ -279,10 +292,11 @@ export async function generateMetadata({ params }) {
 		title = mzPick(lang, { ar: "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار", en: "Makkah sightseeing Bus tour | Mzar", fr: "Circuit en bus touristique de La Mecque | Mzar", tr: "Mekke şehir turu otobüsü | Mzar", ur: "مکہ سیاحتی بس ٹور | مزار", ms: "Lawatan bas bersiar-siar Makkah | Mzar", ru: "Обзорный автобусный тур по Мекке | Mzar" });
 		description = getBusMetadataDescription(busData, lang);
 	} else if (id === "88") {
-		const bookingData = await getHaramBookingData(lang);
+		const [bookingData, offer] = await Promise.all([getHaramBookingData(lang), getHaramainOffer(88, lang)]);
 		const schedule = getHaramSchedule(bookingData, new Date());
-		title = getHaramMetadataTitle(bookingData, lang);
-		description = getHaramMetadataDescription(bookingData, lang, schedule);
+		const baseName = getHaramMetadataTitle(bookingData, lang).split("|")[0].trim();
+		title = offer ? haramainTitle(offer, lang, baseName) : getHaramMetadataTitle(bookingData, lang);
+		description = offer ? haramainDescription(offer, lang, HARAM_INTRO[lang] || HARAM_INTRO.en) : getHaramMetadataDescription(bookingData, lang, schedule);
 	} else {
 		data = await getData(id, lang);
 		if (!data) return {};
@@ -295,6 +309,10 @@ export async function generateMetadata({ params }) {
 			description = getMetadataText(data.meta_description) || getMetadataText(data.short_description) || (
 				mzPick(lang, { ar: "اكتشف تجربة مزار واحجز جولتك في مكة المكرمة والمدينة المنورة.", en: "Discover a Mzar experience and book your tour in Makkah and Madinah.", fr: "Découvrez une expérience Mzar et réservez votre visite à La Mecque et à Médine.", tr: "Bir Mzar deneyimini keşfedin ve Mekke ile Medine'deki turunuzu rezerve edin.", ur: "مزار کا ایک تجربہ دیکھیں اور مکہ مکرمہ و مدینہ منورہ میں اپنا دورہ بُک کریں۔", ms: "Terokai pengalaman Mzar dan tempah lawatan anda di Makkah dan Madinah.", ru: "Выберите программу Mzar и забронируйте экскурсию в Мекке и Медине." })
 			);
+			if (id === "87") {
+				const offer = await getHaramainOffer(87, lang);
+				if (offer) description = haramainDescription(offer, lang, description);
+			}
 		}
 	}
 
@@ -385,12 +403,14 @@ export default async function TourPage({ params }) {
 	const isAr = lang === "ar";
 
 	if (id === "88") {
-		const [{ countryCode }, bookingData] = await Promise.all([
+		const [{ countryCode }, bookingData, haramainOffer] = await Promise.all([
 			getIsSaudiFromHeaders(headers()),
 			getHaramBookingData(lang),
+			getHaramainOffer(88, lang),
 		]);
 		const initialSchedule = getHaramSchedule(bookingData, new Date());
-		const tripTitle = getHaramMetadataTitle(bookingData, lang);
+		const haramBaseName = getHaramMetadataTitle(bookingData, lang).split("|")[0].trim();
+		const tripTitle = haramainOffer ? haramainTitle(haramainOffer, lang, haramBaseName) : getHaramMetadataTitle(bookingData, lang);
 		return (
 			<>
 				<TripDetailJsonLd
@@ -398,20 +418,21 @@ export default async function TourPage({ params }) {
 					lang={lang}
 					url={getTripDetailUrl(lang, id)}
 					name={tripTitle}
-					description={getHaramMetadataDescription(bookingData, lang, initialSchedule)}
+					description={haramainOffer ? haramainDescription(haramainOffer, lang, HARAM_INTRO[lang] || HARAM_INTRO.en) : getHaramMetadataDescription(bookingData, lang, initialSchedule)}
 					imageUrl={getAbsoluteShareImageUrl(TRIP_SHARE_ASSETS["88"].image)}
 					bookingData={bookingData}
 					schedule={initialSchedule}
+					haramainOffer={haramainOffer}
 				/>
 				<HaramPromoSaver />
 				<ExperienceTemplate
 					data={(await getData(id, lang)) || { id: 88, type: 2, name: tripTitle, is_available: 1 }}
 					lang={lang}
 					isSaudi={(countryCode || "SA") === "SA"}
-					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "88", lang: lang, bookingData, schedule: initialSchedule }) }}
+					seo={{ name: haramBaseName, faq: getFaqItems({ id: "88", lang: lang, bookingData, schedule: initialSchedule, haramainOffer }) }}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
 					canonical={getTripDetailUrl(lang, id)}
-					booking={<HaramBookingPanel lang={lang} bookingData={bookingData} initialSchedule={initialSchedule} countryCode={countryCode || "SA"} />}
+					booking={<HaramainBookingPanel packageId={88} lang={lang} initialOffer={haramainOffer} countryCode={countryCode || "SA"} isSaudi={(countryCode || "SA") === "SA"} tourName={haramBaseName} />}
 				/>
 			</>
 		);
@@ -513,19 +534,24 @@ export default async function TourPage({ params }) {
 	// reuseable geo helper
   const { isSaudi } = await getIsSaudiFromHeaders(headers());
 
-	const seoContent = getTripSeoContent(id, lang);
+	const baseSeoContent = getTripSeoContent(id, lang);
+	// Prophet's Mosque: Haramain booking (prices and availability from the server).
+	const haramainOffer = String(id) === "87" ? await getHaramainOffer(87, lang) : null;
+	const seoContent = baseSeoContent && haramainOffer ? { ...baseSeoContent, faq: [...haramainFaq(haramainOffer, lang), ...baseSeoContent.faq] } : baseSeoContent;
+	const nabawiCountry = String(id) === "87" ? (await getIsSaudiFromHeaders(headers())).countryCode || "SA" : "SA";
 
 	return (
 		<div className={mzDir(lang)}>
-			{seoContent && (
+			{baseSeoContent && (
 				<TripDetailJsonLd
 					id={String(id)}
 					lang={lang}
 					url={getTripDetailUrl(lang, id)}
-					name={seoContent.name}
-					description={getMetadataText(data.meta_description) || getMetadataText(data.short_description) || seoContent.intro[0]}
+					name={baseSeoContent.name}
+					description={getMetadataText(data.meta_description) || getMetadataText(data.short_description) || baseSeoContent.intro[0]}
 					imageUrl={data.image ? getAbsoluteShareImageUrl(data.image) : undefined}
 					tripData={data}
+					haramainOffer={haramainOffer}
 				/>
 			)}
 			{data.id === 88 && <HaramPromoSaver />}
@@ -537,6 +563,7 @@ export default async function TourPage({ params }) {
 				seo={seoContent}
 				related={await getRelatedExperiences(lang, data)}
 				canonical={getTripDetailUrl(lang, id)}
+				booking={String(id) === "87" ? <HaramainBookingPanel packageId={87} lang={lang} initialOffer={haramainOffer} countryCode={nabawiCountry} isSaudi={nabawiCountry === "SA"} tourName={baseSeoContent?.name || ""} /> : null}
 			/>
 		</div>
 	);
