@@ -142,10 +142,13 @@ export default function RootLayout({
 	
 
 	const lang = getServerLocale() || "en"; // Default to 'en' if locale detection fails
+	// Landmark pages in the app's other languages: the document language is the page's language.
+	const contentLang = (headers().get("x-locale") || "").match(/^(ur|tr|ms|fr|ru|so|bn|de|am)$/)?.[0] || lang;
 
 	return (
 		<html
-			lang={lang}
+			lang={contentLang}
+			dir={contentLang === "ur" ? "rtl" : contentLang !== lang ? "ltr" : undefined}
 			id="root"
 			className={`${readex.variable} ${handicrafts.variable} ${camel.variable}`}
 			suppressHydrationWarning={true}

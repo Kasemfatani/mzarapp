@@ -56,8 +56,8 @@ export function middleware(request: NextRequest) {
 		return NextResponse.redirect(legacyUrl, 301);
 	}
 
-	// Place pages also exist in the app's extra content languages (/{ur|tr|ms|fr|ru}/places[/slug]).
-	const extraPlace = pathname.match(/^\/(ur|tr|ms|fr|ru)(\/places(?:\/[^/]+)?)\/?$/);
+	// Place pages also exist in every other language of the Mzar app (/{ur|tr|ms|fr|ru|so|bn|de|am}/places[/slug]).
+	const extraPlace = pathname.match(/^\/(ur|tr|ms|fr|ru|so|bn|de|am)(\/places(?:\/[^/]+)?)\/?$/);
 	if (extraPlace) {
 		const placeUrl = request.nextUrl.clone();
 		placeUrl.pathname = extraPlace[2];

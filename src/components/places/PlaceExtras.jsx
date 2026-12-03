@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Headphones, MapPinCheck, ScanEye, Camera, Award, Clock } from "lucide-react";
 import { experiencePath } from "@/lib/experiences";
 import { t } from "@/lib/places";
+import { g } from "@/lib/placesGuideI18n";
 import s from "./placeExtras.module.css";
 
 const APP_LINK = "https://onelink.to/yb2xky";
@@ -19,7 +20,7 @@ const priceText = (v) => {
 };
 
 /** Landmark page block after the story: the routes that visit it, then what the Mzar app adds there. */
-export default function PlaceExtras({ trips = [], lang, siteLang }) {
+export default function PlaceExtras({ trips = [], lang, siteLang, hasAudio = false }) {
 	return (
 		<>
 			<section id="related-experiences" className={s.block} aria-labelledby="place-routes-title">
@@ -68,6 +69,15 @@ export default function PlaceExtras({ trips = [], lang, siteLang }) {
 				<h2 id="place-app-title" className={s.title}>
 					{t("appTitle", lang)}
 				</h2>
+				{hasAudio ? (
+					<div className={s.listen}>
+						<Headphones aria-hidden="true" />
+						<span>
+							<strong>{g("listenTitle", lang)}</strong>
+							<small>{g("listenText", lang)}</small>
+						</span>
+					</div>
+				) : null}
 				<p className={s.intro}>{t("appIntro", lang)}</p>
 				<ul className={s.features}>
 					{FEATURES.map(([title, desc, Icon]) => (
@@ -80,7 +90,7 @@ export default function PlaceExtras({ trips = [], lang, siteLang }) {
 						</li>
 					))}
 				</ul>
-				<a className={s.appBtn} href={APP_LINK} target="_blank" rel="noopener noreferrer" data-cta="download-app" data-position="place">
+				<a className={s.appBtn} href={APP_LINK} target="_blank" rel="noopener noreferrer" data-cta="download-app" data-position="place" data-event="landmark_app_download_click">
 					{t("appCta", lang)}
 				</a>
 			</section>
