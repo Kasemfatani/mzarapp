@@ -22,7 +22,12 @@ function countLabel(n, isAr, lang) {
 	return `${n} تجربة متاحة`;
 }
 
-export default function HeroSection({ lang, totalResults }) {
+const CITY_H1 = {
+	1: { ar: "جولات وتجارب في مكة المكرمة", en: "Tours and experiences in Makkah", fr: "Visites et expériences à La Mecque", tr: "Mekke'de turlar ve deneyimler", ur: "مکہ مکرمہ میں دورے اور تجربات", ms: "Lawatan dan pengalaman di Makkah", ru: "Экскурсии и программы в Мекке" },
+	2: { ar: "جولات وتجارب في المدينة المنورة", en: "Tours and experiences in Madinah", fr: "Visites et expériences à Médine", tr: "Medine'de turlar ve deneyimler", ur: "مدینہ منورہ میں دورے اور تجربات", ms: "Lawatan dan pengalaman di Madinah", ru: "Экскурсии и программы в Медине" },
+};
+
+export default function HeroSection({ lang, totalResults, cityId = null }) {
 	const isAr = lang === "ar";
 	const total = Number(totalResults) || 0;
 
@@ -43,7 +48,7 @@ export default function HeroSection({ lang, totalResults }) {
 
 			<div className="relative flex min-h-[400px] max-w-7xl mx-auto flex-col justify-center px-5 py-12 md:px-6">
 				<h1 className="mb-4 max-w-[760px] text-[30px] leading-[1.35] text-white md:text-[42px]" style={{ fontWeight: 700 }}>
-					{mzPick(lang, { ar: "جولات وتجارب في مكة المكرمة والمدينة المنورة", en: "Tours and experiences in Makkah and Madinah", fr: "Visites et expériences à La Mecque et à Médine", tr: "Mekke ve Medine'de turlar ve deneyimler", ur: "مکہ مکرمہ اور مدینہ منورہ میں دورے اور تجربات", ms: "Lawatan dan pengalaman di Makkah dan Madinah", ru: "Экскурсии и программы в Мекке и Медине" })}
+					{CITY_H1[Number(cityId)] ? mzPick(lang, CITY_H1[Number(cityId)]) : mzPick(lang, { ar: "جولات وتجارب في مكة المكرمة والمدينة المنورة", en: "Tours and experiences in Makkah and Madinah", fr: "Visites et expériences à La Mecque et à Médine", tr: "Mekke ve Medine'de turlar ve deneyimler", ur: "مکہ مکرمہ اور مدینہ منورہ میں دورے اور تجربات", ms: "Lawatan dan pengalaman di Makkah dan Madinah", ru: "Экскурсии и программы в Мекке и Медине" })}
 				</h1>
 
 				<p className="mb-6 max-w-[560px] text-[17px] leading-[1.8] text-white/90 md:text-[18px]">

@@ -53,7 +53,7 @@ export default function AllTripPageWrapper({ lang, data , isSaudi = true, cityId
 
 	return (
 		<div className={mzDir(lang)}>
-			<HeroSection lang={lang} totalResults={Array.isArray(data) ? data.length : 0} />
+			<HeroSection lang={lang} totalResults={Array.isArray(data) ? data.length : 0} cityId={filters.city_id} />
 			<CityTabs lang={lang} active={filters.city_id} />
 			<FiltersBar
 				totalResults={Array.isArray(data) ? data.length : 0}

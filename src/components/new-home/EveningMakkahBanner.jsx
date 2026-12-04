@@ -41,7 +41,7 @@ export default async function EveningMakkahBanner({ lang }) {
 	const rtl = ["ar", "ur"].includes(lang);
 	const Arrow = rtl ? ArrowLeft : ArrowRight;
 	const href = experiencePath(EVENING_ROUTE_ID, lang);
-	const duration = route?.duration ? localizeDuration(route.duration, lang) : "";
+	const duration = route?.duration ? String(localizeDuration(route.duration, lang)).replace(/(\d)(\D)/, "$1 $2").replace(/\s+/g, " ") : "";
 
 	return (
 		<section aria-labelledby="evening-makkah-title" className="px-4 sm:px-6 lg:px-8 py-10 md:py-14 bg-white">
