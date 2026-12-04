@@ -1,0 +1,101 @@
+.band {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 10px;
+	margin: 4px 0 18px;
+}
+
+.lead,
+.partner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	border: 1px solid #e3dccb;
+	border-radius: 14px;
+	background: linear-gradient(180deg, #fbf9f3, #fff);
+	padding: 10px 14px;
+	min-width: 0;
+}
+
+.lead {
+	flex: 1 1 320px;
+	border-color: #cdbb93;
+	box-shadow: 0 6px 22px rgb(120 100 60 / 8%);
+}
+
+.partner {
+	flex: 0 1 240px;
+}
+
+.logo {
+	display: grid;
+	place-items: center;
+	flex: none;
+	border-radius: 10px;
+	background: #fff;
+	padding: 4px;
+}
+
+.logo img {
+	object-fit: contain;
+}
+
+.text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.text small {
+	color: #8a7448;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.text strong {
+	color: #143e36;
+	font-size: 14.5px;
+	line-height: 1.45;
+}
+
+.lead .text strong {
+	font-size: 15.5px;
+}
+
+.sponsors {
+	flex: 1 1 100%;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	border-top: 1px dashed #e3dccb;
+	padding-top: 10px;
+}
+
+.sponsors small {
+	color: #8a7448;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.sponsors > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	align-items: center;
+}
+
+.sponsorLogo {
+	object-fit: contain;
+	height: 40px;
+	width: auto;
+}
+
+@media (max-width: 560px) {
+	.partner {
+		flex: 1 1 100%;
+	}
+	.text strong {
+		font-size: 13.5px;
+	}
+}

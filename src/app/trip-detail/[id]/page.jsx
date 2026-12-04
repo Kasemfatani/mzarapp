@@ -217,7 +217,7 @@ function getHaramMetadataDescription(bookingData, lang, schedule) {
 
 	const pp = priceText;
 	return mzPick(lang, {
-		ar: `اكتشف قصص الكعبة ومعالم المسجد الحرام مع مرشد معتمد. ${dateText ? `موعد الجولة القادمة ${dateText}، ` : ""}الساعة ${time} بتوقيت السعودية، لمدة 90 دقيقة${pp ? `. ${pp} للشخص شامل الضريبة` : ""}. احجز بثلاث بيانات فقط.`,
+		ar: `اكتشف قصص الكعبة ومعالم المسجد الحرام مع مرشد معتمد. ${dateText ? `موعد الجولة القادمة ${dateText}، ` : ""}الساعة ${time} بتوقيت مكة المكرمة، لمدة 90 دقيقة${pp ? `. ${pp} للشخص شامل الضريبة` : ""}. احجز بثلاث بيانات فقط.`,
 		en: `Discover the stories of the Kaaba and the Grand Mosque with a certified guide. ${dateText ? `Next tour: ${dateText} at ` : "Tours depart at "}${time} Saudi time (UTC+3), for 90 minutes${pp ? `. ${pp} per person, VAT included` : ""}. Book in three details.`,
 		fr: `Découvrez les récits de la Kaaba et de la Grande Mosquée avec un guide certifié. ${dateText ? `Prochaine visite : ${dateText} à ` : "Départ à "}${time}, heure saoudienne (UTC+3), pour 90 minutes${pp ? `. ${pp} par personne, TVA incluse` : ""}. Réservez en trois informations.`,
 		tr: `Sertifikalı bir rehberle Kâbe'nin ve Mescid-i Haram'ın hikâyelerini keşfedin. ${dateText ? `Sonraki tur: ${dateText}, ` : "Hareket saati "}${time} Suudi saati (UTC+3), 90 dakika${pp ? `. Kişi başı ${pp}, KDV dahil` : ""}. Üç bilgiyle rezervasyon yapın.`,
@@ -432,6 +432,7 @@ export default async function TourPage({ params }) {
 					seo={{ name: haramBaseName, faq: getFaqItems({ id: "88", lang: lang, bookingData, schedule: initialSchedule, haramainOffer }) }}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
 					canonical={getTripDetailUrl(lang, id)}
+					groupMax={haramainOffer?.shared?.max_per_booking || 20}
 					booking={<HaramainBookingPanel packageId={88} lang={lang} initialOffer={haramainOffer} countryCode={countryCode || "SA"} isSaudi={(countryCode || "SA") === "SA"} tourName={haramBaseName} />}
 				/>
 			</>

@@ -126,7 +126,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 
 	const maxPeople = mode === "private"
 		? Number(offer?.private?.max_people || 20)
-		: Math.max(1, Math.min(Number(offer?.shared?.max_people || 20), Number(selectedSession?.seats_left ?? 20)));
+		: Math.max(1, Math.min(Number(offer?.shared?.max_per_booking || offer?.shared?.max_people || 20), Number(selectedSession?.seats_left ?? 20)));
 
 	useEffect(() => {
 		setPeople((p) => Math.min(Math.max(1, p), maxPeople));
@@ -222,7 +222,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		if (x.status === "full") return c.statusFull;
 		if (x.status === "closed") return c.statusClosed;
 		if (x.status === "cancelled") return c.statusCancelled;
-		return c.statusAwaiting(x.people_needed);
+		return c.statusAwaiting();
 	};
 
 	const renderOption = (m) => {
@@ -318,7 +318,6 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 												className={`${s.chip} ${session === x.date ? s.chipActive : ""}`} aria-pressed={session === x.date}>
 												<span className={s.chipDate}>{formatDate(x.date, lang, { weekday: "short", day: "numeric", month: "short" })}</span>
 												<span className={s.chipMeta}>{statusText(x)}</span>
-												{x.bookable && <span className={s.chipMeta}>{c.seatsLeft(x.seats_left)}</span>}
 											</button>
 										))}
 									</div>
@@ -359,7 +358,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 								<small className={s.hint}>{c.whatsappHint}</small>
 							</label>
 							<div className={s.field}>
-								<div className={s.rowBetween}><span>{c.guests}</span><small className={s.hint}>{c.guestsRange(1, maxPeople)}</small></div>
+								<div className={s.rowBetween}><span>{c.guests}</span>{mode === "private" && <small className={s.hint}>{c.guestsRange(1, maxPeople)}</small>}</div>
 								<div className={s.counter}>
 									<button type="button" onClick={() => setPeople((p) => Math.max(1, p - 1))} disabled={people <= 1} aria-label="−">−</button>
 									<output aria-live="polite">{people}</output>
