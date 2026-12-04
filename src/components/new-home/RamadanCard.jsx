@@ -2,6 +2,7 @@
 
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
+import { cardDescription } from "@/lib/experiences";
 import { experiencePath } from "@/lib/experiences";
 import { MapPin, Clock } from "lucide-react";
 import Image from "next/image";
@@ -124,7 +125,7 @@ export function RamadanCard({
 
 				{/* Description */}
 				<p className="text-gray-500 text-sm mb-4 line-clamp-2 leading-relaxed">
-					{short_description}
+					{cardDescription({ id, short_description }, __loc)}
 				</p>
 
 				{/* Price */}

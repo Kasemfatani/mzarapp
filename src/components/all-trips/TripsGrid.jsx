@@ -3,7 +3,7 @@
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
 import { localizeDuration } from "@/lib/text";
-import { experiencePath, realRating } from "@/lib/experiences";
+import { experiencePath, realRating, cardDescription } from "@/lib/experiences";
 import { MapPin, Users, Clock, Star } from "lucide-react";
 import { Pagination } from "./Pagination";
 import Image from "next/image";
@@ -199,7 +199,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 
 				{/* Description */}
 				<p className="text-sm text-[#475569] mb-4  line-clamp-6 leading-relaxed">
-					{trip.short_description}
+					{cardDescription(trip, __loc)}
 				</p>
 
 				{/* Icons Row */}

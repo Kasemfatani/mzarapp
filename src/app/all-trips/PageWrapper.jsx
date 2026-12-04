@@ -8,10 +8,12 @@ import { SeoContent } from "@/components/all-trips/SeoContent";
 import LazyBottomSections from "@/components/all-trips/LazyBottomSections";
 import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import CityTabs from "@/components/all-trips/CityTabs";
+import { cityPath } from "@/lib/experiences";
 import LazyLoader from "@/components/LazyLoader";
 import RamadanSection from "@/components/new-home/RamadanSection";
 
-export default function AllTripPageWrapper({ lang, data , isSaudi = true }) {
+export default function AllTripPageWrapper({ lang, data , isSaudi = true, cityId = null }) {
 	const isAr = lang === "ar";
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -21,20 +23,22 @@ export default function AllTripPageWrapper({ lang, data , isSaudi = true }) {
 		const sp = searchParams;
 		return {
 			search_text: sp.get("search_text") || "",
-			city_id: sp.get("city_id") ? Number(sp.get("city_id")) : null,
+			city_id: cityId || (sp.get("city_id") ? Number(sp.get("city_id")) : null),
 			type: sp.get("type") ? Number(sp.get("type")) : null,
 			duration: sp.get("duration") || "", // e.g., "1-2"
 			rating: sp.get("rating") ? Number(sp.get("rating")) : null,
 			start_price: sp.get("start_price") ? Number(sp.get("start_price")) : null,
 			seats: sp.get("seats") ? Number(sp.get("seats")) : 1,
 		};
-	}, [searchParams]);
+	}, [searchParams, cityId]);
 
 	// Push new filters to the URL to trigger server re-fetch
 	const onFiltersChange = (next) => {
 		const params = new URLSearchParams();
 		if (next.search_text) params.set("search_text", next.search_text);
-		if (next.city_id) params.set("city_id", String(next.city_id));
+		// Makkah and Madinah have their own pages; other cities stay a filter.
+		const cityPage = [1, 2].includes(Number(next.city_id));
+		if (next.city_id && !cityPage) params.set("city_id", String(next.city_id));
 		if (next.type) params.set("type", String(next.type));
 		if (next.duration) params.set("duration", next.duration);
 		if (next.rating != null) params.set("rating", String(next.rating));
@@ -42,12 +46,15 @@ export default function AllTripPageWrapper({ lang, data , isSaudi = true }) {
 			params.set("start_price", String(next.start_price));
 		if (next.seats && next.seats !== 1) params.set("seats", String(next.seats));
 
-		router.push(`?${params.toString()}`, { scroll: false });
+		const base = cityPage ? cityPath(next.city_id, lang) : `/${lang}/all-trips`;
+		const qs = params.toString();
+		router.push(qs ? `${base}?${qs}` : base, { scroll: false });
 	};
 
 	return (
 		<div className={mzDir(lang)}>
 			<HeroSection lang={lang} totalResults={Array.isArray(data) ? data.length : 0} />
+			<CityTabs lang={lang} active={filters.city_id} />
 			<FiltersBar
 				totalResults={Array.isArray(data) ? data.length : 0}
 				lang={lang}
