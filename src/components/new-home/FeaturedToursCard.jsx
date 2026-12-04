@@ -2,6 +2,7 @@
 
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
+import { cardDescription } from "@/lib/experiences";
 import { experiencePath, realRating } from "@/lib/experiences";
 import { Star, Clock, TrendingUp, MapPin, Users } from "lucide-react";
 import Image from "next/image";
@@ -125,7 +126,7 @@ export function FeaturedToursCard({
 
 				{/* short_description */}
 				<p className="text-gray-600 text-sm mb-4 line-clamp-2 ">
-					{short_description}
+					{cardDescription({ id, short_description }, __loc)}
 				</p>
 
 				<div className="flex flex-col md:flex-row justify-center   md:justify-between items-center">

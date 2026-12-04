@@ -40,6 +40,8 @@ const staticRoutes: Array<{
 }> = [
 	{ path: "/", priority: 1, changeFrequency: "daily" },
 	{ path: "/all-trips", priority: 0.9, changeFrequency: "daily" },
+	{ path: "/all-trips/makkah", priority: 0.9, changeFrequency: "daily" },
+	{ path: "/all-trips/madinah", priority: 0.9, changeFrequency: "daily" },
 	{ path: "/holy-sanctuaries-tours", priority: 0.9, changeFrequency: "weekly" },
 	{ path: "/transportation", priority: 0.9, changeFrequency: "weekly" },
 	{ path: "/umrah-packages", priority: 0.9, changeFrequency: "weekly" },

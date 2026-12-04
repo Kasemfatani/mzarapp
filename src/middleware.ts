@@ -94,6 +94,17 @@ export function middleware(request: NextRequest) {
 			legacyUrl.pathname = experiencePath(legacyMatch[2] === "haram" ? 88 : 45, locale);
 			return NextResponse.redirect(legacyUrl, 301);
 		}
+		// City filter of the experiences list -> the city's own page (/all-trips/makkah, /all-trips/madinah).
+		if (new RegExp(`^/(${LOCALE_GROUP})/all-trips/?$`).test(pathname)) {
+			const cityId = request.nextUrl.searchParams.get("city_id");
+			const citySlug = cityId === "1" ? "makkah" : cityId === "2" ? "madinah" : null;
+			if (citySlug) {
+				const cityUrl = request.nextUrl.clone();
+				cityUrl.pathname = `/${locale}/all-trips/${citySlug}`;
+				cityUrl.searchParams.delete("city_id");
+				return NextResponse.redirect(cityUrl, 301);
+			}
+		}
 		// Old numeric experience URLs -> readable ones (permanent, same for every visitor).
 		const tripMatch = pathname.match(new RegExp(`^/(${LOCALE_GROUP})/trip-detail/(\\d+)/?$`));
 		if (tripMatch && experienceSlug(tripMatch[2])) {

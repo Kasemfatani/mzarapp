@@ -8,6 +8,8 @@ import CustomerStoriesSection from "@/components/new-home/CustomerStoriesSection
 import HomeBlogInsightsSection from "@/components/new-home/HomeBlogInsightsSection";
 import HomeFaqSection from "@/components/new-home/HomeFaqSection";
 import DownloadAppSection from "@/components/new-home/DownloadAppSection";
+import EveningMakkahBanner from "@/components/new-home/EveningMakkahBanner";
+import { sortExperiences } from "@/lib/experiences";
 import WhatsAppBookingRedirect from "@/components/common/WhatsAppBookingRedirect";
 
 import { notFound } from "next/navigation";
@@ -82,7 +84,7 @@ export default async function TourPage() {
 
 	if (!toursRes || !toursRes.ok) return null;
 	const toursJson = await toursRes.json();
-	const topData = decodeDeep(toursJson?.data || null);
+	const topData = sortExperiences(decodeDeep(toursJson?.data || null));
 
 	if (!topData) notFound();
 
@@ -191,6 +193,7 @@ export default async function TourPage() {
 			{/* Shorter homepage focused on booking: search and categories first, then experiences. */}
 			<HomeHero lang={lang} />
 			<FeaturedToursSection lang={lang} topData={topData} isSaudi={isSaudi} />
+			<EveningMakkahBanner lang={lang} />
 			<CustomerStoriesSection lang={lang} />
 			<AudioGuideSection lang={lang} />
 			<HomeBlogInsightsSection lang={lang} initialBlogs={initialBlogs} />

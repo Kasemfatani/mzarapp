@@ -53,3 +53,62 @@ export function realRating(rating, count) {
 	if (r === 4.6 && c === 56) return null;
 	return { rating: r, count: c };
 }
+
+/**
+ * Card text for experiences whose short description is still empty in the dashboard.
+ * Used only as a fallback: a description entered in the dashboard always wins.
+ */
+const CARD_TEXT = {
+	122: {
+		ar: "تجربة إثرائية داخل المسجد الحرام مع مرشد مرخّص، تشمل زيارة المتاحف الإثرائية المرافقة للجولة. السعر للشخص، والحد الأدنى للحجز 12 شخصًا.",
+		en: "An enriching tour inside the Grand Mosque with a licensed guide, including the enrichment museums visited on the tour. Priced per person; minimum booking of 12 people.",
+		fr: "Une visite enrichissante de la Grande Mosquée avec un guide agréé, incluant les musées de l'expérience. Prix par personne ; réservation minimale de 12 personnes.",
+		tr: "Lisanslı bir rehberle Mescid-i Haram içinde zenginleştirici bir tur; turdaki müze ziyaretleri dahildir. Fiyat kişi başıdır; en az 12 kişilik rezervasyon.",
+		ur: "لائسنس یافتہ گائیڈ کے ساتھ مسجد الحرام کے اندر معلوماتی دورہ، جس میں دورے کے عجائب گھروں کی زیارت شامل ہے۔ قیمت فی فرد؛ کم از کم 12 افراد کی بکنگ۔",
+		ms: "Lawatan pengayaan di dalam Masjidil Haram bersama pemandu berlesen, termasuk lawatan ke muzium dalam program. Harga seorang; tempahan minimum 12 orang.",
+		ru: "Познавательная экскурсия по Заповедной мечети с лицензированным гидом, включая музеи программы. Цена за человека; минимальное бронирование — 12 человек.",
+	},
+};
+
+/** The card description: the API text, or the fallback above when the API text is empty. */
+export function cardDescription(trip, lang) {
+	const own = String(trip?.short_description || "").trim();
+	if (own) return own;
+	const t = CARD_TEXT[Number(trip?.id)];
+	return t ? t[lang] || t.en : "";
+}
+
+/**
+ * Display order: Makkah first (Grand Mosque tour, holy sites, bus, then the other routes, the
+ * museum tour further down), then Madinah (Uhud, the first-Hijrah trails, then the Prophet's
+ * Mosque). Experiences not listed keep the API order after these.
+ */
+export const DISPLAY_ORDER = {
+	1: [88, 45, 96, 107, 116, 49, 47, 122],
+	2: [74, 73, 87],
+};
+
+export function sortExperiences(list) {
+	if (!Array.isArray(list)) return list;
+	const order = [...DISPLAY_ORDER[1], ...DISPLAY_ORDER[2]];
+	const rank = (t) => {
+		const i = order.indexOf(Number(t?.id));
+		return i === -1 ? order.length : i;
+	};
+	return list
+		.map((t, i) => ({ t, i }))
+		.sort((a, b) => rank(a.t) - rank(b.t) || a.i - b.i)
+		.map(({ t }) => t);
+}
+
+/** Readable city pages of the experiences list. */
+export const EXPERIENCE_CITIES = [
+	{ id: 1, slug: "makkah" },
+	{ id: 2, slug: "madinah" },
+];
+
+export function cityPath(cityId, lang) {
+	const c = EXPERIENCE_CITIES.find((x) => x.id === Number(cityId));
+	const path = c ? `/all-trips/${c.slug}` : "/all-trips";
+	return lang ? `/${lang}${path}` : path;
+}
