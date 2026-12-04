@@ -58,7 +58,7 @@ function Org({ org, lang, size }) {
 	return (
 		<div className={size === "lead" ? s.lead : s.partner}>
 			<span className={s.logo}>
-				<Image src={org.logo} alt={name} width={size === "lead" ? 64 : 44} height={size === "lead" ? 64 : 44} />
+				<Image src={org.logo} alt={name} width={size === "lead" ? 132 : 52} height={size === "lead" ? 66 : 52} />
 			</span>
 			<span className={s.text}>
 				<small>{pick(lang, org.label)}</small>

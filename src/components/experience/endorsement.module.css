@@ -39,6 +39,21 @@
 
 .logo img {
 	object-fit: contain;
+	max-width: 100%;
+}
+
+.lead .logo {
+	width: 140px;
+	height: 72px;
+}
+
+.partner .logo {
+	width: 56px;
+	height: 56px;
+}
+
+@media (max-width: 560px) {
+	.lead .logo { width: 104px; height: 58px; }
 }
 
 .text {
