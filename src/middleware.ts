@@ -75,9 +75,11 @@ export function middleware(request: NextRequest) {
 			enUrl.pathname = `/en${barePath === "/" ? "" : barePath}`;
 			return NextResponse.redirect(enUrl, 302);
 		}
-		if (new RegExp(`^/(${LOCALE_GROUP})/book-haram/?$`).test(pathname)) {
+		// Old stand-alone Haramain booking pages -> the experience page's booking panel.
+		const haramainBook = pathname.match(new RegExp(`^/(${LOCALE_GROUP})/book-(haram|madinah)/?$`));
+		if (haramainBook) {
 			const redirectUrl = request.nextUrl.clone();
-			redirectUrl.pathname = experiencePath(88, locale);
+			redirectUrl.pathname = experiencePath(haramainBook[2] === "madinah" ? 87 : 88, locale);
 			redirectUrl.hash = "booking";
 			return NextResponse.redirect(redirectUrl, 307);
 		}
@@ -157,8 +159,8 @@ export function middleware(request: NextRequest) {
 	const locale = detectLocale(request);
 	const redirectUrl = request.nextUrl.clone();
 	const bareTrip = pathname.match(/^\/trip-detail\/(\d+)\/?$/);
-	if (/^\/book-haram\/?$/.test(pathname)) {
-		redirectUrl.pathname = experiencePath(88, locale);
+	if (/^\/book-(haram|madinah)\/?$/.test(pathname)) {
+		redirectUrl.pathname = experiencePath(pathname.includes("madinah") ? 87 : 88, locale);
 		redirectUrl.hash = "booking";
 	} else if (/^\/(haram|mashair)\/?$/.test(pathname)) {
 		redirectUrl.pathname = experiencePath(pathname.includes("haram") ? 88 : 45, locale);

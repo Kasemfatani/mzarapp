@@ -7,6 +7,7 @@ import { getHaramOfferPrices } from "./haram/haramTripPricing";
 import { getPrivateTourFaqItems } from "../private-tour/privateTourFaqData";
 import { content as privateTourContent } from "../private-tour/reference-content";
 import { getTripSeoContent } from "./tripSeoContent";
+import { haramainFaq, haramainOffers } from "../haramain/haramainSeo";
 
 const SITE_ORIGIN = "https://www.mzarapp.com";
 const ORGANIZATION_ID = `${SITE_ORIGIN}#organization`;
@@ -26,7 +27,15 @@ function getItinerary(id, lang) {
 	}));
 }
 
-export function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
+// Static Grand Mosque answers that do not depend on prices/schedules (meeting point, cancellation,
+// inclusions, licence). Booking, price and schedule answers come from the live Haramain offer.
+const HARAM_STATIC_FAQ = [1, 3, 4, 5];
+
+export function getFaqItems({ id, lang, bookingData, schedule, tripData, haramainOffer }) {
+	if (id === "88" && haramainOffer) {
+		const fixed = haramTripCopy[lang].faq.filter((_, i) => HARAM_STATIC_FAQ.includes(i)).map(([q, a]) => [q, typeof a === "function" ? "" : a]).filter(([, a]) => a);
+		return [...haramainFaq(haramainOffer, lang), ...fixed];
+	}
 	if (id === "88") return getHaramTripFaqItems({ lang, bookingData, schedule });
 	if (id === "96") {
 		return busTripCopy[lang].faqs
@@ -39,7 +48,8 @@ export function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
 	return getPrivateTourFaqItems({ lang, minGuests, maxGuests, price });
 }
 
-function getOffer({ id, lang, bookingData, busData, tripData, url }) {
+function getOffer({ id, lang, bookingData, busData, tripData, url, haramainOffer }) {
+	if (id === "88" && haramainOffer) return haramainOffers(haramainOffer, lang, url);
 	let priceSAR = 0;
 	let description;
 	let minGuests;
@@ -122,7 +132,9 @@ function getBreadcrumbList({ id, lang, url }) {
 	};
 }
 
-function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, content }) {
+function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, content, haramainOffer }) {
+	const offers = haramainOffer ? haramainOffers(haramainOffer, lang, url) : undefined;
+	const faq = haramainOffer ? [...haramainFaq(haramainOffer, lang), ...content.faq] : content.faq;
 	const tourId = `${url}#tour`;
 	const webPageId = `${url}#webpage`;
 	const home = mzPick(lang, { ar: "الرئيسية", en: "Home", fr: "Accueil", tr: "Ana sayfa", ur: "ہوم", ms: "Utama", ru: "Главная" });
@@ -151,6 +163,7 @@ function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, 
 				...(imageUrl ? { image: imageUrl } : {}),
 				provider: { "@id": ORGANIZATION_ID },
 				mainEntityOfPage: { "@id": webPageId },
+				...(offers ? { offers } : {}),
 				itinerary: {
 					"@type": "ItemList",
 					itemListElement: content.stops.map((stopName, index) => ({
@@ -166,7 +179,7 @@ function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, 
 				"@id": `${url}#faq`,
 				url: `${url}#faq`,
 				inLanguage: lang,
-				mainEntity: content.faq.map(([question, answer]) => ({
+				mainEntity: faq.map(([question, answer]) => ({
 					"@type": "Question",
 					name: question,
 					acceptedAnswer: { "@type": "Answer", text: answer },
@@ -202,12 +215,13 @@ function buildSpecialTripStructuredData({
 	bookingData,
 	busData,
 	schedule,
+	haramainOffer,
 }) {
 	const itinerary = getItinerary(id, lang);
 	const tourId = `${url}#tour`;
 	const webPageId = `${url}#webpage`;
-	const faqItems = getFaqItems({ id, lang, bookingData, schedule, tripData });
-	const offer = getOffer({ id, lang, bookingData, busData, tripData, url });
+	const faqItems = getFaqItems({ id, lang, bookingData, schedule, tripData, haramainOffer });
+	const offer = getOffer({ id, lang, bookingData, busData, tripData, url, haramainOffer });
 	const graph = [
 		{
 			"@type": "WebPage",

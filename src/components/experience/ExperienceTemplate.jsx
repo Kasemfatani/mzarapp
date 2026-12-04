@@ -9,13 +9,14 @@ import TrustBar from "@/components/site/TrustBar";
 import ExperienceTracker from "./ExperienceTracker";
 import { COPY, KIND, cleanLine, cleanParagraphs, meetingFor } from "./copy";
 import { localizeDuration } from "@/lib/text";
+import ExperienceEndorsement from "./ExperienceEndorsement";
 import s from "./experience.module.css";
 
 const SAR_PER_USD = 3.75;
 
 function bookingHref(data, lang) {
 	if (Number(data.id) === 88) return `${experiencePath(88, lang)}#booking`;
-	if (Number(data.id) === 87) return `/${lang}/book-madinah`;
+	if (Number(data.id) === 87) return `${experiencePath(87, lang)}#booking`;
 	if (Number(data.type) === 3) return `/${lang}/book-tour/${data.id}`;
 	return `/${lang}/book-path/${data.id}`;
 }
@@ -44,7 +45,7 @@ const list = (a) => (Array.isArray(a) ? a.filter((x) => x && (x.title || x.name)
  * places, inclusions, meeting point, practical info, cancellation, reviews, FAQ, related, trust.
  * Server-rendered; the booking button leads to the experience's existing booking flow.
  */
-export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = true, seo, related = [], canonical, booking = null, meetingText = null }) {
+export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = true, seo, related = [], canonical, booking = null, meetingText = null, groupMax = null }) {
 	const isAr = lang === "ar";
 	const c = COPY[(lang)];
 	const kind = KIND[Number(data.type)] || "private";
@@ -79,7 +80,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 		{
 			Icon: Users,
 			label: c.facts.group,
-			value: kind === "private" ? c.facts.groupPrivate(data.min_people_count, data.max_people_count) : c.facts.groupShared(data.max_people_count),
+			value: kind === "private" ? c.facts.groupPrivate(data.min_people_count, data.max_people_count) : c.facts.groupShared(groupMax || data.max_people_count),
 		},
 		{ Icon: Languages, label: c.facts.languages, value: c.facts.languagesValue },
 		{ Icon: MapPin, label: c.facts.meeting, value: meet.fact },
@@ -184,6 +185,8 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 							{data.short_description ? <p className={s.lead}>{cleanLine(data.short_description)}</p> : null}
 						</header>
 
+						<ExperienceEndorsement id={data.id} lang={lang} />
+
 						<ul className={s.facts}>
 							{facts.map(({ Icon, label, value }) => (
 								<li key={label}>
@@ -203,7 +206,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 						<div className={s.sticky}>
 							{booking || <BookingCard id="booking" />}
 							<div className={s.trustWrap}>
-								<TrustBar lang={lang} />
+								<TrustBar lang={lang} licence={[87, 88].includes(Number(data.id)) ? "haramain" : "tourism"} />
 							</div>
 						</div>
 					</aside>
