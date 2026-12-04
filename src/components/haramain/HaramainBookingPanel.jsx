@@ -26,7 +26,8 @@ function estimate(offer, mode, people, paymentType, promoPercent) {
 	const o = offer[mode];
 	const tax = Number(offer.tax_percent) || 15;
 	const gross = mode === "private" ? Number(o.price) : Number(o.price) * people;
-	const original = mode === "private" ? Number(o.price_original) : Number(o.price_original) * people;
+	const unitOriginal = Math.max(Number(o.price_original) || 0, Number(o.price) || 0);
+	const original = mode === "private" ? unitOriginal : unitOriginal * people;
 	const base = round2(gross / (1 + tax / 100));
 	const promo = round2((base * Math.max(0, Math.min(100, promoPercent))) / 100);
 	const total = promo > 0 ? round2((base - promo) * (1 + tax / 100)) : round2(gross);
@@ -90,7 +91,8 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 
 	const sessions = offer?.shared_sessions || [];
 	const selectedSession = sessions.find((x) => x.date === session) || null;
-	const bookingOpen = Boolean(offer?.booking_enabled && (offer?.shared?.enabled || offer?.private?.enabled));
+	const bookingOpen = Boolean(offer?.booking_enabled && (offer?.shared?.enabled || offer?.private?.enabled || offer?.group?.enabled));
+	const onlyGroup = Boolean(offer?.group?.enabled && !offer?.shared?.enabled && !offer?.private?.enabled);
 
 	useEffect(() => {
 		if (mode !== "shared" || selectedSession?.bookable) return;
@@ -98,19 +100,21 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		setSession(first ? first.date : null);
 	}, [mode, sessions, selectedSession?.bookable]);
 
-	// Private: earliest available date by default, then its slots from the server.
+	// Slot modes (private tour, per-person group): earliest open date, then its times from the server.
+	const slotMode = mode === "private" || mode === "group";
+	const slotDates = mode === "group" ? offer?.group_dates : offer?.private_dates;
 	useEffect(() => {
-		if (mode !== "private" || privDate) return;
-		const first = offer?.private_dates?.[0];
+		if (!slotMode || privDate) return;
+		const first = slotDates?.[0];
 		if (first) setPrivDate(first);
-	}, [mode, offer?.private_dates, privDate]);
+	}, [slotMode, slotDates, privDate]);
 
 	useEffect(() => {
-		if (mode !== "private" || !privDate) return undefined;
+		if (!slotMode || !privDate) return undefined;
 		const ctl = new AbortController();
 		setPrivSlots({ state: "loading", list: [] });
 		setPrivTime("");
-		fetch(`${HARAMAIN_API}/landing/haramain/${packageId}/private-slots?date=${privDate}`, { headers: { lang }, cache: "no-store", signal: ctl.signal })
+		fetch(`${HARAMAIN_API}/landing/haramain/${packageId}/private-slots?mode=${mode}&date=${privDate}`, { headers: { lang }, cache: "no-store", signal: ctl.signal })
 			.then(readJson)
 			.then((json) => {
 				const list = Array.isArray(json?.data) ? json.data : [];
@@ -122,15 +126,18 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 				if (e?.name !== "AbortError") setPrivSlots({ state: "error", list: [] });
 			});
 		return () => ctl.abort();
-	}, [lang, mode, packageId, privDate]);
+	}, [lang, mode, packageId, privDate, slotMode]);
 
+	const minPeople = mode === "group" ? Math.max(1, Number(offer?.group?.min_per_booking) || 1) : 1;
 	const maxPeople = mode === "private"
 		? Number(offer?.private?.max_people || 20)
+		: mode === "group"
+		? Math.max(minPeople, Number(offer?.group?.max_per_booking) || 50)
 		: Math.max(1, Math.min(Number(offer?.shared?.max_per_booking || offer?.shared?.max_people || 20), Number(selectedSession?.seats_left ?? 20)));
 
 	useEffect(() => {
-		setPeople((p) => Math.min(Math.max(1, p), maxPeople));
-	}, [maxPeople]);
+		setPeople((p) => Math.min(Math.max(minPeople, p), maxPeople));
+	}, [minPeople, maxPeople]);
 
 	useEffect(() => {
 		if (offer?.cash && !offer.cash.enabled) setPayment("online");
@@ -229,10 +236,13 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		const o = offer[m];
 		if (!o) return null;
 		const isShared = m === "shared";
+		const isGroup = m === "group";
 		const active = mode === m;
 		const canPick = bookingOpen && o.enabled;
 		const next = isShared ? sessions.find((x) => x.bookable) : null;
-		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : c.privatePoints(o.lead_hours);
+		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : isGroup ? c.groupPoints : c.privatePoints(o.lead_hours);
+		const title = isShared ? c.sharedTitle : isGroup ? c.groupTitle : c.privateTitle;
+		const unitText = isShared || isGroup ? c.perPerson : c.perGroup(o.max_people);
 		// Booking closed (e.g. Prophet's Mosque for now): show the price only, no schedule or rules.
 		if (!bookingOpen) {
 			return (
@@ -242,7 +252,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 						{o.price_original > o.price && <del>{money(o.price_original)}</del>}
 						{o.savings_percent > 0 && <span className={s.save}>{c.save(o.savings_percent)}</span>}
 					</div>
-					<p className={s.unit}>{isShared ? c.perPerson : c.perGroup(o.max_people)} {usdHint(o.price)}</p>
+					<p className={s.unit}>{unitText} {usdHint(o.price)}</p>
 				</div>
 			);
 		}
@@ -250,23 +260,23 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		if (mode && !active && canPick) {
 			return (
 				<button type="button" key={m} className={s.optionCompact} onClick={() => choose(m)}>
-					<span>{isShared ? c.sharedTitle : c.privateTitle}</span>
-					<strong>{money(o.price)} <small>{isShared ? c.perPerson : c.perGroup(o.max_people).split(/[,،]/)[0]}</small></strong>
+					<span>{title}</span>
+					<strong>{money(o.price)} <small>{unitText.split(/[,،]/)[0]}</small></strong>
 				</button>
 			);
 		}
 		return (
 			<div key={m} className={`${s.option} ${active ? s.optionActive : ""} ${!canPick ? s.optionDisabled : ""}`}>
 				<div className={s.optionHead}>
-					<h3>{isShared ? c.sharedTitle : c.privateTitle}</h3>
-					<span className={s.tag}>{isShared ? c.sharedTag : c.privateTag}</span>
+					<h3>{title}</h3>
+					{!isGroup && <span className={s.tag}>{isShared ? c.sharedTag : c.privateTag}</span>}
 				</div>
 				<div className={s.priceRow}>
 					<strong className={s.price}>{money(o.price)}</strong>
 					{o.price_original > o.price && <del>{money(o.price_original)}</del>}
 					{o.savings_percent > 0 && <span className={s.save}>{c.save(o.savings_percent)}</span>}
 				</div>
-				<p className={s.unit}>{isShared ? c.perPerson : c.perGroup(o.max_people)} {usdHint(o.price)}</p>
+				<p className={s.unit}>{unitText} {usdHint(o.price)}</p>
 				<p className={s.when}>{isShared ? `${c.sharedWhen(weekday, formatTime(o.time, lang))} · ${c.makkahTime}` : c.privateWhen}</p>
 				<ul className={s.points}>{points.map((p) => <li key={p}>{p}</li>)}</ul>
 				{isShared && next && canPick && <p className={s.nextLine}><span className={next.status === "confirmed" ? s.dotOk : s.dotWait} />{formatDate(next.date, lang, { weekday: "short", day: "numeric", month: "short" })} · {statusText(next)}</p>}
@@ -283,7 +293,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		<section id="booking" className={s.wrap} dir={dirOf(lang)} aria-labelledby="haramain-booking-title">
 			<div className={s.card}>
 				<div className={s.head}>
-					<h2 id="haramain-booking-title">{bookingOpen || !offer ? c.chooseTitle : tourName || c.chooseTitle}</h2>
+					<h2 id="haramain-booking-title">{onlyGroup ? c.bookTitle : bookingOpen || !offer ? c.chooseTitle : tourName || c.chooseTitle}</h2>
 					<p>{c.vat}</p>
 				</div>
 
@@ -294,7 +304,8 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 
 				{offer && (
 					<div className={s.options}>
-						{(offer.shared?.enabled || !offer.booking_enabled) && renderOption("shared")}
+						{(offer.shared?.enabled || (!offer.booking_enabled && !offer.group?.enabled)) && renderOption("shared")}
+						{offer.group?.enabled && renderOption("group")}
 						{offer.private?.enabled && renderOption("private")}
 					</div>
 				)}
@@ -323,12 +334,12 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 									</div>
 								)
 							)}
-							{mode === "private" && (
+							{(mode === "private" || mode === "group") && (
 								<>
-									<input type="date" className={s.input} value={privDate} min={offer.private_dates?.[0] || undefined}
-										max={offer.private_dates?.[offer.private_dates.length - 1] || undefined}
+									<input type="date" className={s.input} value={privDate} min={slotDates?.[0] || undefined}
+										max={slotDates?.[slotDates.length - 1] || undefined}
 										onChange={(e) => setPrivDate(e.target.value)} aria-label={c.chooseDay} />
-									<p className={s.hint}>{c.leadNote(offer.private.lead_hours)} {c.makkahTime}</p>
+									<p className={s.hint}>{mode === "private" ? `${c.leadNote(offer.private.lead_hours)} ` : ""}{c.makkahTime}</p>
 									<div className={s.subLabel}>{c.chooseTime}</div>
 									{privSlots.state === "loading" && <p className={s.muted}>{c.loading}</p>}
 									{privSlots.state === "ready" && !privSlots.list.some((x) => x.available) && <p className={s.muted}>{c.noPrivateDay}</p>}
@@ -358,9 +369,9 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 								<small className={s.hint}>{c.whatsappHint}</small>
 							</label>
 							<div className={s.field}>
-								<div className={s.rowBetween}><span>{c.guests}</span>{mode === "private" && <small className={s.hint}>{c.guestsRange(1, maxPeople)}</small>}</div>
+								<div className={s.rowBetween}><span>{c.guests}</span>{mode === "private" && <small className={s.hint}>{c.guestsRange(1, maxPeople)}</small>}{mode === "group" && <small className={s.hint}>{c.minBooking(minPeople)}</small>}</div>
 								<div className={s.counter}>
-									<button type="button" onClick={() => setPeople((p) => Math.max(1, p - 1))} disabled={people <= 1} aria-label="−">−</button>
+									<button type="button" onClick={() => setPeople((p) => Math.max(minPeople, p - 1))} disabled={people <= minPeople} aria-label="−">−</button>
 									<output aria-live="polite">{people}</output>
 									<button type="button" onClick={() => setPeople((p) => Math.min(maxPeople, p + 1))} disabled={people >= maxPeople} aria-label="+">+</button>
 								</div>
@@ -393,7 +404,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 						{quote && (
 							<div className={s.summary} aria-live="polite">
 								<h3>{c.summary}</h3>
-								<div><span>{c.originalPrice}{mode === "shared" ? ` (${people} × ${money(offer.shared.price_original)})` : ""}</span><span>{money(quote.original)}</span></div>
+								<div><span>{c.originalPrice}{mode !== "private" ? ` (${people} × ${money(Math.max(offer[mode].price_original, offer[mode].price))})` : ""}</span><span>{money(quote.original)}</span></div>
 								{quote.offerDiscount > 0 && <div className={s.discount}><span>{c.offerDiscount}</span><span>−{money(quote.offerDiscount)}</span></div>}
 								{quote.promoDiscount > 0 && <div className={s.discount}><span>{c.promoDiscount}</span><span>−{money(quote.promoDiscount)}</span></div>}
 								{quote.cashFee > 0 && <div><span>{c.cashFee}</span><span>{money(quote.cashFee)}</span></div>}

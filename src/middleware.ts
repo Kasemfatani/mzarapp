@@ -75,6 +75,13 @@ export function middleware(request: NextRequest) {
 			enUrl.pathname = `/en${barePath === "/" ? "" : barePath}`;
 			return NextResponse.redirect(enUrl, 302);
 		}
+		// The Grand Mosque tour with the museum books on its experience page (per person, no vehicle).
+		if (new RegExp(`^/(${LOCALE_GROUP})/book-path/122/?$`).test(pathname)) {
+			const redirectUrl = request.nextUrl.clone();
+			redirectUrl.pathname = experiencePath(122, locale);
+			redirectUrl.hash = "booking";
+			return NextResponse.redirect(redirectUrl, 307);
+		}
 		// Old stand-alone Haramain booking pages -> the experience page's booking panel.
 		const haramainBook = pathname.match(new RegExp(`^/(${LOCALE_GROUP})/book-(haram|madinah)/?$`));
 		if (haramainBook) {

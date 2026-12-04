@@ -15,6 +15,10 @@ const weekdays = {
 export const haramainCopy = {
 	ar: {
 		weekdays: weekdays.ar,
+		bookTitle: "احجز تجربتك",
+		groupTitle: "جولة المسجد الحرام مع المتاحف الإثرائية",
+		groupPoints: ["تشمل زيارة المتاحف الإثرائية المرافقة للجولة", "أي يوم ووقت من المواعيد المتاحة"],
+		minBooking: (n) => `الحد الأدنى للحجز ${n} شخصًا`,
 		chooseTitle: "اختر طريقة جولتك",
 		sharedTitle: "الجولة الأسبوعية المشتركة",
 		sharedTag: "الأوفر",
@@ -86,6 +90,10 @@ export const haramainCopy = {
 	},
 	en: {
 		weekdays: weekdays.en,
+		bookTitle: "Book your experience",
+		groupTitle: "Grand Mosque tour with the enrichment museums",
+		groupPoints: ["Includes the enrichment museums visited on the tour", "Any available day and time"],
+		minBooking: (n) => `Minimum booking: ${n} people`,
 		chooseTitle: "Choose how you tour",
 		sharedTitle: "Weekly shared tour",
 		sharedTag: "Best value",
@@ -157,6 +165,10 @@ export const haramainCopy = {
 	},
 	fr: {
 		weekdays: weekdays.fr,
+		bookTitle: "Réservez votre expérience",
+		groupTitle: "Visite de la Grande Mosquée avec les musées",
+		groupPoints: ["Inclut la visite des musées de l'expérience", "Le jour et l'heure de votre choix parmi les disponibilités"],
+		minBooking: (n) => `Réservation minimale : ${n} personnes`,
 		chooseTitle: "Choisissez votre formule",
 		sharedTitle: "Visite hebdomadaire partagée",
 		sharedTag: "Meilleur prix",
@@ -228,6 +240,10 @@ export const haramainCopy = {
 	},
 	tr: {
 		weekdays: weekdays.tr,
+		bookTitle: "Deneyiminizi rezerve edin",
+		groupTitle: "Müzeli Mescid-i Haram turu",
+		groupPoints: ["Turdaki müze ziyaretleri dahildir", "Uygun herhangi bir gün ve saat"],
+		minBooking: (n) => `En az ${n} kişilik rezervasyon`,
 		chooseTitle: "Tur şeklinizi seçin",
 		sharedTitle: "Haftalık ortak tur",
 		sharedTag: "En uygun",
@@ -299,6 +315,10 @@ export const haramainCopy = {
 	},
 	ur: {
 		weekdays: weekdays.ur,
+		bookTitle: "اپنا تجربہ بک کریں",
+		groupTitle: "عجائب گھروں کے ساتھ مسجد الحرام کا دورہ",
+		groupPoints: ["دورے میں شامل عجائب گھروں کی زیارت", "دستیاب اوقات میں سے کوئی بھی دن اور وقت"],
+		minBooking: (n) => `کم از کم بکنگ: ${n} افراد`,
 		chooseTitle: "اپنے دورے کا طریقہ منتخب کریں",
 		sharedTitle: "ہفتہ وار مشترکہ دورہ",
 		sharedTag: "سب سے کفایتی",
@@ -370,6 +390,10 @@ export const haramainCopy = {
 	},
 	ms: {
 		weekdays: weekdays.ms,
+		bookTitle: "Tempah pengalaman anda",
+		groupTitle: "Lawatan Masjidil Haram bersama muzium",
+		groupPoints: ["Termasuk lawatan ke muzium dalam program", "Mana-mana hari dan masa yang tersedia"],
+		minBooking: (n) => `Tempahan minimum: ${n} orang`,
 		chooseTitle: "Pilih cara lawatan anda",
 		sharedTitle: "Lawatan berkongsi mingguan",
 		sharedTag: "Paling jimat",
@@ -441,6 +465,10 @@ export const haramainCopy = {
 	},
 	ru: {
 		weekdays: weekdays.ru,
+		bookTitle: "Забронируйте программу",
+		groupTitle: "Экскурсия по Заповедной мечети с музеями",
+		groupPoints: ["Включает посещение музеев программы", "Любой доступный день и время"],
+		minBooking: (n) => `Минимальное бронирование: ${n} чел.`,
 		chooseTitle: "Выберите формат экскурсии",
 		sharedTitle: "Еженедельная групповая экскурсия",
 		sharedTag: "Выгоднее всего",

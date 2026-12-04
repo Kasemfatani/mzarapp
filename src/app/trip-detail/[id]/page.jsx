@@ -536,10 +536,11 @@ export default async function TourPage({ params }) {
   const { isSaudi } = await getIsSaudiFromHeaders(headers());
 
 	const baseSeoContent = getTripSeoContent(id, lang);
-	// Prophet's Mosque: Haramain booking (prices and availability from the server).
-	const haramainOffer = String(id) === "87" ? await getHaramainOffer(87, lang) : null;
+	// Prophet's Mosque and the Grand Mosque tour with the museum: Haramain booking (server prices/rules).
+	const haramainId = ["87", "122"].includes(String(id)) ? Number(id) : null;
+	const haramainOffer = haramainId ? await getHaramainOffer(haramainId, lang) : null;
 	const seoContent = baseSeoContent && haramainOffer ? { ...baseSeoContent, faq: [...haramainFaq(haramainOffer, lang), ...baseSeoContent.faq] } : baseSeoContent;
-	const nabawiCountry = String(id) === "87" ? (await getIsSaudiFromHeaders(headers())).countryCode || "SA" : "SA";
+	const nabawiCountry = haramainId ? (await getIsSaudiFromHeaders(headers())).countryCode || "SA" : "SA";
 
 	return (
 		<div className={mzDir(lang)}>
@@ -564,7 +565,7 @@ export default async function TourPage({ params }) {
 				seo={seoContent}
 				related={await getRelatedExperiences(lang, data)}
 				canonical={getTripDetailUrl(lang, id)}
-				booking={String(id) === "87" ? <HaramainBookingPanel packageId={87} lang={lang} initialOffer={haramainOffer} countryCode={nabawiCountry} isSaudi={nabawiCountry === "SA"} tourName={baseSeoContent?.name || ""} /> : null}
+				booking={haramainId ? <HaramainBookingPanel packageId={haramainId} lang={lang} initialOffer={haramainOffer} countryCode={nabawiCountry} isSaudi={nabawiCountry === "SA"} tourName={baseSeoContent?.name || ""} /> : null}
 			/>
 		</div>
 	);
