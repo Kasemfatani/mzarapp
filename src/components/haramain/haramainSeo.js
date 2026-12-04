@@ -86,7 +86,7 @@ export function haramainOffers(offer, lang, url) {
 	};
 	add("shared", c.sharedTitle, `${c.sharedWhen(weekdayName(offer, lang), formatTime(offer.shared?.time, lang))}. ${c.sharedPoints(offer.shared?.min_people, offer.shared?.max_people, offer.shared?.confirm_hours_before).join(". ")}.`);
 	if (offer.group?.enabled) {
-		add("group", c.groupTitle, c.groupPoints.join(". ") + ".");
+		add("group", c.groupTitle, c.groupPoints(offer.group?.lead_hours || 48).join(". ") + ".");
 	}
 	if (offer.private?.enabled) {
 		add("private", c.privateTitle, `${c.perGroup(offer.private.max_people)}. ${c.privatePoints(offer.private.lead_hours).join(". ")}.`);

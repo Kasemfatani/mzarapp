@@ -240,7 +240,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		const active = mode === m;
 		const canPick = bookingOpen && o.enabled;
 		const next = isShared ? sessions.find((x) => x.bookable) : null;
-		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : isGroup ? c.groupPoints : c.privatePoints(o.lead_hours);
+		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : isGroup ? c.groupPoints(o.lead_hours || 48) : c.privatePoints(o.lead_hours);
 		const title = isShared ? c.sharedTitle : isGroup ? c.groupTitle : c.privateTitle;
 		const unitText = isShared || isGroup ? c.perPerson : c.perGroup(o.max_people);
 		// Booking closed (e.g. Prophet's Mosque for now): show the price only, no schedule or rules.
@@ -339,7 +339,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 									<input type="date" className={s.input} value={privDate} min={slotDates?.[0] || undefined}
 										max={slotDates?.[slotDates.length - 1] || undefined}
 										onChange={(e) => setPrivDate(e.target.value)} aria-label={c.chooseDay} />
-									<p className={s.hint}>{mode === "private" ? `${c.leadNote(offer.private.lead_hours)} ` : ""}{c.makkahTime}</p>
+									<p className={s.hint}>{mode === "private" || mode === "group" ? `${c.leadNote(offer[mode]?.lead_hours || 48)} ` : ""}{c.makkahTime}</p>
 									<div className={s.subLabel}>{c.chooseTime}</div>
 									{privSlots.state === "loading" && <p className={s.muted}>{c.loading}</p>}
 									{privSlots.state === "ready" && !privSlots.list.some((x) => x.available) && <p className={s.muted}>{c.noPrivateDay}</p>}
