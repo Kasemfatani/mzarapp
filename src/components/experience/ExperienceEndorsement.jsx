@@ -44,6 +44,7 @@ const MAZAYA = {
 export const ENDORSEMENTS = {
 	87: { lead: HARAMAIN_AUTHORITY, partners: [], sponsors: [] },
 	88: { lead: HARAMAIN_AUTHORITY, partners: [], sponsors: [] },
+	122: { lead: HARAMAIN_AUTHORITY, partners: [], sponsors: [] },
 	96: { lead: ROYAL_COMMISSION, partners: [MAZAYA], sponsors: [] },
 };
 

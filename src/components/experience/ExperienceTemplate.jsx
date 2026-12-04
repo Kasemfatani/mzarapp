@@ -207,7 +207,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 						<div className={s.sticky}>
 							{booking || <BookingCard id="booking" />}
 							<div className={s.trustWrap}>
-								<TrustBar lang={lang} licence={[87, 88].includes(Number(data.id)) ? "haramain" : "tourism"} />
+								<TrustBar lang={lang} licence={[87, 88, 122].includes(Number(data.id)) ? "haramain" : "tourism"} />
 							</div>
 						</div>
 					</aside>
