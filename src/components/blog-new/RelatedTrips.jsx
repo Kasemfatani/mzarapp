@@ -3,6 +3,7 @@
 import { Star, Clock, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getBookingWhatsAppUrl } from "@/lib/whatsappHelpers";
+import { cardDescription } from "@/lib/experiences";
 
 const formatPrice = (val) => {
 	const n = Number(val);
@@ -145,7 +146,7 @@ export function RelatedTrips({ isAr, blog = {}, API_BASE_URL_NEW , isSaudi = tru
 												</h3>
 
 												<p className="mb-6 line-clamp-2 text-lg leading-relaxed text-[#4a5568]">
-													{trip.short_description}
+													{cardDescription(trip, isAr ? "ar" : "en")}
 												</p>
 
 												<div className="flex items-center justify-between border-t border-[#e2e8f0] pt-4">
