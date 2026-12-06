@@ -9,6 +9,8 @@ import {
 	Receipt,
 	BellRing,
 	ShieldCheck,
+	Users,
+	Landmark,
 } from "lucide-react";
 
 export default function BookingsPayments({ isAr }) {
@@ -28,6 +30,16 @@ export default function BookingsPayments({ isAr }) {
 			icon: Calendar,
 			title: mzPick(__loc, { ar: "توفر التجارب", en: "Availability of Experiences", fr: "Disponibilité des expériences", tr: "Deneyimlerin müsaitliği", ur: "تجربات کی دستیابی", ms: "Ketersediaan Pengalaman", ru: "Наличие программ" }),
 			description: mzPick(__loc, { ar: "تخضع الحجوزات لتوفر الرحلة، وقد تتغير المواعيد أو لا تكون متاحة أحياناً", en: "Bookings are subject to tour availability. Schedules may change, or certain experiences may occasionally be unavailable", fr: "Les réservations sont soumises à la disponibilité des visites. Les horaires peuvent changer, ou certaines expériences peuvent parfois être indisponibles", tr: "Rezervasyonlar tur müsaitliğine bağlıdır. Saatler değişebilir veya bazı deneyimler zaman zaman müsait olmayabilir", ur: "بُکنگ دورے کی دستیابی سے مشروط ہے۔ اوقات تبدیل ہو سکتے ہیں یا بعض تجربات کبھی کبھار دستیاب نہیں ہوتے", ms: "Tempahan tertakluk kepada ketersediaan lawatan. Jadual mungkin berubah atau sesetengah pengalaman kadangkala tidak tersedia", ru: "Бронирование зависит от наличия мест. Расписание может меняться, а некоторые программы иногда недоступны" }),
+		},
+		{
+			icon: Users,
+			title: mzPick(__loc, { ar: "الحد الأدنى ومهلة الحجز لتجربة المسجد الحرام مع المتاحف", en: "Minimum for the Grand Mosque tour with the museums", fr: "Minimum pour la visite de la Grande Mosquée avec les musées", tr: "Müzeli Mescid-i Haram turu için asgari sayı", ur: "عجائب گھروں کے ساتھ مسجد الحرام کے دورے کی کم از کم تعداد", ms: "Minimum untuk lawatan Masjidil Haram bersama muzium", ru: "Минимум для экскурсии по Заповедной мечети с музеями" }),
+			description: mzPick(__loc, { ar: "السعر المعروض لهذه التجربة للشخص الواحد، والحد الأدنى للحجز الواحد 12 شخصًا، ويجب الحجز قبل الموعد بـ48 ساعة على الأقل.", en: "The price shown for this experience is per person, and the minimum per booking is 12 people, booked at least 48 hours in advance.", fr: "Le prix affiché pour cette expérience est par personne, et la réservation minimale est de 12 personnes, au moins 48 heures à l'avance.", tr: "Bu deneyimde gösterilen fiyat kişi başıdır ve bir rezervasyon en az 12 kişiden oluşur ve en az 48 saat önceden yapılmalıdır.", ur: "اس تجربے کی دکھائی گئی قیمت فی فرد ہے، اور ایک بکنگ کم از کم 12 افراد کی ہوتی ہے، اور یہ کم از کم 48 گھنٹے پہلے کرنی ضروری ہے۔", ms: "Harga yang dipaparkan untuk pengalaman ini adalah seorang, dan tempahan minimum ialah 12 orang, sekurang-kurangnya 48 jam lebih awal.", ru: "Цена этой программы указана за человека; минимальное бронирование — 12 человек, не позднее чем за 48 часов." }),
+		},
+		{
+			icon: Landmark,
+			title: mzPick(__loc, { ar: "الجولة الأسبوعية المشتركة والجولة الخاصة في الحرمين", en: "Haramain weekly shared and private tours", fr: "Visites hebdomadaires partagées et privées aux deux Saintes Mosquées", tr: "Harameyn haftalık ortak ve özel turları", ur: "حرمین کے ہفتہ وار مشترکہ اور نجی دورے", ms: "Lawatan berkongsi mingguan dan persendirian di Haramain", ru: "Еженедельные групповые и частные экскурсии по двум Святыням" }),
+			description: mzPick(__loc, { ar: "تُؤكَّد الجولة المشتركة نهائيًا قبل موعدها بـ24 ساعة بتوقيت مكة المكرمة؛ وإن لم تُشغَّل يختار العميل بين استرداد كامل المبلغ أو الانتقال إلى موعد آخر. تُحجز الجولة الخاصة قبل موعدها بـ48 ساعة على الأقل، وسعرها للمجموعة كاملة.", en: "The shared tour is finally confirmed 24 hours before it starts (Makkah time); if it does not run, the customer chooses a full refund or another date. Private tours must be booked at least 48 hours ahead, and their price covers the whole group.", fr: "La visite partagée est confirmée définitivement 24 heures avant le départ (heure de La Mecque) ; si elle n'a pas lieu, le client choisit un remboursement intégral ou une autre date. Les visites privées se réservent au moins 48 heures à l'avance, et leur prix couvre tout le groupe.", tr: "Ortak tur, başlamadan 24 saat önce (Mekke saati) kesin olarak onaylanır; yapılmazsa müşteri tam iade veya başka bir tarih seçer. Özel turlar en az 48 saat önceden rezerve edilir ve fiyatı tüm grubu kapsar.", ur: "مشترکہ دورے کی حتمی تصدیق آغاز سے 24 گھنٹے پہلے (مکہ مکرمہ کا وقت) ہوتی ہے؛ اگر دورہ نہ ہو تو صارف پوری رقم کی واپسی یا دوسری تاریخ منتخب کرتا ہے۔ نجی دورہ کم از کم 48 گھنٹے پہلے بک ہوتا ہے، اور اس کی قیمت پورے گروپ کے لیے ہے۔", ms: "Lawatan berkongsi disahkan secara muktamad 24 jam sebelum bermula (waktu Makkah); jika tidak berjalan, pelanggan memilih bayaran balik penuh atau tarikh lain. Lawatan persendirian ditempah sekurang-kurangnya 48 jam lebih awal, dan harganya untuk seluruh kumpulan.", ru: "Групповая экскурсия окончательно подтверждается за 24 часа до начала (время Мекки); если она не состоится, клиент выбирает полный возврат или другую дату. Частные экскурсии бронируются минимум за 48 часов, цена — за всю группу." }),
 		},
 		{
 			icon: Receipt,
