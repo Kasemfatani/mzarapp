@@ -1,7 +1,10 @@
 "use client";
 
+import { pick as mzPick, isRtl as mzIsRtl, dirOf as mzDir } from "@/i18n/locales";
 import { useEffect } from "react";
+import { realRating } from "@/lib/experiences";
 import { trackViewItem } from "@/lib/analytics";
+import { localizeDuration } from "@/lib/text";
 
 import { Star, Clock, Users } from "lucide-react";
 import { motion } from "motion/react";
@@ -33,9 +36,7 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 
 	// WhatsApp prefilled message
     const whatsappNumber = "+966580121025";
-    const whatsappMessage = isAr
-        ? `مرحبًا مزار، أنا مهتم في ${data.name}، هل يمكنني الحصول على مزيد من التفاصيل؟`
-        : `Hello MzarApp, I am interested in ${data.name}, can I get more details?`;
+    const whatsappMessage = mzPick(lang, { ar: `مرحبًا مزار، أنا مهتم في ${data.name}، هل يمكنني الحصول على مزيد من التفاصيل؟`, en: `Hello MzarApp, I am interested in ${data.name}, can I get more details?`, fr: `Bonjour MzarApp, je suis intéressé(e) par ${data.name}, puis-je avoir plus de détails ?`, tr: `Merhaba MzarApp, ${data.name} ile ilgileniyorum, daha fazla bilgi alabilir miyim?`, ur: `السلام علیکم MzarApp، مجھے ${data.name} میں دلچسپی ہے، کیا مزید تفصیلات مل سکتی ہیں؟`, ms: `Assalamualaikum MzarApp, saya berminat dengan ${data.name}, boleh saya dapatkan butiran lanjut?`, ru: `Здравствуйте, MzarApp! Меня интересует «${data.name}», можно подробнее?` });
     const whatsappHref =
         "https://wa.me/" +
         whatsappNumber.replace(/^\+/, "") +
@@ -50,7 +51,7 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label="WhatsApp"
-				dir={isAr ? "rtl" : "ltr"}
+				dir={mzDir(lang)}
 			>
 				<i className="fa-brands fa-whatsapp"></i>
 			</a>
@@ -73,7 +74,7 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 					)}
 				</button>
 				<h1 className="container text-[28px] leading-[1.3] text-[#867957]">
-					{isAr ? " تفاصيل الرحلة" : "Trip Details"}
+					{mzPick(lang, { ar: " تفاصيل الرحلة", en: "Trip Details", fr: "Détails du voyage", tr: "Gezi ayrıntıları", ur: "سفر کی تفصیلات", ms: "Butiran Perjalanan", ru: "Детали поездки" })}
 				</h1>
 			</div>
 			<div className=" relative w-full h-[50vh] md:h-[70vh] overflow-hidden flex flex-col">
@@ -110,10 +111,10 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 								</div>
 								<div>
 									<p className="text-[10px] text-gray-500 mb-1.5 leading-[1.5]">
-										{isAr ? "المدة" : "Duration"}
+										{mzPick(lang, { ar: "المدة", en: "Duration", fr: "Durée", tr: "Süre", ur: "دورانیہ", ms: "Tempoh", ru: "Длительность" })}
 									</p>
 									<p className="text-[10px] md:text-[18px] leading-[1.4] text-[#0f3d2e]">
-										{data.duration}
+										{localizeDuration(data.duration, lang)}
 									</p>
 								</div>
 							</motion.div>
@@ -131,9 +132,9 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 								<div className="w-10 h-10 md:w-14 md:h-14 rounded-[16px] bg-gradient-to-b from-[#c9a463] to-[#b8914a] flex items-center justify-center px-2 md:px-0">
 									<Users className="w-5 h-5 md:w-7 md:h-7 text-white" />
 								</div>
-								<div className={isAr ? "text-right" : "text-left"}>
+								<div className={mzIsRtl(lang) ? "text-right" : "text-left"}>
 									<p className="text-[10px] text-gray-500 mb-1.5 leading-[1.5]">
-										{isAr ? "أقصى عدد" : "Max Guests"}
+										{mzPick(lang, { ar: "أقصى عدد", en: "Max Guests", fr: "Participants max.", tr: "Maks. misafir", ur: "زیادہ سے زیادہ مہمان", ms: "Maks. Tetamu", ru: "Макс. гостей" })}
 									</p>
 									<p className="text-[10px] md:text-[18px] leading-[1.4] text-[#0f3d2e]">
 										{data.max_people_count}
@@ -141,10 +142,10 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 								</div>
 							</motion.div>
 
-							{/* Divider */}
+							{/* Rating: real customer ratings only */}
+							{realRating(data.rating, data.rating_count) ? (
+							<>
 							<div className="block h-12 w-px bg-gradient-to-b from-[#c9a463] to-transparent"></div>
-
-							{/* Rating */}
 							<motion.div
 								initial={{ opacity: 0, x: -20 }}
 								animate={{ opacity: 1, x: 0 }}
@@ -159,11 +160,11 @@ export function HeroWithInfo({ lang, data, isSaudi = true }) {
 								</div>
 
 								<p className="text-[14px] leading-[1.5] text-gray-600">
-									{isAr
-										? `(${data.rating_count} تقييم)`
-										: `(${data.rating_count} reviews)`}
+									{mzPick(lang, { ar: `(${data.rating_count} تقييم)`, en: `(${data.rating_count} reviews)`, fr: `(${data.rating_count} avis)`, tr: `(${data.rating_count} değerlendirme)`, ur: `(${data.rating_count} جائزے)`, ms: `(${data.rating_count} ulasan)`, ru: `(отзывов: ${data.rating_count})` })}
 								</p>
 							</motion.div>
+							</>
+							) : null}
 						</div>
 					</motion.div>
 				</div>

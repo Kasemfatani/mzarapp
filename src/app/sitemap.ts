@@ -1,10 +1,28 @@
+import { experiencePath } from "@/lib/experiences";
+import { PLACE_LOCALES } from "@/lib/places";
+import { LOCALES as SITE_LOCALES, isArEnOnlyPath } from "@/i18n/locales";
 import type { MetadataRoute } from "next";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
 export const revalidate = 3600;
 
 const SITE_URL = "https://www.mzarapp.com".replace(/\/$/, "");
-const LOCALES = ["en", "ar"] as const;
+// Every page in the site's seven languages, except articles and short campaigns (Arabic and English only).
+const LOCALES = SITE_LOCALES as readonly string[];
+const BLOG_LOCALES = ["en", "ar"] as const;
+
+function localesFor(path: string): readonly string[] {
+	return isArEnOnlyPath(path) ? BLOG_LOCALES : LOCALES;
+}
+
+// hreflang alternates for one page (path without the language prefix).
+function alternatesFor(path: string) {
+	const p = path === "/" ? "" : path;
+	const languages: Record<string, string> = {};
+	for (const l of localesFor(path)) languages[l] = `${SITE_URL}/${l}${p}`;
+	languages["x-default"] = `${SITE_URL}/ar${p}`;
+	return { languages };
+}
 
 type ChangeFrequency =
 	| "always"
@@ -22,6 +40,8 @@ const staticRoutes: Array<{
 }> = [
 	{ path: "/", priority: 1, changeFrequency: "daily" },
 	{ path: "/all-trips", priority: 0.9, changeFrequency: "daily" },
+	{ path: "/all-trips/makkah", priority: 0.9, changeFrequency: "daily" },
+	{ path: "/all-trips/madinah", priority: 0.9, changeFrequency: "daily" },
 	{ path: "/holy-sanctuaries-tours", priority: 0.9, changeFrequency: "weekly" },
 	{ path: "/transportation", priority: 0.9, changeFrequency: "weekly" },
 	{ path: "/umrah-packages", priority: 0.9, changeFrequency: "weekly" },
@@ -33,6 +53,7 @@ const staticRoutes: Array<{
 	{ path: "/saira", priority: 0.8, changeFrequency: "weekly" },
 	{ path: "/blogs", priority: 0.9, changeFrequency: "daily" },
 	{ path: "/about-us", priority: 0.8, changeFrequency: "monthly" },
+	{ path: "/facts", priority: 0.8, changeFrequency: "monthly" },
 	{ path: "/contact-us", priority: 0.7, changeFrequency: "monthly" },
 	{ path: "/faq", priority: 0.7, changeFrequency: "monthly" },
 	{ path: "/reviews", priority: 0.7, changeFrequency: "monthly" },
@@ -59,7 +80,7 @@ async function getBlogEntries(): Promise<MetadataRoute.Sitemap> {
 	const seen = new Set<string>();
 	const entries: MetadataRoute.Sitemap = [];
 
-	for (const lang of LOCALES) {
+	for (const lang of BLOG_LOCALES) {
 		try {
 			const res = await fetch(`${BLOG_URL}/api/blogs`, {
 				headers: { lang },
@@ -137,7 +158,7 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 
 			// Only the trip landing page is indexable; booking steps (/book-path, /book-tour)
 			// are noindex and some redirect, so they stay out of the sitemap.
-			const basePaths = [`/trip-detail/${id}`];
+			const basePaths = [experiencePath(id)];
 
 			for (const locale of LOCALES) {
 				for (const basePath of basePaths) {
@@ -152,7 +173,8 @@ async function getPackageEntries(): Promise<MetadataRoute.Sitemap> {
 						url: `${SITE_URL}${path}`,
 						lastModified: new Date(),
 						changeFrequency: "weekly",
-						priority: basePath.startsWith("/trip-detail/") ? 0.8 : 0.6,
+						priority: 0.8,
+						alternates: alternatesFor(basePath),
 					});
 				}
 			}
@@ -188,6 +210,7 @@ function getFullExperienceEntries(): MetadataRoute.Sitemap {
 					lastModified: new Date(),
 					changeFrequency: "weekly",
 					priority: 0.85,
+					alternates: alternatesFor(basePath),
 				});
 			}
 		}
@@ -196,9 +219,41 @@ function getFullExperienceEntries(): MetadataRoute.Sitemap {
 	return entries;
 }
 
+// Place pages in every language the place has content in (the list endpoint is per language).
+async function getPlaceEntries(): Promise<MetadataRoute.Sitemap> {
+	const entries: MetadataRoute.Sitemap = [];
+	for (const locale of PLACE_LOCALES) {
+		try {
+			const res = await fetch(`${API_BASE_URL_NEW}/landing/places/list`, {
+				headers: { lang: locale },
+				next: { revalidate: 3600 },
+			});
+			if (!res.ok) continue;
+			const json = await res.json();
+			const places: Array<{ slug?: string; name?: string; has_description?: boolean }> = Array.isArray(json?.data) ? json.data : [];
+			if (!places.length) continue;
+			entries.push({ url: `${SITE_URL}/${locale}/places`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 });
+			for (const p of places) {
+				if (!p?.slug || !p.has_description) continue;
+				// Latin-script locales: places still only in Arabic redirect to /en, keep them out.
+				if (!["ar", "en", "ur"].includes(locale) && /[\u0600-\u06FF]/.test(p.name || "")) continue;
+				entries.push({
+					url: `${SITE_URL}/${locale}/places/${p.slug}`,
+					lastModified: new Date(),
+					changeFrequency: "monthly",
+					priority: 0.7,
+				});
+			}
+		} catch {
+			continue;
+		}
+	}
+	return entries;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const staticEntries: MetadataRoute.Sitemap = LOCALES.flatMap((locale) =>
-		staticRoutes.map((route) => {
+	const staticEntries: MetadataRoute.Sitemap = staticRoutes.flatMap((route) =>
+		localesFor(route.path).map((locale) => {
 			const localizedPath =
 				route.path === "/" ? `/${locale}` : `/${locale}${route.path}`;
 			return {
@@ -206,16 +261,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 				lastModified: new Date(),
 				changeFrequency: route.changeFrequency,
 				priority: route.priority,
+				alternates: alternatesFor(route.path),
 			};
 		}),
 	);
 
-	const [blogEntries, packageEntries] = await Promise.all([
+	const [blogEntries, packageEntries, placeEntries] = await Promise.all([
 		getBlogEntries(),
 		getPackageEntries(),
+		getPlaceEntries(),
 	]);
 
 	const fullExperienceEntries = getFullExperienceEntries();
 
-	return [...staticEntries, ...blogEntries, ...packageEntries, ...fullExperienceEntries];
+	return [...staticEntries, ...blogEntries, ...packageEntries, ...placeEntries, ...fullExperienceEntries];
 }

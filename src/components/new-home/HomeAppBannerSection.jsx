@@ -8,8 +8,8 @@ export default function HomeAppBannerSection({ lang = "ar" }) {
   const APP_DOWNLOAD_URL = "https://onelink.to/yb2xky";
 
   const benefits = isAr
-    ? ["7 لغات", "مرشد صوتي", "يعمل دون إنترنت"]
-    : ["7 Languages", "Audio Guide", "Works Offline"];
+    ? ["8 لغات", "مرشد صوتي", "يعمل دون إنترنت"]
+    : ["8 Languages", "Audio Guide", "Works Offline"];
 
   return (
     <section className={styles.appSection} id="app">

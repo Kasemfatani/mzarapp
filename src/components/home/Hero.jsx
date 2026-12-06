@@ -108,7 +108,7 @@ const heroSlides = [
 const features = [
 	{
 		icon: "/Home/languages.png",
-		title: { en: "Six international languages", ar: "ست لغات عالمية" },
+		title: { en: "Eight international languages", ar: "ثماني لغات عالمية" },
 	},
 	{
 		icon: "/Home/voice.png",

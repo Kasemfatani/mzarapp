@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
 import {
@@ -32,7 +33,7 @@ export function DatePickerFormField({
 	return (
 		<div className="flex flex-col gap-2">
 			<label className="flex items-center text-[#364153]">
-				{label || (isAr ? "اختر التاريخ المناسب" : "Pick a date")}
+				{label || (mzPick(lang, { ar: "اختر التاريخ المناسب", en: "Pick a date", fr: "Choisir une date", tr: "Tarih seçin", ur: "تاریخ منتخب کریں", ms: "Pilih tarikh", ru: "Выберите дату" }))}
 			</label>
 			<FormField
 				control={form.control}
@@ -51,9 +52,7 @@ export function DatePickerFormField({
 										<CalendarIcon className="mr-2 h-4 w-4" />
 										{field.value
 											? format(field.value, "PPP")
-											: isAr
-												? "اختر التاريخ"
-												: "Pick a date"}
+											: mzPick(lang, { ar: "اختر التاريخ", en: "Pick a date", fr: "Choisir une date", tr: "Tarih seçin", ur: "تاریخ منتخب کریں", ms: "Pilih tarikh", ru: "Выберите дату" })}
 									</Button>
 								</PopoverTrigger>
 								<PopoverContent className="w-auto p-0">

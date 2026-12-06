@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { useEffect, useState, useMemo } from "react";
 import {
 	Calendar,
@@ -109,17 +110,13 @@ export function BookingForm({
 	const tripTypes = [
 		{
 			id: 1,
-			name: isAr ? "رحلة متكاملة" : "Regular Tour",
-			desc: isAr
-				? "تجربة غنية بالمعرفة تهتم بالتفاصيل وتجعل كل لحظة ذكرى خالدة"
-				: "A knowledge-rich experience, Deep in details, Turn every moment into a lasting memory.",
+			name: mzPick(lang, { ar: "رحلة متكاملة", en: "Regular Tour", fr: "Visite classique", tr: "Standart tur", ur: "عام دورہ", ms: "Lawatan Biasa", ru: "Обычный тур" }),
+			desc: mzPick(lang, { ar: "تجربة غنية بالمعرفة تهتم بالتفاصيل وتجعل كل لحظة ذكرى خالدة", en: "A knowledge-rich experience, Deep in details, Turn every moment into a lasting memory.", fr: "Une expérience riche en connaissances, approfondie dans les détails, qui fait de chaque instant un souvenir durable.", tr: "Bilgi dolu, ayrıntılara inen ve her anı kalıcı bir hatıraya dönüştüren bir deneyim.", ur: "معلومات سے بھرپور تجربہ، تفصیل میں گہرائی کے ساتھ، جو ہر لمحے کو یادگار بنا دے۔", ms: "Pengalaman yang kaya ilmu, mendalam dalam perincian, menjadikan setiap detik kenangan abadi.", ru: "Насыщенная знаниями программа с вниманием к деталям, превращающая каждый момент в яркое воспоминание." }),
 		},
 		{
 			id: 2,
-			name: isAr ? "رحلة سريعة" : "Express Tour",
-			desc: isAr
-				? "تجربة مركزة تحفظ وقتك وتثري تجربتك "
-				: "A focused experience, Save time, Valuable visit.",
+			name: mzPick(lang, { ar: "رحلة سريعة", en: "Express Tour", fr: "Visite express", tr: "Ekspres tur", ur: "مختصر دورہ", ms: "Lawatan Ekspres", ru: "Экспресс-тур" }),
+			desc: mzPick(lang, { ar: "تجربة مركزة تحفظ وقتك وتثري تجربتك ", en: "A focused experience, Save time, Valuable visit.", fr: "Une expérience ciblée, un gain de temps, une visite qui compte.", tr: "Odaklı bir deneyim, zaman tasarrufu, değerli bir ziyaret.", ur: "مرکوز تجربہ، وقت کی بچت، قیمتی زیارت۔", ms: "Pengalaman yang fokus, jimat masa, lawatan yang bermakna.", ru: "Сжатая программа: экономия времени и ценный визит." }),
 		},
 	];
 
@@ -136,17 +133,15 @@ export function BookingForm({
 				<div className="flex flex-col md:flex-row items-center justify-between w-full gap-2">
 					<div className="flex flex-col">
 						<h3 className="text-[#3c6652] text-[30px] tracking-[-0.45px]">
-							{isAr ? "اختر موعد رحلتك" : "Choose Your Trip Date"}{" "}
+							{mzPick(lang, { ar: "اختر موعد رحلتك", en: "Choose Your Trip Date", fr: "Choisissez la date de votre voyage", tr: "Gezi tarihinizi seçin", ur: "اپنے سفر کی تاریخ منتخب کریں", ms: "Pilih Tarikh Perjalanan", ru: "Выберите дату поездки" })}{" "}
 						</h3>
 						<p className="text-[#4a5565]">
-							{isAr
-								? "حدد التاريخ والوقت المناسب لك"
-								: "Select the date and time that suits you"}
+							{mzPick(lang, { ar: "حدد التاريخ والوقت المناسب لك", en: "Select the date and time that suits you", fr: "Choisissez la date et l'heure qui vous conviennent", tr: "Size uygun tarih ve saati seçin", ur: "اپنی سہولت کی تاریخ اور وقت منتخب کریں", ms: "Pilih tarikh dan masa yang sesuai untuk anda", ru: "Выберите удобные дату и время" })}
 						</p>
 					</div>
 					<div className="bg-[rgba(231,211,175,0.2)] border-[0.8px] border-[#e7d3af] rounded-full px-2 py-2">
 						<p className="text-[#867957]">
-							{isAr ? "خطوة 2 من  2" : "Step 2 of 2"}
+							{mzPick(lang, { ar: "خطوة 2 من  2", en: "Step 2 of 2", fr: "Étape 2 sur 2", tr: "Adım 2 / 2", ur: "مرحلہ 2 از 2", ms: "Langkah 2 daripada 2", ru: "Шаг 2 из 2" })}
 						</p>
 					</div>
 				</div>
@@ -159,7 +154,7 @@ export function BookingForm({
 							lang={lang}
 							minDate={today}
 							maxDate={data.max_date}
-							label={isAr ? "اختر التاريخ المناسب" : "Pick a date"}
+							label={mzPick(lang, { ar: "اختر التاريخ المناسب", en: "Pick a date", fr: "Choisir une date", tr: "Tarih seçin", ur: "تاریخ منتخب کریں", ms: "Pilih tarikh", ru: "Выберите дату" })}
 							disabledDays={disabledDays}
 						/>
 
@@ -168,7 +163,7 @@ export function BookingForm({
 							<div className="flex items-center gap-3">
 								<Clock className="w-5 h-5 text-[#867957]" strokeWidth={1.67} />
 								<p className="text-[#364153]">
-									{isAr ? "اختر الوقت المناسب" : "Choose the appropriate time"}
+									{mzPick(lang, { ar: "اختر الوقت المناسب", en: "Choose the appropriate time", fr: "Choisissez l'horaire approprié", tr: "Uygun saati seçin", ur: "مناسب وقت منتخب کریں", ms: "Pilih masa yang sesuai", ru: "Выберите подходящее время" })}
 								</p>
 							</div>
 							<BookingTimeField
@@ -183,9 +178,7 @@ export function BookingForm({
 							{availability?.status === false && (
 								<p className="text-sm mt-2 text-[#fb2c36]">
 									{availability?.message ||
-										(isAr
-											? "الوقت / التاريخ غير متاح، يرجى اختيار وقت أو تاريخ آخر."
-											: "Selected date/time is not available — please choose a different date or time.")}
+										(mzPick(lang, { ar: "الوقت / التاريخ غير متاح، يرجى اختيار وقت أو تاريخ آخر.", en: "Selected date/time is not available — please choose a different date or time.", fr: "La date ou l'heure choisie n'est pas disponible — veuillez choisir une autre date ou une autre heure.", tr: "Seçilen tarih/saat müsait değil — lütfen başka bir tarih veya saat seçin.", ur: "منتخب تاریخ/وقت دستیاب نہیں — براہ کرم کوئی اور تاریخ یا وقت منتخب کریں۔", ms: "Tarikh/masa yang dipilih tidak tersedia — sila pilih tarikh atau masa lain.", ru: "Выбранные дата или время недоступны — выберите другие." }))}
 								</p>
 							)}
 						</div>
@@ -195,7 +188,7 @@ export function BookingForm({
 							<div className="flex items-center gap-3">
 								<img src="/book-path/car.png" className="w-5 h-5 " />
 								<p className="text-[#364153]">
-									{isAr ? "نوع المركبة" : "Vehicle Type"}
+									{mzPick(lang, { ar: "نوع المركبة", en: "Vehicle Type", fr: "Type de véhicule", tr: "Araç tipi", ur: "گاڑی کی قسم", ms: "Jenis Kenderaan", ru: "Тип автомобиля" })}
 								</p>
 							</div>
 							<BookingVehicleField
@@ -213,7 +206,7 @@ export function BookingForm({
 							<div className="flex items-center gap-3">
 								<Users className="w-5 h-5 text-[#867957]" strokeWidth={1.67} />
 								<p className="text-[#364153]">
-									{isAr ? "عدد الأشخاص" : "Number of People"}
+									{mzPick(lang, { ar: "عدد الأشخاص", en: "Number of People", fr: "Nombre de personnes", tr: "Kişi sayısı", ur: "افراد کی تعداد", ms: "Bilangan Orang", ru: "Количество человек" })}
 								</p>
 							</div>
 							<FormField
@@ -244,7 +237,7 @@ export function BookingForm({
 														{field.value || minSeats}
 													</p>
 													<p className="text-[#4a5565]">
-														{isAr ? "شخص" : "Person"}
+														{mzPick(lang, { ar: "شخص", en: "Person", fr: "Personne", tr: "Kişi", ur: "فرد", ms: "Orang", ru: "Человек" })}
 													</p>
 												</div>
 												<button
@@ -294,7 +287,7 @@ export function BookingForm({
 								<div className="flex items-center gap-3">
 									{/* optional header */}
 									<p className="text-[#364153]">
-										{isAr ? "نوع الرحلة" : "Trip Type"}
+										{mzPick(lang, { ar: "نوع الرحلة", en: "Trip Type", fr: "Type de voyage", tr: "Gezi türü", ur: "سفر کی قسم", ms: "Jenis Perjalanan", ru: "Тип поездки" })}
 									</p>
 								</div>
 

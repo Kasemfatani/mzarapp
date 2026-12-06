@@ -1,10 +1,13 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { Star, CheckCircle2 } from 'lucide-react';
 import { ratingBreakdown } from './reviews';
 import { is } from 'date-fns/locale';
 
 export function ReviewsSummary({ isAr }) {
+	const __loc = useMzLocale();
   const renderStars = (count) => {
     return (
       <div className="flex gap-1">
@@ -42,22 +45,22 @@ export function ReviewsSummary({ isAr }) {
                 ))}
               </div>
               <p className="mb-8 text-xl leading-relaxed text-[#4a5568]">
-                {isAr ? "بناءً على أكثر من 1,200 تقييم موثّق من عملاء مزار" : "Based on more than 1,200 verified reviews from Mzar customers"}
+                {mzPick(__loc, { ar: "بناءً على أكثر من 1,200 تقييم موثّق من عملاء مزار", en: "Based on more than 1,200 verified reviews from Mzar customers", fr: "Sur la base de plus de 1 200 avis vérifiés de clients Mzar", tr: "Mzar müşterilerinin 1.200'den fazla doğrulanmış değerlendirmesine dayanır", ur: "مزار کے صارفین کے 1,200 سے زائد تصدیق شدہ جائزوں کی بنیاد پر", ms: "Berdasarkan lebih 1,200 ulasan disahkan daripada pelanggan Mzar", ru: "На основе более 1 200 проверенных отзывов клиентов Mzar" })}
               </p>
 
               {/* Trust Indicators */}
               <div className="space-y-3">
                 <div className="flex items-center justify-center gap-3 lg:justify-start">
                   <CheckCircle2 className="h-6 w-6 text-[#3C6652]" strokeWidth={2.5} />
-                  <span className="text-lg text-[#3C6652]" >{isAr ? 'تقييمات حقيقية' : 'Real Reviews'}</span>
+                  <span className="text-lg text-[#3C6652]" >{mzPick(__loc, { ar: 'تقييمات حقيقية', en: 'Real Reviews', fr: "De vrais avis", tr: "Gerçek değerlendirmeler", ur: "حقیقی جائزے", ms: "Ulasan Sebenar", ru: "Настоящие отзывы" })}</span>
                 </div>
                 <div className="flex items-center justify-center gap-3 lg:justify-start">
                   <CheckCircle2 className="h-6 w-6 text-[#3C6652]" strokeWidth={2.5} />
-                  <span className="text-lg text-[#3C6652]">{isAr ? 'حجوزات مؤكدة' : 'Confirmed Bookings'}</span>
+                  <span className="text-lg text-[#3C6652]">{mzPick(__loc, { ar: 'حجوزات مؤكدة', en: 'Confirmed Bookings', fr: "Réservations confirmées", tr: "Onaylı rezervasyonlar", ur: "تصدیق شدہ بُکنگز", ms: "Tempahan Disahkan", ru: "Подтверждённые бронирования" })}</span>
                 </div>
                 <div className="flex items-center justify-center gap-3 lg:justify-start">
                   <CheckCircle2 className="h-6 w-6 text-[#3C6652]" strokeWidth={2.5} />
-                  <span className="text-lg text-[#3C6652]">{isAr ? 'مراجعة تلقائية بدون تعديل' : 'Automatic Review Without Modification'}</span>
+                  <span className="text-lg text-[#3C6652]">{mzPick(__loc, { ar: 'مراجعة تلقائية بدون تعديل', en: 'Automatic Review Without Modification', fr: "Avis automatique sans modification", tr: "Değiştirilmeden otomatik değerlendirme", ur: "بغیر ترمیم کے خودکار جائزہ", ms: "Ulasan Automatik Tanpa Pengubahsuaian", ru: "Автоматический отзыв без правок" })}</span>
                 </div>
               </div>
             </div>

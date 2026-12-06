@@ -1,3 +1,6 @@
+import { LOCALES as MZ_LOCALES } from "@/i18n/locales";
+import { decodeDeep } from "@/lib/text";
+import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { API_BASE_URL } from "@/lib/apiConfig";
@@ -12,18 +15,26 @@ import LazyBottomSections from "@/components/trip-detail/LazyBottomSections";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 
 import { cache } from "react";
+import { experienceUrl } from "@/lib/experiences";
+import ExperienceReviews from "@/components/site/ExperienceReviews";
+import ExperienceTemplate from "@/components/experience/ExperienceTemplate";
+import HaramainBookingPanel from "@/components/haramain/HaramainBookingPanel";
+import { getHaramainOffer } from "@/components/haramain/haramainApi";
+import { haramainDescription, haramainFaq, haramainTitle } from "@/components/haramain/haramainSeo";
+import BusBookingPanel from "@/components/experience/BusBookingPanel";
+import { haramTripCopy } from "@/components/trip-detail/haram/haramTripContent";
+import { busTripCopy } from "@/components/trip-detail/bus/busTripContent";
+import { getFaqItems } from "@/components/trip-detail/tripDetailStructuredData";
 
 import { getIsSaudiFromHeaders } from "@/lib/apiConfig";
 import { getServerLocale } from "@/lib/localeServer";
 import HaramPromoSaver from "@/components/common/HaramPromoSaver";
 import WhatsAppBookingRedirect from "@/components/common/WhatsAppBookingRedirect";
-import BusTripDetailPage from "@/components/trip-detail/bus/BusTripDetailPage";
 import { getBusAdultGroup, getBusTripQuote } from "@/components/trip-detail/bus/busTripPricing";
 import PrivateTourPage from "@/components/private-tour/PrivateTourPage";
 import TripDetailJsonLd from "@/components/trip-detail/TripDetailJsonLd";
 import TripSeoSection from "@/components/trip-detail/TripSeoSection";
 import { getTripSeoContent } from "@/components/trip-detail/tripSeoContent";
-import HaramTripDetailPage from "@/components/trip-detail/haram/HaramTripDetailPage";
 import { formatHaramDate, formatHaramTime, getHaramSchedule } from "@/components/trip-detail/haram/haramTripSchedule";
 import { getHaramOfferPrices } from "@/components/trip-detail/haram/haramTripPricing";
 
@@ -41,7 +52,7 @@ const getData = cache(async (id, lang) => {
 
 	if (!res.ok) return null;
 	const json = await res.json();
-	return json?.data || null;
+	return decodeDeep(json?.data || null);
 });
 
 const getBusBookingData = cache(async (lang) => {
@@ -111,7 +122,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 1200,
 		alt: {
 			ar: "معالم المشاعر المقدسة في مكة",
-			en: "Sacred sites in Makkah",
+			en: "Sacred sites in Makkah", fr: "Lieux saints de La Mecque", tr: "Mekke'deki kutsal mekânlar", ur: "مکہ مکرمہ کے مقدس مقامات", ms: "Tempat suci di Makkah", ru: "Священные места Мекки",
 		},
 	},
 	88: {
@@ -120,7 +131,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 474,
 		alt: {
 			ar: "الكعبة المشرفة في المسجد الحرام",
-			en: "The Holy Kaaba at Al-Masjid Al-Haram",
+			en: "The Holy Kaaba at Al-Masjid Al-Haram", fr: "La Sainte Kaaba à la Grande Mosquée", tr: "Mescid-i Haram'daki Kâbe-i Muazzama", ur: "مسجد الحرام میں خانہ کعبہ", ms: "Kaabah di Masjidil Haram", ru: "Священная Кааба в Заповедной мечети",
 		},
 	},
 	96: {
@@ -129,7 +140,7 @@ const TRIP_SHARE_ASSETS = {
 		height: 3265,
 		alt: {
 			ar: "حافلة مزار للجولات الإثرائية في مكة",
-			en: "Makkah sightseeing Bus tour by Mzar",
+			en: "Makkah sightseeing Bus tour by Mzar", fr: "Circuit en bus touristique de La Mecque par Mzar", tr: "Mzar ile Mekke şehir turu otobüsü", ur: "مزار کا مکہ سیاحتی بس ٹور", ms: "Lawatan bas bersiar-siar Makkah oleh Mzar", ru: "Обзорный автобусный тур по Мекке от Mzar",
 		},
 	},
 };
@@ -151,7 +162,8 @@ function getAbsoluteShareImageUrl(imagePath) {
 }
 
 function getTripDetailUrl(lang, id) {
-	return new URL(`/${lang}/trip-detail/${encodeURIComponent(id)}`, SITE_ORIGIN).toString();
+	// Readable /{lang}/experiences/{slug} when the experience has one.
+	return experienceUrl(id, lang);
 }
 
 function getMetadataText(value) {
@@ -181,10 +193,18 @@ function getBusMetadataDescription(busData, lang) {
 	}).unitGrossSAR;
 	const priceText = formatMetadataPrice(personPrice, lang);
 
-	return lang === "ar"
-		? `اكتشف معالم مكة في جولتين مسائيتين بإرشاد سياحي صوتي بلغتك. الانطلاق الساعة ٢:٣٠ عصرًا من فندق فيرمونت مكة أو ٣:٠٠ عصرًا من فندق أنجم مكة${priceText ? `، ابتداءً من ${priceText} للشخص` : ""}. الأطفال دون ١٢ سنة مجانًا، والدفع أونلاين أو نقدًا.`
-		: `Discover Makkah on the Makkah sightseeing Bus tour with multilingual audio guidance. Depart at 2:30 PM from Fairmont Hotel or 3:00 PM from Anjum Hotel${priceText ? `, from ${priceText} per paying adult` : ""}. Children under 12 are free; pay online or in cash.`;
+	const pp = priceText;
+	return mzPick(lang, {
+		ar: `اكتشف معالم مكة في جولتين مسائيتين بإرشاد سياحي صوتي بلغتك. الانطلاق الساعة ٢:٣٠ عصرًا من فندق فيرمونت مكة أو ٣:٠٠ عصرًا من فندق أنجم مكة${pp ? `، ابتداءً من ${pp} للشخص` : ""}. الأطفال دون ١٢ سنة مجانًا، والدفع أونلاين أو نقدًا.`,
+		en: `Discover Makkah on the Makkah sightseeing Bus tour with multilingual audio guidance. Depart at 2:30 PM from Fairmont Hotel or 3:00 PM from Anjum Hotel${pp ? `, from ${pp} per paying adult` : ""}. Children under 12 are free; pay online or in cash.`,
+		fr: `Découvrez La Mecque à bord du bus touristique avec un guidage audio multilingue. Départ à 14 h 30 de l'hôtel Fairmont ou à 15 h de l'hôtel Anjum${pp ? `, à partir de ${pp} par adulte payant` : ""}. Gratuit pour les moins de 12 ans ; paiement en ligne ou en espèces.`,
+		tr: `Çok dilli sesli rehberlikle Mekke şehir turu otobüsünde Mekke'yi keşfedin. Fairmont Otel'den 14:30'da veya Anjum Otel'den 15:00'te hareket${pp ? `; ücretli yetişkin başı ${pp}'dan başlayan fiyatlarla` : ""}. 12 yaş altı ücretsiz; çevrimiçi veya nakit ödeme.`,
+		ur: `کثیر لسانی آڈیو رہنمائی کے ساتھ مکہ سیاحتی بس ٹور میں مکہ دیکھیں۔ روانگی 2:30 بجے فیئرمونٹ ہوٹل یا 3:00 بجے انجم ہوٹل سے${pp ? `، فی بالغ ${pp} سے شروع` : ""}۔ 12 سال سے کم عمر بچے مفت؛ آن لائن یا نقد ادائیگی۔`,
+		ms: `Terokai Makkah dengan lawatan bas bersiar-siar dan panduan audio pelbagai bahasa. Bertolak 2:30 petang dari Hotel Fairmont atau 3:00 petang dari Hotel Anjum${pp ? `, dari ${pp} setiap dewasa` : ""}. Kanak-kanak bawah 12 tahun percuma; bayar dalam talian atau tunai.`,
+		ru: `Обзорный автобусный тур по Мекке с многоязычным аудиогидом. Отправление в 14:30 от отеля Fairmont или в 15:00 от отеля Anjum${pp ? `, от ${pp} за взрослого` : ""}. Дети до 12 лет — бесплатно; оплата онлайн или наличными.`,
+	});
 }
+
 
 function getHaramMetadataDescription(bookingData, lang, schedule) {
 	const time = formatHaramTime(schedule?.time?.time || "20:30:00", lang, { longPeriod: true });
@@ -195,10 +215,18 @@ function getHaramMetadataDescription(bookingData, lang, schedule) {
 	}).currentPrice;
 	const priceText = formatMetadataPrice(personPrice, lang);
 
-	return lang === "ar"
-		? `اكتشف قصص الكعبة ومعالم المسجد الحرام مع مرشد معتمد. ${dateText ? `موعد الجولة القادمة ${dateText}، ` : ""}الساعة ${time} بتوقيت السعودية، لمدة 90 دقيقة${priceText ? `. ${priceText} للشخص شامل الضريبة` : ""}. احجز بثلاث بيانات فقط.`
-		: `Discover the stories of the Kaaba and the Grand Mosque with a certified guide. ${dateText ? `Next tour: ${dateText} at ` : "Tours depart at "}${time} Saudi time (UTC+3), for 90 minutes${priceText ? `. ${priceText} per person, VAT included` : ""}. Book in three details.`;
+	const pp = priceText;
+	return mzPick(lang, {
+		ar: `اكتشف قصص الكعبة ومعالم المسجد الحرام مع مرشد معتمد. ${dateText ? `موعد الجولة القادمة ${dateText}، ` : ""}الساعة ${time} بتوقيت مكة المكرمة، لمدة 90 دقيقة${pp ? `. ${pp} للشخص شامل الضريبة` : ""}. احجز بثلاث بيانات فقط.`,
+		en: `Discover the stories of the Kaaba and the Grand Mosque with a certified guide. ${dateText ? `Next tour: ${dateText} at ` : "Tours depart at "}${time} Saudi time (UTC+3), for 90 minutes${pp ? `. ${pp} per person, VAT included` : ""}. Book in three details.`,
+		fr: `Découvrez les récits de la Kaaba et de la Grande Mosquée avec un guide certifié. ${dateText ? `Prochaine visite : ${dateText} à ` : "Départ à "}${time}, heure saoudienne (UTC+3), pour 90 minutes${pp ? `. ${pp} par personne, TVA incluse` : ""}. Réservez en trois informations.`,
+		tr: `Sertifikalı bir rehberle Kâbe'nin ve Mescid-i Haram'ın hikâyelerini keşfedin. ${dateText ? `Sonraki tur: ${dateText}, ` : "Hareket saati "}${time} Suudi saati (UTC+3), 90 dakika${pp ? `. Kişi başı ${pp}, KDV dahil` : ""}. Üç bilgiyle rezervasyon yapın.`,
+		ur: `مصدقہ گائیڈ کے ساتھ خانہ کعبہ اور مسجد الحرام کی کہانیاں جانیں۔ ${dateText ? `اگلا دورہ: ${dateText}، ` : ""}${time} سعودی وقت (UTC+3)، 90 منٹ${pp ? `۔ فی فرد ${pp}، VAT سمیت` : ""}۔ صرف تین معلومات سے بُک کریں۔`,
+		ms: `Terokai kisah Kaabah dan Masjidil Haram bersama pemandu bertauliah. ${dateText ? `Lawatan seterusnya: ${dateText} pada ` : "Bertolak pada "}${time} waktu Saudi (UTC+3), selama 90 minit${pp ? `. ${pp} seorang, termasuk VAT` : ""}. Tempah dengan tiga butiran.`,
+		ru: `Истории Каабы и Заповедной мечети с сертифицированным гидом. ${dateText ? `Ближайшая экскурсия: ${dateText} в ` : "Начало в "}${time} по саудовскому времени (UTC+3), 90 минут${pp ? `. ${pp} с человека, с НДС` : ""}. Бронирование — три поля.`,
+	});
 }
+
 
 function getHaramMetadataTitle(bookingData, lang) {
 	const currentPrice = getHaramOfferPrices({
@@ -210,7 +238,14 @@ function getHaramMetadataTitle(bookingData, lang) {
 		const titlePrice = priceText ? priceText.replace(/ ريالًا$/, " ريال") : "";
 		return `جولة معالم المسجد الحرام${titlePrice ? ` | عرض ${titlePrice}` : ""} | مزار`;
 	}
-	return `Grand Mosque Guided Tour${priceText ? ` | ${priceText} Special Offer` : ""} | Mzar`;
+	return mzPick(lang, {
+		en: `Grand Mosque Guided Tour${priceText ? ` | ${priceText} Special Offer` : ""} | Mzar`,
+		fr: `Visite guidée de la Grande Mosquée${priceText ? ` | Offre ${priceText}` : ""} | Mzar`,
+		tr: `Mescid-i Haram Rehberli Turu${priceText ? ` | ${priceText} özel teklif` : ""} | Mzar`,
+		ur: `مسجد الحرام کا گائیڈڈ دورہ${priceText ? ` | خصوصی پیشکش ${priceText}` : ""} | مزار`,
+		ms: `Lawatan Berpandu Masjidil Haram${priceText ? ` | Tawaran ${priceText}` : ""} | Mzar`,
+		ru: `Экскурсия по Заповедной мечети${priceText ? ` | Спецпредложение ${priceText}` : ""} | Mzar`,
+	});
 }
 
 function getPrivateTourMetadataDescription(data, bookingData, lang) {
@@ -219,10 +254,29 @@ function getPrivateTourMetadataDescription(data, bookingData, lang) {
 		bookingData?.price_per_person ?? data?.price_with_ticket,
 		lang,
 	);
-	return lang === "ar"
-		? `جولة خاصة لمدة ٤ ساعات في مكة، مع الاستقبال من مقر الإقامة، وإرشاد صوتي ونصي بست لغات، وتذكرة معرض الوحي لكل مشارك${priceText ? `. ابتداءً من ${priceText} للفرد` : ""}. الحد الأدنى ${new Intl.NumberFormat("ar-SA").format(minGuests)} أشخاص.`
-		: `Private 4-hour Makkah tour with accommodation pickup, audio and text guidance in six languages, and a Revelation Exhibition ticket for every guest${priceText ? `. From ${priceText} per person` : ""}. Minimum ${minGuests} guests.`;
+	const pp = priceText;
+	return mzPick(lang, {
+		ar: `جولة خاصة لمدة ٤ ساعات في مكة، مع الاستقبال من مقر الإقامة، وإرشاد صوتي ونصي بثماني لغات، وتذكرة معرض الوحي لكل مشارك${pp ? `. ابتداءً من ${pp} للفرد` : ""}. الحد الأدنى ${new Intl.NumberFormat("ar-SA").format(minGuests)} أشخاص.`,
+		en: `Private 4-hour Makkah tour with accommodation pickup, audio and text guidance in eight languages, and a Revelation Exhibition ticket for every guest${pp ? `. From ${pp} per person` : ""}. Minimum ${minGuests} guests.`,
+		fr: `Visite privée de 4 heures à La Mecque avec prise en charge à l'hébergement, guidage audio et texte en huit langues et billet pour l'exposition de la Révélation pour chaque participant${pp ? `. À partir de ${pp} par personne` : ""}. Minimum ${minGuests} personnes.`,
+		tr: `Konaklama yerinden alınışlı, sekiz dilde sesli ve yazılı rehberlikli ve her misafire Vahiy Sergisi biletli 4 saatlik özel Mekke turu${pp ? `. Kişi başı ${pp}'dan başlayan fiyatlarla` : ""}. En az ${minGuests} misafir.`,
+		ur: `مکہ میں 4 گھنٹے کا نجی دورہ، رہائش گاہ سے پک اپ، آٹھ زبانوں میں آڈیو اور تحریری رہنمائی، اور ہر مہمان کے لیے نمائشِ وحی کا ٹکٹ${pp ? `۔ فی فرد ${pp} سے شروع` : ""}۔ کم از کم ${minGuests} مہمان۔`,
+		ms: `Lawatan persendirian 4 jam di Makkah dengan pengambilan dari penginapan, panduan audio dan teks dalam lapan bahasa, dan tiket Pameran Wahyu untuk setiap tetamu${pp ? `. Dari ${pp} seorang` : ""}. Minimum ${minGuests} tetamu.`,
+		ru: `Частный четырёхчасовой тур по Мекке с трансфером от места проживания, аудио- и текстовым гидом на восьми языках и билетом на выставку Откровения для каждого гостя${pp ? `. От ${pp} с человека` : ""}. Минимум ${minGuests} гостя.`,
+	});
 }
+
+
+// Short, price-free introduction; the live offer adds schedule and prices.
+const HARAM_INTRO = {
+	ar: "جولة معتمدة داخل المسجد الحرام مع مرشد مرخّص، تتعرف فيها على تاريخ الكعبة المشرفة وعمارة المسجد، وتنطلق من باب 114 لمدة ساعة ونصف.",
+	en: "A licensed guided tour inside Al-Masjid Al-Haram on the history of the Kaaba and the mosque's architecture, starting at Gate 114 and lasting 90 minutes.",
+	fr: "Visite guidée agréée à l'intérieur de la Grande Mosquée sur l'histoire de la Kaaba et l'architecture de la mosquée, au départ de la porte 114, durée 1 h 30.",
+	tr: "Mescid-i Haram'da lisanslı rehberle Kâbe'nin tarihi ve caminin mimarisi üzerine 90 dakikalık tur, 114 No'lu Kapı'dan başlar.",
+	ur: "مسجد الحرام کے اندر لائسنس یافتہ گائیڈ کے ساتھ دورہ، خانہ کعبہ کی تاریخ اور مسجد کے فنِ تعمیر پر، گیٹ 114 سے آغاز، دورانیہ 90 منٹ۔",
+	ms: "Lawatan berpandu berlesen di dalam Masjidil Haram tentang sejarah Kaabah dan seni bina masjid, bermula di Pintu 114 selama 90 minit.",
+	ru: "Лицензированная экскурсия с гидом по Заповедной мечети: история Каабы и архитектура мечети, старт у ворот № 114, 90 минут.",
+};
 
 export async function generateMetadata({ params }) {
 	const id = String(params?.id || "");
@@ -235,31 +289,30 @@ export async function generateMetadata({ params }) {
 
 	if (id === "96") {
 		const busData = await getBusBookingData(lang);
-		title = isArabic
-			? "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار"
-			: "Makkah sightseeing Bus tour | Mzar";
+		title = mzPick(lang, { ar: "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار", en: "Makkah sightseeing Bus tour | Mzar", fr: "Circuit en bus touristique de La Mecque | Mzar", tr: "Mekke şehir turu otobüsü | Mzar", ur: "مکہ سیاحتی بس ٹور | مزار", ms: "Lawatan bas bersiar-siar Makkah | Mzar", ru: "Обзорный автобусный тур по Мекке | Mzar" });
 		description = getBusMetadataDescription(busData, lang);
 	} else if (id === "88") {
-		const bookingData = await getHaramBookingData(lang);
+		const [bookingData, offer] = await Promise.all([getHaramBookingData(lang), getHaramainOffer(88, lang)]);
 		const schedule = getHaramSchedule(bookingData, new Date());
-		title = getHaramMetadataTitle(bookingData, lang);
-		description = getHaramMetadataDescription(bookingData, lang, schedule);
+		const baseName = getHaramMetadataTitle(bookingData, lang).split("|")[0].trim();
+		title = offer ? haramainTitle(offer, lang, baseName) : getHaramMetadataTitle(bookingData, lang);
+		description = offer ? haramainDescription(offer, lang, HARAM_INTRO[lang] || HARAM_INTRO.en) : getHaramMetadataDescription(bookingData, lang, schedule);
 	} else {
 		data = await getData(id, lang);
 		if (!data) return {};
 		if (id === "45") {
 			const bookingData = await getPrivateTourBookingData(lang);
-			title = isArabic
-				? "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار"
-				: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar";
+			title = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
 			description = getPrivateTourMetadataDescription(data, bookingData, lang);
 		} else {
-			title = getMetadataText(data.meta_title) || getMetadataText(data.name) || (isArabic ? "تجارب مزار السياحية" : "Mzar Experiences");
+			title = getMetadataText(data.meta_title) || getMetadataText(data.name) || (mzPick(lang, { ar: "تجارب مزار السياحية", en: "Mzar Experiences", fr: "Expériences Mzar", tr: "Mzar deneyimleri", ur: "مزار کے تجربات", ms: "Pengalaman Mzar", ru: "Программы Mzar" }));
 			description = getMetadataText(data.meta_description) || getMetadataText(data.short_description) || (
-				isArabic
-					? "اكتشف تجربة مزار واحجز جولتك في مكة المكرمة والمدينة المنورة."
-					: "Discover a Mzar experience and book your tour in Makkah and Madinah."
+				mzPick(lang, { ar: "اكتشف تجربة مزار واحجز جولتك في مكة المكرمة والمدينة المنورة.", en: "Discover a Mzar experience and book your tour in Makkah and Madinah.", fr: "Découvrez une expérience Mzar et réservez votre visite à La Mecque et à Médine.", tr: "Bir Mzar deneyimini keşfedin ve Mekke ile Medine'deki turunuzu rezerve edin.", ur: "مزار کا ایک تجربہ دیکھیں اور مکہ مکرمہ و مدینہ منورہ میں اپنا دورہ بُک کریں۔", ms: "Terokai pengalaman Mzar dan tempah lawatan anda di Makkah dan Madinah.", ru: "Выберите программу Mzar и забронируйте экскурсию в Мекке и Медине." })
 			);
+			if (id === "87") {
+				const offer = await getHaramainOffer(87, lang);
+				if (offer) description = haramainDescription(offer, lang, description);
+			}
 		}
 	}
 
@@ -267,7 +320,6 @@ export async function generateMetadata({ params }) {
 	const canonicalUrl = getTripDetailUrl(lang, id);
 	const imageUrl = getAbsoluteShareImageUrl(asset?.image || data?.image);
 	const imageAlt = asset?.alt?.[lang] || getMetadataText(data?.name) || title;
-	const englishUrl = getTripDetailUrl("en", id);
 	const arabicUrl = getTripDetailUrl("ar", id);
 
 	return {
@@ -276,17 +328,17 @@ export async function generateMetadata({ params }) {
 		alternates: {
 			canonical: canonicalUrl,
 			languages: {
-				en: englishUrl,
-				ar: arabicUrl,
+				...Object.fromEntries(MZ_LOCALES.map((l) => [l, getTripDetailUrl(l, id)])),
+				"x-default": arabicUrl,
 			},
 		},
 		openGraph: {
 			title,
 			description,
 			url: canonicalUrl,
-			siteName: isArabic ? "تطبيق مزار" : "MzarApp",
-			locale: isArabic ? "ar_SA" : "en_US",
-			alternateLocale: isArabic ? "en_US" : "ar_SA",
+			siteName: mzPick(lang, { ar: "تطبيق مزار", en: "MzarApp", fr: "MzarApp", tr: "MzarApp", ur: "MzarApp", ms: "MzarApp", ru: "MzarApp" }),
+			locale: mzOg(lang),
+			alternateLocale: MZ_LOCALES.filter((l) => l !== lang).map((l) => mzOg(l)),
 			type: "website",
 			images: [{
 				url: imageUrl,
@@ -322,6 +374,27 @@ export const revalidate = 300;
 // 	// Add more: 12: () => import("@/components/data/paths/another").then(m => m.default),
 // };
 
+// FAQ pairs whose answers are plain text (some answers in the flow copies are templates).
+function staticFaq(list) {
+	return (Array.isArray(list) ? list : []).filter(([q, a]) => typeof q === "string" && typeof a === "string");
+}
+
+// Same kind first, then same city, for the "you may also like" row.
+async function getRelatedExperiences(lang, data) {
+	try {
+		const res = await fetch(`${API_BASE_URL_NEW}/landing/packages/list`, { headers: { lang }, next: { revalidate: 600 } });
+		if (!res.ok) return [];
+		const json = await res.json();
+		const all = Array.isArray(json?.data) ? decodeDeep(json.data) : [];
+		return all
+			.filter((p) => p && p.id !== data.id && Number(p.is_available) === 1)
+			.sort((x, y) => (y.type === data.type) - (x.type === data.type) || (y.city_id === data.city_id) - (x.city_id === data.city_id))
+			.slice(0, 3);
+	} catch {
+		return [];
+	}
+}
+
 export default async function TourPage({ params }) {
 	const { id } = params;
 	if (!id) return notFound();
@@ -330,12 +403,14 @@ export default async function TourPage({ params }) {
 	const isAr = lang === "ar";
 
 	if (id === "88") {
-		const [{ countryCode }, bookingData] = await Promise.all([
+		const [{ countryCode }, bookingData, haramainOffer] = await Promise.all([
 			getIsSaudiFromHeaders(headers()),
 			getHaramBookingData(lang),
+			getHaramainOffer(88, lang),
 		]);
 		const initialSchedule = getHaramSchedule(bookingData, new Date());
-		const tripTitle = getHaramMetadataTitle(bookingData, lang);
+		const haramBaseName = getHaramMetadataTitle(bookingData, lang).split("|")[0].trim();
+		const tripTitle = haramainOffer ? haramainTitle(haramainOffer, lang, haramBaseName) : getHaramMetadataTitle(bookingData, lang);
 		return (
 			<>
 				<TripDetailJsonLd
@@ -343,20 +418,23 @@ export default async function TourPage({ params }) {
 					lang={lang}
 					url={getTripDetailUrl(lang, id)}
 					name={tripTitle}
-					description={getHaramMetadataDescription(bookingData, lang, initialSchedule)}
+					description={haramainOffer ? haramainDescription(haramainOffer, lang, HARAM_INTRO[lang] || HARAM_INTRO.en) : getHaramMetadataDescription(bookingData, lang, initialSchedule)}
 					imageUrl={getAbsoluteShareImageUrl(TRIP_SHARE_ASSETS["88"].image)}
 					bookingData={bookingData}
 					schedule={initialSchedule}
+					haramainOffer={haramainOffer}
 				/>
-				<div className={isAr ? "rtl" : "ltr"}>
-					<HaramPromoSaver />
-					<HaramTripDetailPage
-						lang={lang}
-						bookingData={bookingData}
-						initialSchedule={initialSchedule}
-						countryCode={countryCode || "SA"}
-					/>
-				</div>
+				<HaramPromoSaver />
+				<ExperienceTemplate
+					data={(await getData(id, lang)) || { id: 88, type: 2, name: tripTitle, is_available: 1 }}
+					lang={lang}
+					isSaudi={(countryCode || "SA") === "SA"}
+					seo={{ name: haramBaseName, faq: getFaqItems({ id: "88", lang: lang, bookingData, schedule: initialSchedule, haramainOffer }) }}
+					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 88, type: 2 })}
+					canonical={getTripDetailUrl(lang, id)}
+					groupMax={haramainOffer?.shared?.max_per_booking || 20}
+					booking={<HaramainBookingPanel packageId={88} lang={lang} initialOffer={haramainOffer} countryCode={countryCode || "SA"} isSaudi={(countryCode || "SA") === "SA"} tourName={haramBaseName} />}
+				/>
 			</>
 		);
 	}
@@ -366,9 +444,7 @@ export default async function TourPage({ params }) {
 			getIsSaudiFromHeaders(headers()),
 			getBusBookingData(lang),
 		]);
-		const tripTitle = isAr
-			? "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار"
-			: "Makkah sightseeing Bus tour | Mzar";
+		const tripTitle = mzPick(lang, { ar: "جولة معالم مكة بإرشاد سياحي صوتي بلغتك | مزار", en: "Makkah sightseeing Bus tour | Mzar", fr: "Circuit en bus touristique de La Mecque | Mzar", tr: "Mekke şehir turu otobüsü | Mzar", ur: "مکہ سیاحتی بس ٹور | مزار", ms: "Lawatan bas bersiar-siar Makkah | Mzar", ru: "Обзорный автобусный тур по Мекке | Mzar" });
 
 		return (
 			<>
@@ -381,14 +457,15 @@ export default async function TourPage({ params }) {
 					imageUrl={getAbsoluteShareImageUrl(TRIP_SHARE_ASSETS["96"].image)}
 					busData={busData}
 				/>
-				<div className={isAr ? "rtl" : "ltr"}>
-					<BusTripDetailPage
-						lang={lang}
-						busData={busData}
-						isSaudi={isSaudi}
-						countryCode={countryCode || "SA"}
-					/>
-				</div>
+				<ExperienceTemplate
+					data={(await getData(id, lang)) || { id: 96, type: 3, name: tripTitle, is_available: 1 }}
+					lang={lang}
+					isSaudi={isSaudi}
+					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: lang }) }}
+					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 96, type: 3 })}
+					canonical={getTripDetailUrl(lang, id)}
+					booking={<BusBookingPanel lang={lang} busData={busData} isSaudi={isSaudi} countryCode={countryCode || "SA"} />}
+				/>
 			</>
 		);
 	}
@@ -400,9 +477,7 @@ export default async function TourPage({ params }) {
 
 	if (String(id) === "45") {
 		const privateBookingData = await getPrivateTourBookingData(lang);
-		const tripTitle = isAr
-			? "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار"
-			: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar";
+		const tripTitle = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
 		return (
 			<>
 				<TripDetailJsonLd
@@ -415,10 +490,17 @@ export default async function TourPage({ params }) {
 					tripData={data}
 					bookingData={privateBookingData}
 				/>
-				<PrivateTourPage
+				<ExperienceTemplate
+					data={data}
 					lang={lang}
-					trip={data}
-					bookingData={privateBookingData}
+					isSaudi={(await getIsSaudiFromHeaders(headers())).isSaudi}
+					seo={{
+						name: tripTitle.split("|")[0].trim(),
+						faq: getFaqItems({ id: "45", lang: lang, bookingData: privateBookingData, tripData: data }),
+					}}
+					related={await getRelatedExperiences(lang, data)}
+					canonical={getTripDetailUrl(lang, id)}
+					booking={<PrivateTourPage lang={lang} trip={data} bookingData={privateBookingData} bookingOnly />}
 				/>
 			</>
 		);
@@ -453,47 +535,38 @@ export default async function TourPage({ params }) {
 	// reuseable geo helper
   const { isSaudi } = await getIsSaudiFromHeaders(headers());
 
-	const seoContent = getTripSeoContent(id, lang);
+	const baseSeoContent = getTripSeoContent(id, lang);
+	// Prophet's Mosque and the Grand Mosque tour with the museum: Haramain booking (server prices/rules).
+	const haramainId = ["87", "122"].includes(String(id)) ? Number(id) : null;
+	const haramainOffer = haramainId ? await getHaramainOffer(haramainId, lang) : null;
+	const seoContent = baseSeoContent && haramainOffer ? { ...baseSeoContent, faq: [...haramainFaq(haramainOffer, lang), ...baseSeoContent.faq] } : baseSeoContent;
+	const nabawiCountry = haramainId ? (await getIsSaudiFromHeaders(headers())).countryCode || "SA" : "SA";
 
 	return (
-		<div className={lang === "en" ? "ltr" : "rtl"}>
-			{seoContent && (
+		<div className={mzDir(lang)}>
+			{baseSeoContent && (
 				<TripDetailJsonLd
 					id={String(id)}
 					lang={lang}
 					url={getTripDetailUrl(lang, id)}
-					name={seoContent.name}
-					description={getMetadataText(data.meta_description) || getMetadataText(data.short_description) || seoContent.intro[0]}
+					name={baseSeoContent.name}
+					description={getMetadataText(data.meta_description) || getMetadataText(data.short_description) || baseSeoContent.intro[0]}
 					imageUrl={data.image ? getAbsoluteShareImageUrl(data.image) : undefined}
 					tripData={data}
+					haramainOffer={haramainOffer}
 				/>
 			)}
-			{/* Save promo_code (if present) to localStorage on client */}
 			{data.id === 88 && <HaramPromoSaver />}
-			{/* <WhatsAppBookingRedirect /> */}
-			<HeroWithInfo lang={lang} data={data} isSaudi={isSaudi} />
-			<SummaryCard lang={lang} data={data} />
-			{/* <HighlightsSection lang={lang} data={data} />
-			<AboutSection lang={lang} data={data} />
-			{data.consists > 0 && data.unconsists > 0 && (
-				<InclusionsSection lang={lang} data={data} />
-			)} */}
-			<LazyTopSections lang={lang} data={data} />
-
-			<LazyBottomSections lang={lang} data={data} />
-
-			<TripSeoSection id={id} lang={lang} />
-
-			{/* {data.locations && <Destinations lang={lang} data={data} />}
-			{data.tentatives && data.tentatives.length > 0 && (
-				<TimelineSection lang={lang} data={data} />
-			)} */}
-			{/* 			
-			{data.map_image && <MapSection lang={lang} data={data} />}
-			{Array.isArray(data.assimply_points) &&
-				data.assimply_points.length > 0 && (
-					<MultipleMap lang={lang} data={data} />
-				)} */}
+			{/* Unified experience template (all experiences without a custom booking page). */}
+			<ExperienceTemplate
+				data={data}
+				lang={lang}
+				isSaudi={isSaudi}
+				seo={seoContent}
+				related={await getRelatedExperiences(lang, data)}
+				canonical={getTripDetailUrl(lang, id)}
+				booking={haramainId ? <HaramainBookingPanel packageId={haramainId} lang={lang} initialOffer={haramainOffer} countryCode={nabawiCountry} isSaudi={nabawiCountry === "SA"} tourName={baseSeoContent?.name || ""} /> : null}
+			/>
 		</div>
 	);
 }

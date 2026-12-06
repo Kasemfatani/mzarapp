@@ -34,7 +34,7 @@ export function ConversionBanner( { isAr } ) {
 
               {/* Trust Indicator */}
               <p className="mt-6 text-base text-white/80">
-                {isAr ? "✓ أكثر من 1,000 زائر استمتعوا بتجارب مزار الفريدة" : "✓ More than 1,000 visitors have enjoyed Mzar’s unique experiences "}
+                {isAr ? "✓ أكثر من 50,000 مستفيد من تجارب مزار" : "✓ More than 50,000 beneficiaries of Mzar experiences"}
               </p>
             </div>
           </div>

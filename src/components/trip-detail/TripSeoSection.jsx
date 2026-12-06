@@ -1,10 +1,11 @@
+import { pick as mzPick, isRtl as mzIsRtl } from "@/i18n/locales";
 import { getTripSeoContent } from "./tripSeoContent";
 
 // Server-rendered "about this tour" + FAQ for standard trip pages.
 export default function TripSeoSection({ id, lang }) {
 	const c = getTripSeoContent(id, lang);
 	if (!c) return null;
-	const isAr = lang !== "en";
+	const isAr = lang === "ar";
 
 	return (
 		<section
@@ -27,7 +28,7 @@ export default function TripSeoSection({ id, lang }) {
 						<h3 className="mb-3 text-2xl text-[#3C6652]">{s.h}</h3>
 						{s.p && <p className="text-lg leading-relaxed md:text-xl">{s.p}</p>}
 						{s.list && (
-							<ul className={`list-disc space-y-2 text-lg md:text-xl ${isAr ? "pr-6" : "pl-6"}`}>
+							<ul className={`list-disc space-y-2 text-lg md:text-xl ${mzIsRtl(lang) ? "pr-6" : "pl-6"}`}>
 								{s.list.map((item) => (
 									<li key={item}>{item}</li>
 								))}
@@ -38,7 +39,7 @@ export default function TripSeoSection({ id, lang }) {
 
 				<div id="faq" className="mt-10">
 					<h3 className="mb-4 text-2xl text-[#3C6652]">
-						{isAr ? "الأسئلة الشائعة" : "Frequently asked questions"}
+						{mzPick(lang, { ar: "الأسئلة الشائعة", en: "Frequently asked questions", fr: "Questions fréquentes", tr: "Sıkça sorulan sorular", ur: "عام سوالات", ms: "Soalan lazim", ru: "Частые вопросы" })}
 					</h3>
 					<div className="divide-y divide-[#e2e8f0] rounded-2xl border border-[#e2e8f0]">
 						{c.faq.map(([q, a]) => (

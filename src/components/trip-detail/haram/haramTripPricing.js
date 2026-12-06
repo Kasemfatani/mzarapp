@@ -1,3 +1,4 @@
+import { intlFor as mzIntl } from "@/i18n/locales";
 export const HARAM_CASH_FEE_SAR = 5;
 export const HARAM_REFERENCE_PRICE_MARKUP_PERCENT = 25;
 const SAR_PER_USD = 3.75;
@@ -77,7 +78,7 @@ export function formatHaramMoney(amountSAR, lang = "en") {
 }
 
 export function formatHaramNumber(value, lang = "en") {
-	return new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en-US", {
+	return new Intl.NumberFormat(mzIntl(lang, "ar-SA", "en-US"), {
 		maximumFractionDigits: 0,
 	}).format(Number(value) || 0);
 }

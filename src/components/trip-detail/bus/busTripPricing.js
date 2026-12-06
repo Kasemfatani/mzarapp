@@ -1,3 +1,4 @@
+import { intlFor as mzIntl } from "@/i18n/locales";
 export const BUS_CASH_FEE_SAR = 5;
 export const BUS_SAR_PER_USD = 3.75;
 
@@ -71,7 +72,7 @@ export function formatBusDate(value, lang = "en") {
 			: new Date(value);
 	if (Number.isNaN(date.getTime())) return "";
 
-	return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : "en-US", {
+	return new Intl.DateTimeFormat(mzIntl(lang, "ar-SA", "en-US"), {
 		weekday: "short",
 		day: "numeric",
 		month: "short",

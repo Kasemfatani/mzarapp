@@ -1,3 +1,4 @@
+import { experiencePath } from "@/lib/experiences";
 import { cookies, headers } from "next/headers";
 
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
@@ -52,7 +53,7 @@ export default async function Page({ params }) {
 
 	const lang = determineLang();
 	if (String(id) === "45") {
-		redirect(`/${lang}/trip-detail/45#booking`);
+		redirect(`${experiencePath(45, lang)}#booking`);
 	}
 	
 	

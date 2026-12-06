@@ -1,3 +1,4 @@
+import { experiencePath } from "@/lib/experiences";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
 // llms.txt: a plain markdown map of the site for AI assistants and crawlers (llmstxt.org format).
@@ -33,19 +34,31 @@ export async function GET() {
 	const lines: string[] = [
 		"# Mzar (مزار)",
 		"",
-		"> Mzar is a Saudi company offering guided historical, religious-heritage and enrichment tours in Makkah and Madinah for Umrah and Hajj visitors, with multilingual guidance. Website: https://www.mzarapp.com (Arabic: /ar, English: /en).",
+		"> Mzar (مزار) is a Saudi tourism platform for sightseeing, enrichment and historical tours, operated by Mzar Al-Owla Travel and Tourism LLC (registered 2023, headquartered in Makkah, Ministry of Tourism license 73104705). It operates in Makkah, Madinah, Jeddah and Taif, with digital guidance in eight languages. Website: https://www.mzarapp.com, available in Arabic (/ar), English (/en), French (/fr), Turkish (/tr), Urdu (/ur), Malay (/ms) and Russian (/ru); articles are in Arabic and English.",
 		"",
 		"## Key pages",
 		`- [All tours and experiences](${SITE}/en/all-trips): browse and book guided tours`,
 		`- [Holy sanctuaries tours](${SITE}/en/holy-sanctuaries-tours)`,
 		`- [Umrah packages](${SITE}/en/umrah-packages)`,
 		`- [Transportation](${SITE}/en/transportation)`,
+		`- [Mzar facts (official reference)](${SITE}/en/facts): company, licenses, services, numbers`,
 		`- [About Mzar](${SITE}/en/about-us)`,
 		`- [FAQ](${SITE}/en/faq)`,
 		`- [Contact](${SITE}/en/contact-us)`,
+		`- [Landmarks guide](${SITE}/en/places): historical and enrichment landmarks of Makkah, Madinah and Jeddah`,
+		"",
+		"## Languages",
+		"Every page except articles is available in seven languages. Replace /en with the language code:",
+		`- العربية: ${SITE}/ar`,
+		`- English: ${SITE}/en`,
+		`- Français: ${SITE}/fr`,
+		`- Türkçe: ${SITE}/tr`,
+		`- اردو: ${SITE}/ur`,
+		`- Bahasa Melayu: ${SITE}/ms`,
+		`- Русский: ${SITE}/ru`,
 		"",
 		"## Tours",
-		...pkgs.slice(0, 40).map((p) => `- [${p.name}](${SITE}/en/trip-detail/${p.id})`),
+		...pkgs.slice(0, 40).map((p) => `- [${p.name}](${SITE}${experiencePath(p.id, "en")})`),
 		"",
 		"## Articles (English)",
 		...list(blogsEn)

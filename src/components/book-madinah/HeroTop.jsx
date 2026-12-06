@@ -1,4 +1,5 @@
 "use client";
+import { pick as mzPick } from "@/i18n/locales";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -41,9 +42,7 @@ export default function HeroTop({ initialLang }) {
 					<div className="w-full text-center text-white py-16 md:py-0">
 						{/* Heading */}
 						<h1 className="text-3xl md:text-5xl text-center font-bold !leading-tight ">
-							{isAr
-								? "الجولات الإثرائية – جولة المسجد النبوي"
-								: "Enriching Tours – Masjid An-Nabawi Tour"}
+							{mzPick(language, { ar: "الجولات الإثرائية – جولة المسجد النبوي", en: "Enriching Tours – Masjid An-Nabawi Tour", fr: "Visites enrichissantes – Visite de la Mosquée du Prophète", tr: "Zenginleştirici turlar – Mescid-i Nebevî turu", ur: "معلوماتی دورے – مسجد نبوی کا دورہ", ms: "Lawatan Pengayaan – Lawatan Masjid Nabawi", ru: "Познавательные экскурсии — тур по Мечети Пророка" })}
 						</h1>
 						
 						

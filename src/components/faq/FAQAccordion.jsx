@@ -1,5 +1,7 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -7,6 +9,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 
 export function FAQAccordion({ faqs, activeCategory, searchQuery , isAr }) {
+	const __loc = useMzLocale();
   const [openId, setOpenId] = useState(null);
 
   // Filter FAQs
@@ -28,7 +31,7 @@ export function FAQAccordion({ faqs, activeCategory, searchQuery , isAr }) {
       <section className="bg-white py-10">
         <div className="container mx-auto max-w-5xl px-6 text-center lg:px-8">
           <p className="text-2xl text-[#718096]">
-             {isAr ? "لم يتم العثور على نتائج مطابقة لبحثك" : "No matching results found for your search"}
+             {mzPick(__loc, { ar: "لم يتم العثور على نتائج مطابقة لبحثك", en: "No matching results found for your search", fr: "Aucun résultat ne correspond à votre recherche", tr: "Aramanızla eşleşen sonuç bulunamadı", ur: "آپ کی تلاش سے مطابقت رکھنے والا کوئی نتیجہ نہیں ملا", ms: "Tiada keputusan yang sepadan dengan carian anda", ru: "По вашему запросу ничего не найдено" })}
           </p>
         </div>
       </section>

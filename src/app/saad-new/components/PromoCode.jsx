@@ -34,7 +34,7 @@ export const PromoCode = ({ language }) => {
 						icon: "/card-icon.png",
 					},
 					{
-						title: "محتوى نصي وصوتي بـ 6 لغات",
+						title: "محتوى نصي وصوتي بـ8 لغات",
 						description:
 							"استمع أو اقرأ القصص باللغات العالمية، لتجربة تلائم الزوار من جميع الخلفيات. ",
 						icon: "/card-icon.png",

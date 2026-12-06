@@ -1,3 +1,4 @@
+import { pick as mzPick } from "@/i18n/locales";
 import { busTripCopy, busTripDepartures, busTripStops } from "./bus/busTripContent";
 import { getBusAdultGroup, getBusTripQuote } from "./bus/busTripPricing";
 import { haramTripCopy } from "./haram/haramTripContent";
@@ -6,6 +7,7 @@ import { getHaramOfferPrices } from "./haram/haramTripPricing";
 import { getPrivateTourFaqItems } from "../private-tour/privateTourFaqData";
 import { content as privateTourContent } from "../private-tour/reference-content";
 import { getTripSeoContent } from "./tripSeoContent";
+import { haramainFaq, haramainOffers } from "../haramain/haramainSeo";
 
 const SITE_ORIGIN = "https://www.mzarapp.com";
 const ORGANIZATION_ID = `${SITE_ORIGIN}#organization`;
@@ -25,7 +27,15 @@ function getItinerary(id, lang) {
 	}));
 }
 
-function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
+// Static Grand Mosque answers that do not depend on prices/schedules (meeting point, cancellation,
+// inclusions, licence). Booking, price and schedule answers come from the live Haramain offer.
+const HARAM_STATIC_FAQ = [1, 3, 4, 5];
+
+export function getFaqItems({ id, lang, bookingData, schedule, tripData, haramainOffer }) {
+	if (id === "88" && haramainOffer) {
+		const fixed = haramTripCopy[lang].faq.filter((_, i) => HARAM_STATIC_FAQ.includes(i)).map(([q, a]) => [q, typeof a === "function" ? "" : a]).filter(([, a]) => a);
+		return [...haramainFaq(haramainOffer, lang), ...fixed];
+	}
 	if (id === "88") return getHaramTripFaqItems({ lang, bookingData, schedule });
 	if (id === "96") {
 		return busTripCopy[lang].faqs
@@ -38,7 +48,8 @@ function getFaqItems({ id, lang, bookingData, schedule, tripData }) {
 	return getPrivateTourFaqItems({ lang, minGuests, maxGuests, price });
 }
 
-function getOffer({ id, lang, bookingData, busData, tripData, url }) {
+function getOffer({ id, lang, bookingData, busData, tripData, url, haramainOffer }) {
+	if (id === "88" && haramainOffer) return haramainOffers(haramainOffer, lang, url);
 	let priceSAR = 0;
 	let description;
 	let minGuests;
@@ -49,9 +60,7 @@ function getOffer({ id, lang, bookingData, busData, tripData, url }) {
 			price: bookingData?.price,
 			taxRate: bookingData?.tax,
 		}).currentPrice;
-		description = lang === "ar"
-			? "السعر للشخص شامل ضريبة القيمة المضافة. الدفع أونلاين دون رسوم إضافية، أو نقدًا مع رسوم ٥ ريالات مرة واحدة على الحجز."
-			: "Per-person price includes VAT. Online payment has no additional fee; cash adds SAR 5 once per booking.";
+		description = mzPick(lang, { ar: "السعر للشخص شامل ضريبة القيمة المضافة. الدفع أونلاين دون رسوم إضافية، أو نقدًا مع رسوم ٥ ريالات مرة واحدة على الحجز.", en: "Per-person price includes VAT. Online payment has no additional fee; cash adds SAR 5 once per booking.", fr: "Le prix par personne inclut la TVA. Le paiement en ligne est sans frais supplémentaires ; le paiement en espèces ajoute 5 SAR une fois par réservation.", tr: "Kişi başı fiyata KDV dahildir. Çevrimiçi ödemede ek ücret yoktur; nakit ödemede rezervasyon başına bir kez 5 SAR eklenir.", ur: "فی فرد قیمت میں VAT شامل ہے۔ آن لائن ادائیگی پر کوئی اضافی فیس نہیں؛ نقد ادائیگی پر فی بُکنگ ایک بار 5 ریال اضافی ہیں۔", ms: "Harga seorang termasuk VAT. Pembayaran dalam talian tiada caj tambahan; tunai menambah SAR 5 sekali setiap tempahan.", ru: "Цена за человека включает НДС. Онлайн-оплата без доплат; при оплате наличными — разовый сбор 5 SAR за бронирование." });
 		minGuests = Number(bookingData?.min_people_count);
 		maxGuests = Number(bookingData?.max_people_count);
 	} else if (id === "96") {
@@ -60,9 +69,7 @@ function getOffer({ id, lang, bookingData, busData, tripData, url }) {
 			adultUnitPrice: adultGroup?.price,
 			taxRate: busData?.tax,
 		}).unitGrossSAR;
-		description = lang === "ar"
-			? "السعر للبالغ شامل ضريبة القيمة المضافة. الأطفال دون ١٢ سنة مجانًا. الدفع أونلاين دون رسوم إضافية، أو نقدًا مع رسوم ٥ ريالات مرة واحدة على الحجز."
-			: "Price per paying adult includes VAT. Children under 12 are free. Online payment has no additional fee; cash adds SAR 5 once per booking.";
+		description = mzPick(lang, { ar: "السعر للبالغ شامل ضريبة القيمة المضافة. الأطفال دون ١٢ سنة مجانًا. الدفع أونلاين دون رسوم إضافية، أو نقدًا مع رسوم ٥ ريالات مرة واحدة على الحجز.", en: "Price per paying adult includes VAT. Children under 12 are free. Online payment has no additional fee; cash adds SAR 5 once per booking.", fr: "Le prix par adulte payant inclut la TVA. Gratuit pour les enfants de moins de 12 ans. Le paiement en ligne est sans frais supplémentaires ; le paiement en espèces ajoute 5 SAR une fois par réservation.", tr: "Ücretli yetişkin başı fiyata KDV dahildir. 12 yaş altı çocuklar ücretsizdir. Çevrimiçi ödemede ek ücret yoktur; nakit ödemede rezervasyon başına bir kez 5 SAR eklenir.", ur: "فی ادائیگی کرنے والے بالغ قیمت میں VAT شامل ہے۔ 12 سال سے کم عمر بچے مفت ہیں۔ آن لائن ادائیگی پر کوئی اضافی فیس نہیں؛ نقد ادائیگی پر فی بُکنگ ایک بار 5 ریال اضافی ہیں۔", ms: "Harga setiap dewasa yang membayar termasuk VAT. Kanak-kanak bawah 12 tahun percuma. Pembayaran dalam talian tiada caj tambahan; tunai menambah SAR 5 sekali setiap tempahan.", ru: "Цена за взрослого включает НДС. Дети до 12 лет — бесплатно. Онлайн-оплата без доплат; при оплате наличными — разовый сбор 5 SAR за бронирование." });
 	} else {
 		priceSAR = Number(bookingData?.price_per_person ?? tripData?.price_with_ticket) || 0;
 		minGuests = Number(tripData?.min_people_count) || 4;
@@ -85,7 +92,7 @@ function getOffer({ id, lang, bookingData, busData, tripData, url }) {
 			"@type": "UnitPriceSpecification",
 			price: Number(priceSAR.toFixed(2)),
 			priceCurrency: "SAR",
-			unitText: lang === "ar" ? "شخص" : "person",
+			unitText: mzPick(lang, { ar: "شخص", en: "person", fr: "personne", tr: "kişi", ur: "فرد", ms: "orang", ru: "чел." }),
 			valueAddedTaxIncluded: true,
 		},
 	};
@@ -95,7 +102,7 @@ function getOffer({ id, lang, bookingData, busData, tripData, url }) {
 			"@type": "QuantitativeValue",
 			minValue: minGuests,
 			...(Number.isFinite(maxGuests) && maxGuests >= minGuests ? { maxValue: maxGuests } : {}),
-			unitText: lang === "ar" ? "شخص" : "people",
+			unitText: mzPick(lang, { ar: "شخص", en: "people", fr: "personnes", tr: "kişi", ur: "افراد", ms: "orang", ru: "чел." }),
 		};
 	}
 
@@ -125,11 +132,13 @@ function getBreadcrumbList({ id, lang, url }) {
 	};
 }
 
-function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, content }) {
+function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, content, haramainOffer }) {
+	const offers = haramainOffer ? haramainOffers(haramainOffer, lang, url) : undefined;
+	const faq = haramainOffer ? [...haramainFaq(haramainOffer, lang), ...content.faq] : content.faq;
 	const tourId = `${url}#tour`;
 	const webPageId = `${url}#webpage`;
-	const home = lang === "ar" ? "الرئيسية" : "Home";
-	const trips = lang === "ar" ? "التجارب" : "Experiences";
+	const home = mzPick(lang, { ar: "الرئيسية", en: "Home", fr: "Accueil", tr: "Ana sayfa", ur: "ہوم", ms: "Utama", ru: "Главная" });
+	const trips = mzPick(lang, { ar: "التجارب", en: "Experiences", fr: "Expériences", tr: "Deneyimler", ur: "تجربات", ms: "Pengalaman", ru: "Программы" });
 	return {
 		"@context": "https://schema.org",
 		"@graph": [
@@ -154,6 +163,7 @@ function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, 
 				...(imageUrl ? { image: imageUrl } : {}),
 				provider: { "@id": ORGANIZATION_ID },
 				mainEntityOfPage: { "@id": webPageId },
+				...(offers ? { offers } : {}),
 				itinerary: {
 					"@type": "ItemList",
 					itemListElement: content.stops.map((stopName, index) => ({
@@ -169,7 +179,7 @@ function buildGenericTripStructuredData({ id, lang, url, description, imageUrl, 
 				"@id": `${url}#faq`,
 				url: `${url}#faq`,
 				inLanguage: lang,
-				mainEntity: content.faq.map(([question, answer]) => ({
+				mainEntity: faq.map(([question, answer]) => ({
 					"@type": "Question",
 					name: question,
 					acceptedAnswer: { "@type": "Answer", text: answer },
@@ -205,12 +215,13 @@ function buildSpecialTripStructuredData({
 	bookingData,
 	busData,
 	schedule,
+	haramainOffer,
 }) {
 	const itinerary = getItinerary(id, lang);
 	const tourId = `${url}#tour`;
 	const webPageId = `${url}#webpage`;
-	const faqItems = getFaqItems({ id, lang, bookingData, schedule, tripData });
-	const offer = getOffer({ id, lang, bookingData, busData, tripData, url });
+	const faqItems = getFaqItems({ id, lang, bookingData, schedule, tripData, haramainOffer });
+	const offer = getOffer({ id, lang, bookingData, busData, tripData, url, haramainOffer });
 	const graph = [
 		{
 			"@type": "WebPage",
@@ -228,20 +239,20 @@ function buildSpecialTripStructuredData({
 			"@id": tourId,
 			url,
 			name: id === "88"
-				? (lang === "ar" ? "جولة معالم المسجد الحرام" : "Grand Mosque Guided Tour")
+				? (mzPick(lang, { ar: "جولة معالم المسجد الحرام", en: "Grand Mosque Guided Tour", fr: "Visite guidée de la Grande Mosquée", tr: "Mescid-i Haram rehberli turu", ur: "مسجد الحرام کا گائیڈڈ دورہ", ms: "Lawatan Berpandu Masjidil Haram", ru: "Экскурсия с гидом по Заповедной мечети" }))
 				: id === "96"
-					? (lang === "ar" ? "جولة معالم مكة" : "Makkah sightseeing Bus tour")
-					: (lang === "ar" ? "جولة خاصة في المشاعر المقدسة ومعرض الوحي" : "Private Makkah Sacred Sites Tour & Revelation Exhibition"),
+					? (mzPick(lang, { ar: "جولة معالم مكة", en: "Makkah sightseeing Bus tour", fr: "Circuit en bus touristique de La Mecque", tr: "Mekke şehir turu otobüsü", ur: "مکہ سیاحتی بس ٹور", ms: "Lawatan bas bersiar-siar Makkah", ru: "Обзорный автобусный тур по Мекке" }))
+					: (mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu", ru: "Частный тур по священным местам Мекки и выставка Откровения" })),
 			description,
 			inLanguage: lang,
 			image: imageUrl,
 			provider: { "@id": ORGANIZATION_ID },
 			mainEntityOfPage: { "@id": webPageId },
 			touristType: id === "88"
-				? (lang === "ar" ? "زوار المسجد الحرام" : "Visitors to Al-Masjid Al-Haram")
+				? (mzPick(lang, { ar: "زوار المسجد الحرام", en: "Visitors to Al-Masjid Al-Haram", fr: "Visiteurs de la Grande Mosquée", tr: "Mescid-i Haram ziyaretçileri", ur: "مسجد الحرام کے زائرین", ms: "Pengunjung Masjidil Haram", ru: "Гости Заповедной мечети" }))
 				: id === "96"
-					? (lang === "ar" ? "السياحة الثقافية" : "Cultural tourism")
-					: (lang === "ar" ? "مجموعات خاصة من ٤ أشخاص فأكثر" : "Private groups of four or more"),
+					? (mzPick(lang, { ar: "السياحة الثقافية", en: "Cultural tourism", fr: "Tourisme culturel", tr: "Kültür turizmi", ur: "ثقافتی سیاحت", ms: "Pelancongan budaya", ru: "Культурный туризм" }))
+					: (mzPick(lang, { ar: "مجموعات خاصة من ٤ أشخاص فأكثر", en: "Private groups of four or more", fr: "Groupes privés de quatre personnes ou plus", tr: "Dört veya daha fazla kişilik özel gruplar", ur: "چار یا زیادہ افراد کے نجی گروپس", ms: "Kumpulan persendirian empat orang atau lebih", ru: "Частные группы от четырёх человек" })),
 			tripOrigin: id === "96"
 				? busTripDepartures.map((departure) => ({
 						"@type": "Place",
@@ -251,8 +262,8 @@ function buildSpecialTripStructuredData({
 				: {
 						"@type": "Place",
 						name: id === "88"
-							? (lang === "ar" ? "بوابة الملك عبدالله، المسجد الحرام" : "King Abdullah Gate, Al-Masjid Al-Haram")
-							: (lang === "ar" ? "مقر الإقامة المتفق عليه في مكة" : "Agreed accommodation in Makkah"),
+							? (mzPick(lang, { ar: "باب رقم 114 بجوار توسعة الملك عبدالله، المسجد الحرام", en: "Gate 114, next to the King Abdullah expansion, Al-Masjid Al-Haram", fr: "Porte 114, à côté de l'extension du Roi Abdallah, Grande Mosquée", tr: "114 No'lu Kapı, Kral Abdullah genişletmesinin yanı, Mescid-i Haram", ur: "گیٹ نمبر 114، شاہ عبداللہ توسیع کے ساتھ، مسجد الحرام", ms: "Pintu 114, bersebelahan perluasan Raja Abdullah, Masjidil Haram", ru: "Ворота № 114 рядом с расширением короля Абдуллы, Заповедная мечеть" }))
+							: (mzPick(lang, { ar: "مقر الإقامة المتفق عليه في مكة", en: "Agreed accommodation in Makkah", fr: "Hébergement convenu à La Mecque", tr: "Mekke'de kararlaştırılan konaklama", ur: "مکہ میں طے شدہ رہائش گاہ", ms: "Penginapan yang dipersetujui di Makkah", ru: "Согласованное место проживания в Мекке" })),
 					},
 			itinerary: {
 				"@type": "ItemList",

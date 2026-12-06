@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttributionPayload } from "@/lib/attribution";
 import React, { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -317,7 +318,7 @@ export default function PersonalInfoStep({
 				{
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify(payload),
+					body: JSON.stringify({ ...payload, attribution: getAttributionPayload() }),
 				}
 			);
 			const json = await res.json();

@@ -1,5 +1,9 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
+import { localizeDuration } from "@/lib/text";
+import { experiencePath, realRating, cardDescription } from "@/lib/experiences";
 import { MapPin, Users, Clock, Star } from "lucide-react";
 import { Pagination } from "./Pagination";
 import Image from "next/image";
@@ -103,6 +107,7 @@ export default function TripsGrid({ lang, trips, isSaudi = true }) {
 }
 
 function TripCard({ trip, isAr, isSaudi = true }) {
+	const __loc = useMzLocale();
 
 	if (trip.id === 98 || trip.id === 99 || trip.id === 100 || trip.id === 101 ) return null;
 
@@ -116,23 +121,23 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
 		displayPrice = trip.start_price / SAR_RATE;
-		currencySymbol = isAr ? "دولار" : "USD";
+		currencySymbol = mzPick(__loc, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---
 
 	let cityName = "";
 	if (trip.city_id === 1) {
-		cityName = isAr ? "مكة المكرمة" : "Makkah";
+		cityName = mzPick(__loc, { ar: "مكة المكرمة", en: "Makkah", fr: "La Mecque", tr: "Mekke", ur: "مکہ مکرمہ", ms: "Makkah", ru: "Мекка" });
 	} else if (trip.city_id === 2) {
-		cityName = isAr ? "المدينة المنورة" : "Madinah";
+		cityName = mzPick(__loc, { ar: "المدينة المنورة", en: "Madinah", fr: "Médine", tr: "Medine", ur: "مدینہ منورہ", ms: "Madinah", ru: "Медина" });
 	}
 
 	let link = `/book-path/${trip.id}`;
 
 	if (trip.id === 96) {
-		link = `/trip-detail/96#booking`;
+		link = `${experiencePath(96)}#booking`;
 	} else if (trip.id === 88) {
-		link = `/trip-detail/88#booking`;
+		link = `${experiencePath(88)}#booking`;
 	} else if (trip.type === 3) {
 		link = `/book-tour/${trip.id}`;
 	} else if (trip.id === 87) {
@@ -153,7 +158,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 		<div className="group bg-white rounded-[20px] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden hover:-translate-y-1 flex flex-col h-full">
 			{/* Image Section */}
 			<div className="relative h-56 overflow-hidden">
-				<a href={`/trip-detail/${trip.id}`}>
+				<a href={experiencePath(trip.id)}>
 					<Image
 						src={trip.image}
 						alt={trip.name}
@@ -183,7 +188,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 			{/* Card Content */}
 			<div className="p-5 flex flex-col flex-1">
 				{/* Title */}
-				<a href={`/trip-detail/${trip.id}`}>
+				<a href={experiencePath(trip.id)}>
 					<h3
 						className="text-lg text-[#0F172A] mb-2  line-clamp-2 min-h-[3.5rem] leading-relaxed"
 						style={{ fontWeight: 700 }}
@@ -194,7 +199,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 
 				{/* Description */}
 				<p className="text-sm text-[#475569] mb-4  line-clamp-6 leading-relaxed">
-					{trip.short_description}
+					{cardDescription(trip, __loc)}
 				</p>
 
 				{/* Icons Row */}
@@ -203,26 +208,28 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 					<div className="flex items-start gap-1.5">
 						<Users className="w-4 h-4 text-[#867957]" />
 						<span>
-							{trip.min_people_count} {isAr ? "شخص" : "people"}
+							{trip.min_people_count} {mzPick(__loc, { ar: "شخص", en: "people", fr: "personnes", tr: "kişi", ur: "افراد", ms: "orang", ru: "чел." })}
 						</span>
 					</div>
 
 					{/* Duration */}
 					<div className="flex items-start gap-1.5">
 						<Clock className="w-4 h-4 text-[#867957]" />
-						<span>{trip.duration} </span>
+						<span>{localizeDuration(trip.duration, __loc)} </span>
 					</div>
 
-					{/* Rating */}
+					{/* Rating: real customer ratings only */}
+					{realRating(trip.rating, trip.rating_count) ? (
 					<div className="flex items-start gap-1.5">
 						<Star className="w-4 h-4 fill-[#FFC107] text-[#FFC107]" />
 						<span className="text-[#0F172A]" style={{ fontWeight: 500 }}>
 							{trip.rating}
 						</span>
 						<span className="text-[#475569]">
-							({trip.rating_count ? trip.rating_count : ""})
+							({trip.rating_count})
 						</span>
 					</div>
+					) : null}
 				</div>
 
 				{/* Spacer to push content below to bottom */}
@@ -236,7 +243,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 					{/* Price Section */}
 					<div className="mb-4 ">
 						<div className="text-xs text-[#867957] mb-1">
-							{isAr ? "ابتداءً من" : "Starting from"}
+							{mzPick(__loc, { ar: "ابتداءً من", en: "Starting from", fr: "À partir de", tr: "Başlangıç", ur: "شروع از", ms: "Bermula dari", ru: "От" })}
 						</div>
 						<div
 							className="text-2xl text-[#3C6652]"
@@ -248,7 +255,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 							{perPerson && (
 								<span className="text-sm ">
 									{" "}
-									{isAr ? "للفرد الواحد " : " per person"}
+									{mzPick(__loc, { ar: "للفرد الواحد ", en: " per person", fr: " par personne", tr: " kişi başı", ur: " فی فرد", ms: " seorang", ru: " с человека" })}
 								</span>
 							)}
 						</div>
@@ -258,11 +265,11 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 					<div className="flex flex-col sm:flex-row gap-2">
 						{/* Primary Button */}
 						<a
-							href={`/trip-detail/${trip.id}`}
+							href={experiencePath(trip.id)}
 							className="flex-1 px-4 py-2.5 bg-[#3C6652] text-white rounded-xl hover:bg-[#2d4d3d] transition-all duration-300  text-center"
 							style={{ fontWeight: 500 }}
 						>
-							{isAr ? "شاهد التفاصيل" : "View Details"}
+							{mzPick(__loc, { ar: "شاهد التفاصيل", en: "View Details", fr: "Voir les détails", tr: "Ayrıntıları gör", ur: "تفصیلات دیکھیں", ms: "Lihat Butiran", ru: "Подробнее" })}
 						</a>
 
 						{/* Secondary Button */}
@@ -273,7 +280,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 								style={{ fontWeight: 500 }}
 								disabled
 							>
-								{isAr ? " قريباً ..." : "Soon ..."}
+								{mzPick(__loc, { ar: " قريباً ...", en: "Soon ...", fr: "Bientôt…", tr: "Yakında...", ur: "جلد آ رہا ہے...", ms: "Akan datang...", ru: "Скоро…" })}
 							</a>
 						) : (
 							<a
@@ -281,7 +288,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 								className="flex-1 px-4 py-2.5 border-2 border-[#E7D3AF] text-[#3C6652] rounded-xl hover:bg-[#E7D3AF] hover:border-[#E7D3AF] transition-all duration-300 text-center"
 								style={{ fontWeight: 500 }}
 							>
-								{isAr ? "احجز الآن" : "Book Now"}
+								{mzPick(__loc, { ar: "احجز الآن", en: "Book Now", fr: "Réserver", tr: "Hemen rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah Sekarang", ru: "Забронировать" })}
 							</a>
 						)}
 					</div>

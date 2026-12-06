@@ -1,5 +1,9 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
+import { cardDescription } from "@/lib/experiences";
+import { experiencePath } from "@/lib/experiences";
 import { MapPin, Clock } from "lucide-react";
 import Image from "next/image";
 import { getBookingWhatsAppUrl } from "@/lib/whatsappHelpers";
@@ -37,6 +41,7 @@ export function RamadanCard({
 	type,
 	is_available,
 }) {
+	const __loc = useMzLocale();
 	// --- Currency Logic ---
 	const SAR_RATE = 3.75;
 	let displayPrice;
@@ -47,7 +52,7 @@ export function RamadanCard({
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
 		displayPrice = start_price / SAR_RATE;
-		currencySymbol = isAr ? "دولار" : "USD";
+		currencySymbol = mzPick(__loc, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---
 
@@ -70,7 +75,7 @@ export function RamadanCard({
 		<div className="bg-white rounded-3xl shadow-md border border-gray-100 hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full group">
 			{/* Image Container */}
 			<div className="relative h-60 w-full overflow-hidden">
-				<a href={`/trip-detail/${id}`}>
+				<a href={experiencePath(id)}>
 					<Image
 						src={image}
 						alt={name}
@@ -109,7 +114,7 @@ export function RamadanCard({
 			{/* Content */}
 			<div className="p-6 flex flex-col flex-grow">
 				{/* Title */}
-				<a href={`/trip-detail/${id}`}>
+				<a href={experiencePath(id)}>
 					<h3
 						className="text-xl text-gray-900 mb-3 font-bold line-clamp-1"
 						style={{ fontFamily: '"Readex Pro", sans-serif' }}
@@ -120,13 +125,13 @@ export function RamadanCard({
 
 				{/* Description */}
 				<p className="text-gray-500 text-sm mb-4 line-clamp-2 leading-relaxed">
-					{short_description}
+					{cardDescription({ id, short_description }, __loc)}
 				</p>
 
 				{/* Price */}
 				<div className="mt-auto mb-6 flex items-center gap-2 text-[#867957]">
 					<span className="text-sm text-gray-500">
-						{isAr ? "ابتداءً من" : "Starting from"}
+						{mzPick(__loc, { ar: "ابتداءً من", en: "Starting from", fr: "À partir de", tr: "Başlangıç", ur: "شروع از", ms: "Bermula dari", ru: "От" })}
 					</span>
 					<div className="text-xl font-bold flex items-center gap-1">
 						{displayPrice?.toFixed(2)} {currencySymbol}
@@ -141,7 +146,7 @@ export function RamadanCard({
 							className="flex-1 bg-[#004B40] text-white py-3 rounded-xl text-sm font-medium opacity-70 cursor-not-allowed"
 							style={{ fontFamily: '"Readex Pro", sans-serif' }}
 						>
-							{isAr ? "قريباً ..." : "Soon ..."}
+							{mzPick(__loc, { ar: "قريباً ...", en: "Soon ...", fr: "Bientôt…", tr: "Yakında...", ur: "جلد آ رہا ہے...", ms: "Akan datang...", ru: "Скоро…" })}
 						</button>
 					) : (
 						<a
@@ -149,15 +154,15 @@ export function RamadanCard({
 							className="flex-1 bg-[#004B40] text-white py-3 rounded-xl text-sm font-medium hover:bg-[#003830] transition-colors flex items-center justify-center"
 							style={{ fontFamily: '"Readex Pro", sans-serif' }}
 						>
-							{isAr ? "احجز الآن" : "Book Now"}
+							{mzPick(__loc, { ar: "احجز الآن", en: "Book Now", fr: "Réserver", tr: "Hemen rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah Sekarang", ru: "Забронировать" })}
 						</a>
 					)}
 					<a
-						href={`/trip-detail/${id}`}
+						href={experiencePath(id)}
 						className="flex-1 bg-gray-50 text-gray-700 py-3 rounded-xl text-sm font-medium hover:bg-gray-100 transition-colors border border-gray-200 flex items-center justify-center"
 						style={{ fontFamily: '"Readex Pro", sans-serif' }}
 					>
-						{isAr ? "التفاصيل" : "Details"}
+						{mzPick(__loc, { ar: "التفاصيل", en: "Details", fr: "Détails", tr: "Ayrıntılar", ur: "تفصیلات", ms: "Butiran", ru: "Подробнее" })}
 					</a>
 				</div>
 			</div>

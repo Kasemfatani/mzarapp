@@ -1,13 +1,16 @@
+import { pick as mzPick } from "@/i18n/locales";
+import { getServerLocale } from "@/lib/localeServer";
 import { Shield, Eye, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 
 export function Hero({ isAr }) {
+	const __loc = getServerLocale();
 	const trustBadges = [
-		{ icon: Eye, text: isAr ? "سياسة شفافة" : "Transparent Policy" },
-		{ icon: Shield, text: isAr ? "بدون رسوم مخفية" : "No Hidden Fees" },
+		{ icon: Eye, text: mzPick(__loc, { ar: "سياسة شفافة", en: "Transparent Policy", fr: "Une politique transparente", tr: "Şeffaf politika", ur: "شفاف پالیسی", ms: "Polisi Telus", ru: "Прозрачные правила" }) },
+		{ icon: Shield, text: mzPick(__loc, { ar: "بدون رسوم مخفية", en: "No Hidden Fees", fr: "Aucuns frais cachés", tr: "Gizli ücret yok", ur: "کوئی پوشیدہ فیس نہیں", ms: "Tiada Yuran Tersembunyi", ru: "Без скрытых платежей" }) },
 		{
 			icon: CheckCircle2,
-			text: isAr ? "استرجاع منظم وفق الشروط" : "Organized Refund Process",
+			text: mzPick(__loc, { ar: "استرجاع منظم وفق الشروط", en: "Organized Refund Process", fr: "Un remboursement organisé", tr: "Düzenli iade süreci", ur: "منظم واپسی کا عمل", ms: "Proses Bayaran Balik Teratur", ru: "Понятная процедура возврата" }),
 		},
 	];
 
@@ -35,12 +38,10 @@ export function Hero({ isAr }) {
 				{/* Title */}
 				<div className="mb-8 text-center">
 					<h1 className="mb-6 text-5xl text-white md:text-6xl lg:text-7xl">
-						{isAr ? "سياسة الحجز والإلغاء " : "Booking & Cancellation Policy"}
+						{mzPick(__loc, { ar: "سياسة الحجز والإلغاء ", en: "Booking & Cancellation Policy", fr: "Politique de réservation et d'annulation", tr: "Rezervasyon ve iptal politikası", ur: "بُکنگ اور منسوخی کی پالیسی", ms: "Polisi Tempahan & Pembatalan", ru: "Правила бронирования и отмены" })}
 					</h1>
 					<p className="mx-auto max-w-3xl text-2xl leading-relaxed text-white/95 md:text-3xl">
-						{isAr
-							? "حجزك معنا آمن ــ إجراءات واضحة لضمان تجربة مريحة "
-							: "Your booking is secure – clear procedures to ensure a smooth experience."}
+						{mzPick(__loc, { ar: "حجزك معنا آمن ــ إجراءات واضحة لضمان تجربة مريحة ", en: "Your booking is secure – clear procedures to ensure a smooth experience.", fr: "Votre réservation est sécurisée – des procédures claires pour une expérience sereine.", tr: "Rezervasyonunuz güvende – sorunsuz bir deneyim için açık prosedürler.", ur: "آپ کی بُکنگ محفوظ ہے – آسان تجربے کے لیے واضح طریقۂ کار۔", ms: "Tempahan anda selamat – prosedur yang jelas untuk pengalaman yang lancar.", ru: "Ваше бронирование под защитой — понятные правила для спокойной поездки." })}
 					</p>
 				</div>
 

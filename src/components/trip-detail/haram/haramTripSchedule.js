@@ -1,3 +1,4 @@
+import { intlFor as mzIntl } from "@/i18n/locales";
 export const HARAM_TIME_ID = 141;
 export const HARAM_TIME_ZONE = "Asia/Riyadh";
 
@@ -78,7 +79,7 @@ export function getHaramSchedule(bookingData, now = new Date()) {
 export function formatHaramDate(date, lang = "en") {
 	if (!date) return "";
 	const value = new Date(`${date}T12:00:00.000Z`);
-	return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : "en-GB", {
+	return new Intl.DateTimeFormat(mzIntl(lang, "ar-SA", "en-GB"), {
 		calendar: "gregory",
 		timeZone: "UTC",
 		weekday: "long",
@@ -103,7 +104,7 @@ export function formatHaramTime(timeValue, lang = "en", { longPeriod = false } =
 		if (isAr) options.dayPeriod = "long";
 	}
 	return new Intl.DateTimeFormat(
-		longPeriod && !isAr ? "en-US" : isAr ? "ar-SA" : "en-GB",
+		longPeriod && !isAr ? "en-US" : mzIntl(lang, "ar-SA", "en-GB"),
 		options,
 	).format(value);
 }

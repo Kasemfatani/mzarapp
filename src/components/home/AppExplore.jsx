@@ -32,7 +32,7 @@ export default function AppExplore() {
                             {language === 'en' ? "Download Mzar App Now and Discover Makkah and Madinah Like Never Before" : 'حمّل تطبيق مزار الآن واكتشف مكة والمدينة كما لم ترهما من قبل'}
                         </p>
                         <p className='font-bold text-start text-[#141414] text-[40px] md:text-[32px] sm:text-[26px] xs:text-[22px] leading-[1.4] md:leading-[1.3] sm:leading-[1.25]'>
-                            {language === 'en' ? "Enjoy unique on-site journeys, interactive educational content, and a digital audio guide in 6 languages" : 'استمتع برحلات ميدانية فريدة، محتوى معرفي تفاعلي، ومرشد صوتي رقمي بـ 6 لغات'}
+                            {language === 'en' ? "Enjoy unique on-site journeys, interactive educational content, and a digital audio guide in 8 languages" : 'استمتع برحلات ميدانية فريدة، محتوى معرفي تفاعلي، ومرشد صوتي رقمي بـ8 لغات'}
                         </p>
                         <p className="font-medium text-[#5A5A5A]">
                             {language === 'en' ? 'Customize your trip to match your schedule' : 'يمكنك تخصيص رحلتك بما يناسب وقتك'}

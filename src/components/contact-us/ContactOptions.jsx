@@ -1,10 +1,13 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
 import { Headphones, MessageCircle, Phone } from 'lucide-react';
 
 
 
 export function ContactOptions( { isAr }) {
+	const __loc = useMzLocale();
 
   const contactOptions = [
   // {
@@ -17,18 +20,18 @@ export function ContactOptions( { isAr }) {
   // },
   {
     icon: MessageCircle,
-    title: isAr ? 'واتساب' : 'WhatsApp',
-    description: isAr ? 'احصل على رد سريع على استفسارك عبر واتساب.' : 'Get quick responses to your inquiries via WhatsApp.',
-    buttonText: isAr ? 'راسلنا على واتساب' : 'Message Us on WhatsApp',
+    title: mzPick(__loc, { ar: 'واتساب', en: 'WhatsApp' }),
+    description: mzPick(__loc, { ar: 'احصل على رد سريع على استفسارك عبر واتساب.', en: 'Get quick responses to your inquiries via WhatsApp.', fr: "Obtenez des réponses rapides à vos questions via WhatsApp.", tr: "Sorularınıza WhatsApp üzerinden hızlı yanıt alın.", ur: "واٹس ایپ کے ذریعے اپنے سوالات کے فوری جوابات حاصل کریں۔", ms: "Dapatkan jawapan pantas untuk pertanyaan anda melalui WhatsApp.", ru: "Быстрые ответы на вопросы в WhatsApp." }),
+    buttonText: mzPick(__loc, { ar: 'راسلنا على واتساب', en: 'Message Us on WhatsApp', fr: "Écrivez-nous sur WhatsApp", tr: "WhatsApp'tan bize yazın", ur: "واٹس ایپ پر پیغام بھیجیں", ms: "Hantar Mesej di WhatsApp", ru: "Написать в WhatsApp" }),
     color: 'gold',
     action: () => window.open('https://wa.me/+966580121025', '_blank'),
   },
   {
     icon: Phone,
-    title: isAr ? 'اتصال هاتفي' : 'Phone Call',
+    title: mzPick(__loc, { ar: 'اتصال هاتفي', en: 'Phone Call', fr: "Appel téléphonique", tr: "Telefonla arama", ur: "فون کال", ms: "Panggilan Telefon", ru: "Звонок" }),
     description: '+966580121025 ',
-    caption: isAr ? 'يومياً من 9:00 صباحاً حتى 11:00 مساءً. ' : 'Daily from 9:00 AM to 11:00 PM ',
-    buttonText: isAr ? 'اتصل الآن' : 'Call Now',
+    caption: mzPick(__loc, { ar: 'يومياً من 9:00 صباحاً حتى 11:00 مساءً. ', en: 'Daily from 9:00 AM to 11:00 PM ', fr: "Tous les jours de 9 h à 23 h ", tr: "Her gün 09:00 - 23:00 ", ur: "روزانہ صبح 9 بجے سے رات 11 بجے تک ", ms: "Setiap hari dari 9:00 pagi hingga 11:00 malam ", ru: "Ежедневно с 9:00 до 23:00 " }),
+    buttonText: mzPick(__loc, { ar: 'اتصل الآن', en: 'Call Now', fr: "Appeler", tr: "Hemen ara", ur: "ابھی کال کریں", ms: "Hubungi Sekarang", ru: "Позвонить" }),
     color: 'green',
     action: () => window.location.href = 'tel:+966580121025',
   },

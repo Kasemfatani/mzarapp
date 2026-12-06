@@ -1,6 +1,11 @@
 "use client";
 
-import { Menu, X, Globe, ChevronRight, ChevronLeft, ChevronDown } from "lucide-react";
+import { pick as mzPick, isRtl as mzIsRtl, dirOf as mzDir } from "@/i18n/locales";
+import { useMzLocale } from "@/i18n/LocaleContext";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { Menu, X, Globe, ChevronRight, ChevronLeft, ChevronDown, Search } from "lucide-react";
+import SiteSearch from "@/components/site/SiteSearch";
+import { experiencePath } from "@/lib/experiences";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +14,7 @@ import { useCurrentLocale } from "@/lib/useLocale";
 import { trackWhatsAppContactSelected } from "@/lib/analytics";
 
 export default function Header() {
+	const __loc = useMzLocale();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const router = useRouter();
 	const {
@@ -20,26 +26,20 @@ export default function Header() {
 	} = useCurrentLocale();
 
 	const [isWhatsModalOpen, setIsWhatsModalOpen] = useState(false);
+	const [searchOpen, setSearchOpen] = useState(false);
 	const [servicesOpen, setServicesOpen] = useState(false);
 	const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
+	// One menu for everything bookable ("الخدمات" and "التجارب" merged), Makkah first.
 	const serviceItems = [
-		{
-			label: isAr ? "باقات العمرة" : "Umrah Packages",
-			href: l("/umrah-packages"),
-		},
-		{
-			label: isAr ? "جولات الحرمين الشريفين" : "Two Holy Mosques Tours",
-			href: l("/holy-sanctuaries-tours"),
-		},
-		{
-			label: isAr ? "مسارات تاريخية وإثرائية" : "Historical & Enriching Trails",
-			href: l("/all-trips?type=1"),
-		},
-		{
-			label: isAr ? "خدمات النقل" : "Transportation Services",
-			href: l("/transportation"),
-		},
+		{ label: mzPick(__loc, { ar: "جميع التجارب", en: "All experiences", fr: "Toutes les expériences", tr: "Tüm deneyimler", ur: "تمام تجربات", ms: "Semua pengalaman", ru: "Все программы" }), href: l("/all-trips") },
+		{ label: mzPick(__loc, { ar: "جولات مكة المكرمة", en: "Makkah tours", fr: "Visites à La Mecque", tr: "Mekke turları", ur: "مکہ مکرمہ کے دورے", ms: "Lawatan Makkah", ru: "Экскурсии по Мекке" }), href: l("/all-trips/makkah") },
+		{ label: mzPick(__loc, { ar: "جولات المدينة المنورة", en: "Madinah tours", fr: "Visites à Médine", tr: "Medine turları", ur: "مدینہ منورہ کے دورے", ms: "Lawatan Madinah", ru: "Экскурсии по Медине" }), href: l("/all-trips/madinah") },
+		{ label: mzPick(__loc, { ar: "جولات الحرمين الشريفين", en: "Two Holy Mosques tours", fr: "Visites des deux Saintes Mosquées", tr: "İki Harem turları", ur: "حرمین شریفین کے دورے", ms: "Lawatan Dua Tanah Suci", ru: "Экскурсии по двум Священным мечетям" }), href: l("/holy-sanctuaries-tours") },
+		{ label: mzPick(__loc, { ar: "جولة معالم مكة بالحافلة", en: "Makkah sightseeing Bus tour", fr: "Circuit en bus touristique de La Mecque", tr: "Mekke şehir turu otobüsü", ur: "مکہ سیاحتی بس ٹور", ms: "Lawatan bas bersiar-siar Makkah", ru: "Обзорный автобусный тур по Мекке" }), href: experiencePath(96, lang) },
+		{ label: mzPick(__loc, { ar: "مسارات تاريخية وإثرائية", en: "Historical & enriching trails", fr: "Parcours historiques et enrichissants", tr: "Tarihî ve zenginleştirici rotalar", ur: "تاریخی اور معلوماتی راستے", ms: "Laluan sejarah & pengayaan", ru: "Исторические и познавательные маршруты" }), href: l("/all-trips?type=1") },
+		{ label: mzPick(__loc, { ar: "باقات العمرة", en: "Umrah packages", fr: "Forfaits Omra", tr: "Umre paketleri", ur: "عمرہ پیکجز", ms: "Pakej Umrah", ru: "Пакеты умры" }), href: l("/umrah-packages") },
+		{ label: mzPick(__loc, { ar: "النقل والاستقبال", en: "Transfers & transportation", fr: "Transferts et transport", tr: "Transfer ve ulaşım", ur: "ٹرانسفر اور ٹرانسپورٹ", ms: "Pemindahan & pengangkutan", ru: "Трансферы и транспорт" }), href: l("/transportation") },
 	];
 
 	// Lock body scroll when modal is open
@@ -99,17 +99,6 @@ export default function Header() {
 		showTopBar = false;
 	}
 
-	// Switch language by navigating to the same bare path under the other locale
-	const switchLang = () => {
-		if (bare.startsWith("/blog/")) {
-		return ;
-	}
-		const nextLang = isAr ? "en" : "ar";
-		const nextPath = getSwitchPath(nextLang);
-		// router.push(nextPath);
-		window.location.href = nextPath;
-	};
-
 	const openWhatsAppModal = (e) => {
 		e.preventDefault();
 		setIsWhatsModalOpen(true);
@@ -117,112 +106,52 @@ export default function Header() {
 
 	return (
 		<header className="md:sticky md:top-0 md:z-50 w-full">
-			{/* Top Bar */}
+			{/* Top Bar: one slim row. Contact (sales and customer service), licence, social, language. */}
 			{showTopBar && (
-				<div
-					className="bg-[#3C6652] text-white py-2"
-					dir={isAr ? "rtl" : "ltr"}
-				>
-					<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="flex flex-col md:flex-row items-center justify-between text-sm">
-							<div className="flex items-center justify-center gap-2 flex-wrap mb-2 md:mb-0">
-								<a
-									href="mailto:contact@mzarapp.com"
-									className="flex items-center gap-1 hover:underline"
-								>
-									<i className="fa-solid fa-envelope"></i>
-									contact@mzarapp.com
-								</a>
-								<a
-									href="tel:920005785"
-									className="flex items-center gap-1 hover:underline"
-								>
-									<i className="fa-solid fa-phone"></i>
-									920005785
-								</a>
-								<a
-									href="https://wa.me/+966580121025"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="flex items-center gap-1 hover:underline"
-									onClick={openWhatsAppModal}
-								>
-									<i className="fa-brands fa-whatsapp"></i>
-									+966580121025
-								</a>
-								{/* second number */}
-								<a
-									href="https://wa.me/+966549177484"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="flex items-center gap-1 hover:underline"
-									onClick={openWhatsAppModal}
-								>
-									<i className="fa-brands fa-whatsapp"></i>
-									+966549177484
-								</a>
-							</div>
-							<div className="flex flex-col md:flex-row items-center gap-3 md:gap-6">
-								<div className="flex items-center gap-4">
-									<a
-										href="https://www.youtube.com/@mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-youtube text-white"></i>
+				<div className="mz-topbar" dir={mzDir(__loc)}>
+					<div className="mz-topbar__in">
+						<div className="mz-topbar__contact">
+							<span className="mz-topbar__label">{mzPick(__loc, { ar: "المبيعات وخدمة العملاء", en: "Sales & customer service", fr: "Ventes et service client", tr: "Satış ve müşteri hizmetleri", ur: "سیلز اور کسٹمر سروس", ms: "Jualan & khidmat pelanggan", ru: "Продажи и обслуживание клиентов" })}</span>
+							<a href="tel:920005785" className="mz-topbar__item" aria-label={mzPick(__loc, { ar: "اتصل بالرقم الموحد 920005785", en: "Call 920005785", fr: "Appeler le 920005785", tr: "920005785'i arayın", ur: "920005785 پر کال کریں", ms: "Hubungi 920005785", ru: "Позвонить 920005785" })}>
+								<i className="fa-solid fa-phone" aria-hidden="true"></i>
+								<bdi dir="ltr">920005785</bdi>
+							</a>
+							<a
+								href="https://wa.me/966580121025"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="mz-topbar__item"
+								onClick={openWhatsAppModal}
+								aria-label={mzPick(__loc, { ar: "تواصل عبر واتساب", en: "Chat on WhatsApp", fr: "Discuter sur WhatsApp", tr: "WhatsApp'tan yazın", ur: "واٹس ایپ پر بات کریں", ms: "Sembang di WhatsApp", ru: "Написать в WhatsApp" })}
+							>
+								<i className="fa-brands fa-whatsapp" aria-hidden="true"></i>
+								<span>{mzPick(__loc, { ar: "واتساب", en: "WhatsApp" })}</span>
+							</a>
+							<a href="mailto:contact@mzarapp.com" className="mz-topbar__item mz-topbar__wide">
+								<i className="fa-solid fa-envelope" aria-hidden="true"></i>
+								<span>contact@mzarapp.com</span>
+							</a>
+						</div>
+						<div className="mz-topbar__end">
+							<span className="mz-topbar__license mz-topbar__wide">
+								<i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+								{mzPick(__loc, { ar: "مرخّصة من وزارة السياحة", en: "Licensed by the Ministry of Tourism", fr: "Agréé par le ministère du Tourisme", tr: "Turizm Bakanlığı lisanslı", ur: "وزارتِ سیاحت سے لائسنس یافتہ", ms: "Dilesenkan oleh Kementerian Pelancongan", ru: "Лицензия Министерства туризма" })}
+							</span>
+							<nav className="mz-topbar__social mz-topbar__wide" aria-label={mzPick(__loc, { ar: "حسابات مزار", en: "Mzar social accounts", fr: "Comptes sociaux de Mzar", tr: "Mzar sosyal medya hesapları", ur: "مزار کے سوشل میڈیا اکاؤنٹس", ms: "Akaun media sosial Mzar", ru: "Соцсети Mzar" })}>
+								{[
+									["https://www.youtube.com/@mzarapp", "fa-youtube", "YouTube"],
+									["https://www.instagram.com/mzarapp/", "fa-instagram", "Instagram"],
+									["https://x.com/mzarapp", "fa-x-twitter", "X"],
+									["https://www.tiktok.com/@mzarapp", "fa-tiktok", "TikTok"],
+									["https://www.linkedin.com/company/mzarapp", "fa-linkedin", "LinkedIn"],
+									["https://www.facebook.com/mzarapp", "fa-facebook", "Facebook"],
+								].map(([href, icon, label]) => (
+									<a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+										<i className={`fa-brands ${icon}`} aria-hidden="true"></i>
 									</a>
-									<a
-										href="https://www.instagram.com/mzarapp/"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-instagram text-white"></i>
-									</a>
-									<a
-										href="https://www.facebook.com/mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-facebook text-white"></i>
-									</a>
-									<a
-										href="https://www.linkedin.com/company/mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-linkedin text-white"></i>
-									</a>
-									<a
-										href="https://www.tiktok.com/@mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-tiktok text-white"></i>
-									</a>
-									<a
-										href="https://x.com/mzarapp"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<i className="fa-brands fa-x-twitter text-white"></i>
-									</a>
-								</div>
-								<div className="flex items-start gap-2">
-									<button
-										className="flex items-center gap-2 px-3 py-1 bg-transparent hover:text-[#E7D3AF] transition-colors rounded"
-										onClick={switchLang}
-										aria-label={
-											isAr ? "Switch to English" : "التبديل إلى العربية"
-										}
-										aria-pressed={isAr}
-									>
-										<Globe size={18} />
-										<span className="font-medium text-base">
-											{isAr ? "العربية" : "EN"}
-										</span>
-									</button>
-								</div>
-							</div>
+								))}
+							</nav>
+<LanguageSwitcher variant="topbar" locale={lang} barePath={bare} getSwitchPath={getSwitchPath} />
 						</div>
 					</div>
 				</div>
@@ -234,7 +163,7 @@ export default function Header() {
 					onClick={() => setIsWhatsModalOpen(true)}
 					className="fixed-what border-none bg-transparent p-0 outline-none focus:outline-none cursor-pointer"
 					aria-label="WhatsApp Channels"
-					dir={isAr ? "ltr" : "rtl"}
+					dir={mzDir(__loc)}
 				>
 					<i className="fa-brands fa-whatsapp"></i>
 				</button>
@@ -267,16 +196,16 @@ export default function Header() {
 					<div 
 						className="bg-white rounded-3xl max-w-sm sm:max-w-md w-full overflow-hidden shadow-2xl transform transition-all duration-300 scale-100 border border-gray-150 whats-scaleUp"
 						onClick={(e) => e.stopPropagation()}
-						dir={isAr ? "rtl" : "ltr"}
+						dir={mzDir(__loc)}
 					>
 						{/* Modal Header */}
 						<div className="flex items-center justify-between border-b pb-4 px-6 pt-6 bg-gray-50/50">
 							<div className="flex flex-col text-start">
 								<h3 className="text-lg font-extrabold text-[#3C6652]">
-									{isAr ? "تواصل معنا عبر واتساب" : "Contact us on WhatsApp"}
+									{mzPick(__loc, { ar: "تواصل معنا عبر واتساب", en: "Contact us on WhatsApp", fr: "Contactez-nous sur WhatsApp", tr: "WhatsApp'tan bize ulaşın", ur: "واٹس ایپ پر ہم سے رابطہ کریں", ms: "Hubungi kami di WhatsApp", ru: "Напишите нам в WhatsApp" })}
 								</h3>
 								<p className="text-xs text-gray-500 mt-1">
-									{isAr ? "اختر أحد أرقامنا المتاحة لبدء المحادثة" : "Select one of our active lines to start chatting"}
+									{mzPick(__loc, { ar: "كلا الرقمين للمبيعات وخدمة العملاء، اختر أيهما لبدء المحادثة", en: "Both numbers handle sales and customer service. Pick either to start chatting", fr: "Les deux numéros gèrent les ventes et le service client. Choisissez l'un ou l'autre pour discuter", tr: "Her iki numara da satış ve müşteri hizmetleri içindir. Sohbete başlamak için birini seçin", ur: "دونوں نمبر سیلز اور کسٹمر سروس کے لیے ہیں۔ بات شروع کرنے کے لیے کوئی بھی منتخب کریں", ms: "Kedua-dua nombor mengendalikan jualan dan khidmat pelanggan. Pilih mana-mana untuk mula bersembang", ru: "Оба номера — для продаж и обслуживания клиентов. Выберите любой, чтобы начать чат" })}
 								</p>
 							</div>
 							<button 
@@ -313,7 +242,7 @@ export default function Header() {
 									</div>
 									<div className="text-start">
 										<span className="block text-sm font-bold text-gray-800">
-											{isAr ? "الدعم والمبيعات 1" : "Support & Sales 1"}
+											{mzPick(__loc, { ar: "المبيعات وخدمة العملاء", en: "Sales & customer service", fr: "Ventes et service client", tr: "Satış ve müşteri hizmetleri", ur: "سیلز اور کسٹمر سروس", ms: "Jualan & khidmat pelanggan", ru: "Продажи и обслуживание клиентов" })}
 										</span>
 										<span className="block text-xs text-gray-500 mt-1 font-mono tracking-wider" dir="ltr">
 											+966 58 012 1025
@@ -352,7 +281,7 @@ export default function Header() {
 									</div>
 									<div className="text-start">
 										<span className="block text-sm font-bold text-gray-800">
-											{isAr ? "الدعم والمبيعات 2" : "Support & Sales 2"}
+											{mzPick(__loc, { ar: "المبيعات وخدمة العملاء", en: "Sales & customer service", fr: "Ventes et service client", tr: "Satış ve müşteri hizmetleri", ur: "سیلز اور کسٹمر سروس", ms: "Jualan & khidmat pelanggan", ru: "Продажи и обслуживание клиентов" })}
 										</span>
 										<span className="block text-xs text-gray-500 mt-1 font-mono tracking-wider" dir="ltr">
 											+966 54 917 7484
@@ -375,7 +304,7 @@ export default function Header() {
 			{/* Main Header */}
 			<div
 				className="bg-white shadow-md"
-				dir={isAr ? "rtl" : "ltr"}
+				dir={mzDir(__loc)}
 			>
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div
@@ -404,7 +333,7 @@ export default function Header() {
 									href={l("/")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
-									{isAr ? "الرئيسية" : "Home"}
+									{mzPick(__loc, { ar: "الرئيسية", en: "Home", fr: "Accueil", tr: "Ana sayfa", ur: "ہوم", ms: "Utama", ru: "Главная" })}
 								</a>
 
 								{/* Services Dropdown (الخدمات) */}
@@ -418,7 +347,7 @@ export default function Header() {
 										onClick={() => setServicesOpen(!servicesOpen)}
 										className="flex items-center gap-1.5 text-[#3C6652] hover:text-[#867957] transition-colors focus:outline-none"
 									>
-										<span>{isAr ? "الخدمات" : "Services"}</span>
+										<span>{mzPick(__loc, { ar: "التجارب", en: "Experiences", fr: "Expériences", tr: "Deneyimler", ur: "تجربات", ms: "Pengalaman", ru: "Программы" })}</span>
 										<ChevronDown
 											size={16}
 											className={`transition-transform duration-200 ${
@@ -430,7 +359,7 @@ export default function Header() {
 									{/* Dropdown Menu */}
 									<div
 										className={`absolute top-full ${
-											isAr ? "right-0" : "left-0"
+											mzIsRtl(__loc) ? "right-0" : "left-0"
 										} pt-2 w-64 transition-all duration-200 z-50 ${
 											servicesOpen
 												? "opacity-100 visible translate-y-0"
@@ -464,28 +393,28 @@ export default function Header() {
 								</div>
 
 								<a
-									href={l("/all-trips")}
-									className="text-[#3C6652] hover:text-[#867957] transition-colors"
-								>
-									{isAr ? "التجارب" : "Experiences"}
-								</a>
-								<a
 									href={l("/about-us")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
-									{isAr ? " من نحن" : "About Us"}
+									{mzPick(__loc, { ar: "عن مزار", en: "About Mzar", fr: "À propos de Mzar", tr: "Mzar hakkında", ur: "مزار کے بارے میں", ms: "Tentang Mzar", ru: "О Mzar" })}
+								</a>
+								<a
+									href={l("/places")}
+									className="text-[#3C6652] hover:text-[#867957] transition-colors"
+								>
+									{mzPick(__loc, { ar: "المعالم", en: "Landmarks", fr: "Lieux", tr: "Mekânlar", ur: "مقامات", ms: "Mercu tanda", ru: "Достопримечательности" })}
 								</a>
 								<a
 									href={l("/blogs")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
-									{isAr ? "المقالات" : "Blogs"}
+									{mzPick(__loc, { ar: "المقالات", en: "Articles", fr: "Articles", tr: "Makaleler", ur: "مضامین", ms: "Artikel", ru: "Статьи" })}
 								</a>
 								<a
 									href={l("/contact-us")}
 									className="text-[#3C6652] hover:text-[#867957] transition-colors"
 								>
-									{isAr ? "تواصل معنا" : "Contact Us"}
+									{mzPick(__loc, { ar: "تواصل معنا", en: "Contact Us", fr: "Nous contacter", tr: "Bize ulaşın", ur: "ہم سے رابطہ کریں", ms: "Hubungi Kami", ru: "Связаться с нами" })}
 								</a>
 							</nav>
 						)}
@@ -493,29 +422,40 @@ export default function Header() {
 						{/* Desktop CTA */}
 						{showMenue && (
 							<div className="hidden lg:flex items-center gap-4">
+								<button
+									type="button"
+									onClick={() => setSearchOpen((v) => !v)}
+									aria-expanded={searchOpen}
+									aria-controls="site-search-panel"
+									aria-label={mzPick(__loc, { ar: "البحث في الموقع", en: "Search the site", fr: "Rechercher sur le site", tr: "Sitede ara", ur: "سائٹ میں تلاش کریں", ms: "Cari di laman", ru: "Поиск по сайту" })}
+									className="text-[#3C6652] hover:text-[#867957] transition-colors p-2 rounded-full"
+								>
+									<Search size={20} />
+								</button>
 								<a
 									href={l("/all-trips")}
 									className="bg-[#3C6652] text-white px-8 py-3 rounded-lg hover:bg-[#1E3A5F] transition-all shadow-md hover:shadow-lg"
 									style={{ fontWeight: 500 }}
 								>
-									{isAr ? "احجز الآن" : "Book Now"}
+									{mzPick(__loc, { ar: "احجز الآن", en: "Book Now", fr: "Réserver", tr: "Hemen rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah Sekarang", ru: "Забронировать" })}
 								</a>
-								{!showTopBar && (
-									<button
-										className="flex items-center gap-2 px-3 py-1 bg-transparent hover:text-[#E7D3AF] transition-colors rounded"
-										onClick={switchLang}
-										aria-pressed={isAr}
-									>
-										<Globe size={18} />
-										<span className="font-medium text-base">
-											{isAr ? "العربية" : "EN"}
-										</span>
-									</button>
-								)}
+								{!showTopBar && <LanguageSwitcher variant="menu" locale={lang} barePath={bare} getSwitchPath={getSwitchPath} />}
 							</div>
 						)}
 
-						{/* Mobile menu button */}
+						{/* Mobile search + menu buttons */}
+						{showMenue && (
+							<button
+								type="button"
+								className="lg:hidden text-[#3C6652] ms-auto me-3"
+								onClick={() => setSearchOpen((v) => !v)}
+								aria-expanded={searchOpen}
+								aria-controls="site-search-panel"
+								aria-label={mzPick(__loc, { ar: "البحث في الموقع", en: "Search the site", fr: "Rechercher sur le site", tr: "Sitede ara", ur: "سائٹ میں تلاش کریں", ms: "Cari di laman", ru: "Поиск по сайту" })}
+							>
+								<Search size={24} />
+							</button>
+						)}
 						{showMenue && (
 							<button
 								className="lg:hidden text-[#3C6652]"
@@ -526,6 +466,12 @@ export default function Header() {
 						)}
 					</div>
 
+					{searchOpen && (
+						<div id="site-search-panel" className="py-4 border-t">
+							<SiteSearch lang={lang} variant="panel" autoFocus />
+						</div>
+					)}
+
 					{/* Mobile Navigation */}
 					{mobileMenuOpen && (
 						<div className="lg:hidden py-4 border-t text-center">
@@ -534,7 +480,7 @@ export default function Header() {
 									href={l("/")}
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
-									{isAr ? "الرئيسية" : "Home"}
+									{mzPick(__loc, { ar: "الرئيسية", en: "Home", fr: "Accueil", tr: "Ana sayfa", ur: "ہوم", ms: "Utama", ru: "Главная" })}
 								</a>
 
 								{/* Mobile Services Accordion */}
@@ -544,7 +490,7 @@ export default function Header() {
 										onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
 										className="flex items-center justify-center gap-1.5 text-[#3C6652] hover:text-[#857856] transition-colors focus:outline-none"
 									>
-										<span>{isAr ? "الخدمات" : "Services"}</span>
+										<span>{mzPick(__loc, { ar: "التجارب", en: "Experiences", fr: "Expériences", tr: "Deneyimler", ur: "تجربات", ms: "Pengalaman", ru: "Программы" })}</span>
 										<ChevronDown
 											size={16}
 											className={`transition-transform duration-200 ${
@@ -573,48 +519,37 @@ export default function Header() {
 								</div>
 
 								<a
-									href={l("/all-trips")}
-									className="text-[#3C6652] hover:text-[#857856] transition-colors"
-								>
-									{isAr ? "التجارب" : "Experiences"}
-								</a>
-								<a
 									href={l("/about-us")}
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
-									{isAr ? " من نحن" : "About Us"}
+									{mzPick(__loc, { ar: "عن مزار", en: "About Mzar", fr: "À propos de Mzar", tr: "Mzar hakkında", ur: "مزار کے بارے میں", ms: "Tentang Mzar", ru: "О Mzar" })}
+								</a>
+								<a
+									href={l("/places")}
+									className="text-[#3C6652] hover:text-[#857856] transition-colors"
+								>
+									{mzPick(__loc, { ar: "المعالم", en: "Landmarks", fr: "Lieux", tr: "Mekânlar", ur: "مقامات", ms: "Mercu tanda", ru: "Достопримечательности" })}
 								</a>
 								<a
 									href={l("/blogs")}
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
-									{isAr ? "المقالات" : "Blogs"}
+									{mzPick(__loc, { ar: "المقالات", en: "Articles", fr: "Articles", tr: "Makaleler", ur: "مضامین", ms: "Artikel", ru: "Статьи" })}
 								</a>
 								<a
 									href={l("/contact-us")}
 									className="text-[#3C6652] hover:text-[#857856] transition-colors"
 								>
-									{isAr ? "تواصل معنا" : "Contact Us"}
+									{mzPick(__loc, { ar: "تواصل معنا", en: "Contact Us", fr: "Nous contacter", tr: "Bize ulaşın", ur: "ہم سے رابطہ کریں", ms: "Hubungi Kami", ru: "Связаться с нами" })}
 								</a>
 								<a
 									href={l("/all-trips")}
 									className="bg-[#3C6652] text-white px-6 py-3 rounded-lg hover:bg-[#1E3A5F] transition-colors"
 									style={{ fontWeight: 500 }}
 								>
-									{isAr ? "احجز الآن" : "Book Now"}
+									{mzPick(__loc, { ar: "احجز الآن", en: "Book Now", fr: "Réserver", tr: "Hemen rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah Sekarang", ru: "Забронировать" })}
 								</a>
-								{!showTopBar && (
-									<button
-										className="flex items-center justify-center gap-2 px-3 py-1 bg-transparent hover:text-[#E7D3AF] transition-colors rounded"
-										onClick={switchLang}
-										aria-pressed={isAr}
-									>
-										<Globe size={18} />
-										<span className="font-medium text-base">
-											{isAr ? "العربية" : "EN"}
-										</span>
-									</button>
-								)}
+								<LanguageSwitcher variant="menu" locale={lang} barePath={bare} getSwitchPath={getSwitchPath} />
 							</nav>
 						</div>
 					)}

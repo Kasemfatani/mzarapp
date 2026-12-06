@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick, isRtl as mzIsRtl } from "@/i18n/locales";
 import { Clock, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -31,7 +32,7 @@ export default function TimelineSection({ lang , data }) {
           >
             <Clock className="w-7 h-7 text-white" />
           </motion.div>
-          <h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]" >{isAr ? "جدول الرحلة" : "Trip Schedule"}</h2>
+          <h2 className="text-[26px] leading-[1.3] text-[#0f3d2e]" >{mzPick(lang, { ar: "جدول الرحلة", en: "Trip Schedule", fr: "Programme du voyage", tr: "Gezi programı", ur: "سفر کا شیڈول", ms: "Jadual Perjalanan", ru: "Программа поездки" })}</h2>
         </div>
 
         <div className="h-px bg-gradient-to-r from-[#c9a463] via-gray-200 to-transparent"></div>
@@ -40,7 +41,7 @@ export default function TimelineSection({ lang , data }) {
       {/* Timeline */}
       <div className="relative">
         {/* Vertical Line */}
-        <div className={`absolute ${isAr ? "right-8" : "left-8"} top-8 bottom-8 w-1 bg-gradient-to-b from-[#c9a463] via-[#0f3d2e] to-[#c9a463] rounded-full`}></div>
+        <div className={`absolute ${mzIsRtl(lang) ? "right-8" : "left-8"} top-8 bottom-8 w-1 bg-gradient-to-b from-[#c9a463] via-[#0f3d2e] to-[#c9a463] rounded-full`}></div>
 
         {/* Timeline Items */}
         <div className="space-y-6">

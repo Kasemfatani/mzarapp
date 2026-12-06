@@ -1,5 +1,6 @@
 "use client";
 
+import { pick as mzPick } from "@/i18n/locales";
 import { Star, MapPin, Users, Clock } from "lucide-react";
 
 const CURRENCY_SVG = (
@@ -51,7 +52,7 @@ export function TripSummaryCard({
         <div className="absolute top-6 left-2 bg-[rgba(255,255,255,0.95)] rounded-full shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] px-2 py-0 flex items-center gap-1 text-sm">
           <Star className="w-5 h-5 fill-[#FDC700] text-[#FDC700]" strokeWidth={1.67} />
           <p className="text-[#101828]">{rating}</p>
-          <p className="text-[#4a5565] text-sm">({reviewCount} {isAr ? "تقييم" : "reviews"})</p>
+          <p className="text-[#4a5565] text-sm">({reviewCount} {mzPick(lang, { ar: "تقييم", en: "reviews", fr: "avis", tr: "değerlendirme", ur: "جائزے", ms: "ulasan", ru: "отзывов" })})</p>
         </div>
       </div>
 
@@ -103,12 +104,12 @@ export function TripSummaryCard({
         {/* Features */}
         <div className="flex gap-5 justify-center items-center border-t border-[#f3f4f6] pt-2">
           <div className="flex items-center gap-2">
-            <p className="text-[#4a5565]">{isAr ? "تأكيد فوري" : "Instant Confirmation"}</p>
+            <p className="text-[#4a5565]">{mzPick(lang, { ar: "تأكيد فوري", en: "Instant Confirmation", fr: "Confirmation instantanée", tr: "Anında onay", ur: "فوری تصدیق", ms: "Pengesahan Segera", ru: "Мгновенное подтверждение" })}</p>
             <p className="text-[#00a63e]">✓</p>
           </div>
           <div className="w-px h-10 bg-[#d1d5dc]" />
           <div className="flex items-center gap-2">
-            <p className="text-[#4a5565]">{isAr ? "إلغاء مجاني" : "Free Cancellation"}</p>
+            <p className="text-[#4a5565]">{mzPick(lang, { ar: "إلغاء مجاني", en: "Free Cancellation", fr: "Annulation gratuite", tr: "Ücretsiz iptal", ur: "مفت منسوخی", ms: "Pembatalan Percuma", ru: "Бесплатная отмена" })}</p>
             <p className="text-[#00a63e]">✓</p>
           </div>
         </div>
