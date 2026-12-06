@@ -70,7 +70,7 @@ function Org({ org, lang, size }) {
 				<img
 					src={org.logo}
 					alt={name}
-					className={s.logo}
+					className={`${s.logo} ${org.ratio > 2 ? s.wide : ""}`}
 					style={{ aspectRatio: String(org.ratio) }}
 					loading="eager"
 					decoding="async"
