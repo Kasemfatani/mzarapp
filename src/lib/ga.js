@@ -54,7 +54,11 @@ export function forwardToGa4(obj) {
 	const { event, ecommerce, ...rest } = obj;
 	const params = { ...rest, send_to: GA4_ID };
 	if (ecommerce && typeof ecommerce === "object") Object.assign(params, ecommerce);
-	for (const k of Object.keys(params)) if (params[k] === undefined) delete params[k];
+	// Drop GTM's own bookkeeping keys and anything GA4 cannot take as a parameter.
+	for (const k of Object.keys(params)) {
+		const v = params[k];
+		if (v === undefined || k.startsWith("gtm") || (typeof v === "object" && v !== null && k !== "items")) delete params[k];
+	}
 	try {
 		window.gtag("event", event, params);
 	} catch {}
