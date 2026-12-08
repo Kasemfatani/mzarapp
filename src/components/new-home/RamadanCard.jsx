@@ -2,7 +2,7 @@
 
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
-import { cardDescription } from "@/lib/experiences";
+import { cardDescription, perPersonPrice } from "@/lib/experiences";
 import { experiencePath } from "@/lib/experiences";
 import { MapPin, Clock } from "lucide-react";
 import Image from "next/image";
@@ -35,6 +35,7 @@ export function RamadanCard({
 	city,
 	short_description,
 	start_price,
+	price_per_person,
 	duration,
 	isAr = false,
 	isSaudi = true,
@@ -48,10 +49,10 @@ export function RamadanCard({
 	let currencySymbol;
 
 	if (isSaudi) {
-		displayPrice = start_price;
+		displayPrice = perPersonPrice({ id, start_price, price_per_person });
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
-		displayPrice = start_price / SAR_RATE;
+		displayPrice = perPersonPrice({ id, start_price, price_per_person }) / SAR_RATE;
 		currencySymbol = mzPick(__loc, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---

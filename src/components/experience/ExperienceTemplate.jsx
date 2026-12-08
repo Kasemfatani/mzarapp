@@ -1,7 +1,7 @@
 import { pick as mzPick, dirOf as mzDir, intlFor as mzIntl } from "@/i18n/locales";
 import Image from "next/image";
 import { Clock, CalendarClock, Users, Languages, MapPin, Check, X, Star, ShieldCheck, MessageCircle, Building2 } from "lucide-react";
-import { experiencePath, realRating } from "@/lib/experiences";
+import { experiencePath, realRating, perPersonPrice, isVehicleRoute } from "@/lib/experiences";
 import { placePath } from "@/lib/places";
 import { getPlaces } from "@/components/places/data";
 import ExperienceReviews from "@/components/site/ExperienceReviews";
@@ -18,6 +18,7 @@ function bookingHref(data, lang) {
 	if (Number(data.id) === 88) return `${experiencePath(88, lang)}#booking`;
 	if (Number(data.id) === 87) return `${experiencePath(87, lang)}#booking`;
 	if (Number(data.id) === 122) return `${experiencePath(122, lang)}#booking`;
+	if (experiencePath(data.id) && isVehicleRoute(data.id)) return `${experiencePath(data.id, lang)}#booking`;
 	if (Number(data.type) === 3) return `/${lang}/book-tour/${data.id}`;
 	return `/${lang}/book-path/${data.id}`;
 }
@@ -52,8 +53,10 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 	const kind = KIND[Number(data.type)] || "private";
 	const name = seo?.name || data.name;
 	const rating = realRating(data.rating, data.rating_count);
-	const price = money(data.start_price, isSaudi, lang);
-	const oldPrice = Number(data.old_price) > Number(data.start_price) * 1.01 ? money(data.old_price, isSaudi, lang) : null;
+	// Vehicle routes show the per-person price for 4 people (349 → 88); the vehicle is still the unit sold.
+	const vehicleRoute = isVehicleRoute(data.id);
+	const price = money(perPersonPrice(data), isSaudi, lang);
+	const oldPrice = Number(data.old_price) > Number(data.start_price) * 1.01 ? money(perPersonPrice({ ...data, start_price: data.old_price }), isSaudi, lang) : null;
 	const currency = c.currency[isSaudi ? "SAR" : "USD"];
 	const href = booking ? "#booking" : bookingHref(data, lang);
 	const available = Number(data.is_available) === 1;
@@ -98,7 +101,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 					<strong>
 						{price} {currency}
 					</strong>
-					<span className={s.per}>{c.perPerson}</span>
+					<span className={s.per}>{c.perPerson}{vehicleRoute ? ` · ${mzPick(lang, { ar: "على أساس 4 أشخاص", en: "based on 4 people", fr: "sur la base de 4 personnes", tr: "4 kişi esas alınarak", ur: "4 افراد کی بنیاد پر", ms: "berdasarkan 4 orang", ru: "из расчёта на 4 человек" })}` : ""}</span>
 					{oldPrice ? (
 						<del className={s.old} aria-label={`${c.was} ${oldPrice} ${currency}`}>
 							{oldPrice} {currency}
@@ -418,7 +421,7 @@ export default async function ExperienceTemplate({ data, lang = "ar", isSaudi = 
 						<ul className={s.related}>
 							{related.slice(0, 3).map((r) => {
 								const rr = realRating(r.rating, r.rating_count);
-								const rp = money(r.start_price, isSaudi, lang);
+								const rp = money(perPersonPrice(r), isSaudi, lang);
 								return (
 									<li key={r.id}>
 										<a href={experiencePath(r.id, lang)} className={s.relCard} data-related="experience">
