@@ -43,7 +43,10 @@ const L = {
 	vatNote: { ar: "شامل ضريبة القيمة المضافة", en: "VAT included", fr: "TVA incluse", tr: "KDV dahil", ur: "VAT شامل", ms: "Termasuk VAT", ru: "С НДС" },
 	onlineSave: { ar: "وفّر 5٪", en: "Save 5%", fr: "−5 %", tr: "%5 tasarruf", ur: "5٪ بچت", ms: "Jimat 5%", ru: "−5%" },
 	payOnArrival: { ar: "يُدفع للسائق أو المرشد", en: "Pay the driver or guide", fr: "Payer au chauffeur ou au guide", tr: "Sürücüye veya rehbere ödeyin", ur: "ڈرائیور یا گائیڈ کو ادائیگی", ms: "Bayar kepada pemandu atau pemandu pelancong", ru: "Оплата водителю или гиду" },
-	pickup: { ar: "الاستقبال والعودة من مقر إقامتكم في المدينة.", en: "Pickup and return at your accommodation in the city.", fr: "Prise en charge et retour à votre hébergement en ville.", tr: "Şehirdeki konaklama yerinizden alınış ve dönüş.", ur: "شہر میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di bandar.", ru: "Трансфер от и до вашего жилья в городе." },
+	pickup: {
+		1: { ar: "الاستقبال والعودة من مقر إقامتكم في مكة المكرمة.", en: "Pickup and return at your accommodation in Makkah.", fr: "Prise en charge et retour à votre hébergement à La Mecque.", tr: "Mekke'deki konaklama yerinizden alınış ve dönüş.", ur: "مکہ مکرمہ میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di Makkah.", ru: "Трансфер от и до вашего жилья в Мекке." },
+		2: { ar: "الاستقبال والعودة من مقر إقامتكم في المدينة المنورة.", en: "Pickup and return at your accommodation in Madinah.", fr: "Prise en charge et retour à votre hébergement à Médine.", tr: "Medine'deki konaklama yerinizden alınış ve dönüş.", ur: "مدینہ منورہ میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di Madinah.", ru: "Трансфер от и до вашего жилья в Медине." },
+	},
 	makkahTime: { ar: "جميع المواعيد بتوقيت مكة المكرمة.", en: "All times are Makkah time.", fr: "Toutes les heures sont à l'heure de La Mecque.", tr: "Tüm saatler Mekke saatidir.", ur: "تمام اوقات مکہ کے وقت کے مطابق ہیں۔", ms: "Semua waktu mengikut waktu Makkah.", ru: "Время указано по Мекке." },
 };
 
@@ -307,14 +310,13 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 							</div>
 
 							<div className="bill" aria-live="polite">
-								<div><span>{p(L.vehicleLine)}{vehicle ? ` · ${vehicle.name}` : ""}</span><span>{money(pricing.base)}</span></div>
-								{pricing.addonsTotal > 0 && <div><span>{p(L.addonsLine)}</span><span>{money(pricing.addonsTotal)}</span></div>}
-								{pricing.promoOff > 0 && <div className="discount"><span>{p(L.promoOff)}</span><span>−{money(pricing.promoOff)}</span></div>}
-								{pricing.onlineOff > 0 && <div className="discount"><span>{p(L.onlineOff)}</span><span>−{money(pricing.onlineOff)}</span></div>}
-								<div><span>VAT</span><span>{money(pricing.vat)}</span></div>
+								<div><span>{p(L.vehicleLine)}{vehicle ? ` · ${vehicle.name}` : ""}</span><span>{money(withVat(pricing.base))}</span></div>
+								{pricing.addonsTotal > 0 && <div><span>{p(L.addonsLine)}</span><span>{money(withVat(pricing.addonsTotal))}</span></div>}
+								{pricing.promoOff > 0 && <div className="discount"><span>{p(L.promoOff)}</span><span>−{money(withVat(pricing.promoOff))}</span></div>}
+								{pricing.onlineOff > 0 && <div className="discount"><span>{p(L.onlineOff)}</span><span>−{money(withVat(pricing.onlineOff))}</span></div>}
 								<div className="total"><div>{t.total}<small>{p(L.vatNote)}</small></div><strong>{money(pricing.total)}</strong></div>
 							</div>
-							<p className="booking-detail">⌖ {p(L.pickup)}</p>
+							<p className="booking-detail">⌖ {p(L.pickup[Number(trip?.city_id) === 2 ? 2 : 1])}</p>
 							{error && <p className="error" role="alert">{error}</p>}
 							<button className="btn submit" type="submit" disabled={busy || availability !== "available" || !vehicle}>
 								{busy ? t.checking : payment === "online" ? t.pay : t.payCash} {mzIsRtl(lang) ? "←" : "→"}
