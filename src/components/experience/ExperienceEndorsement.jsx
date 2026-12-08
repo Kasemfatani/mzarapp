@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { pick } from "@/i18n/locales";
 import s from "./endorsement.module.css";
 
@@ -7,8 +6,11 @@ import s from "./endorsement.module.css";
  * the initiative's owner, the transport partner, and (later) sponsors. Edit ENDORSEMENTS to add
  * a sponsor: it appears in the same band with its logo.
  */
+// Logos are cropped to their artwork (no empty margin) so they can be sized by height.
 const HARAMAIN_AUTHORITY = {
-	logo: "/partners/al-haramain.svg",
+	logo: "/partners/al-haramain-logo.svg",
+	ratio: 1.25,
+	showName: true,
 	label: { ar: "مرخّصة من", en: "Licensed by", fr: "Agréée par", tr: "Lisans veren kurum", ur: "لائسنس یافتہ از", ms: "Dilesenkan oleh", ru: "Лицензия выдана" },
 	name: {
 		ar: "الهيئة العامة للعناية بشؤون المسجد الحرام والمسجد النبوي",
@@ -22,7 +24,10 @@ const HARAMAIN_AUTHORITY = {
 };
 
 const ROYAL_COMMISSION = {
-	logo: "/partners/royal-commission-makkah.svg",
+	logo: "/partners/royal-commission-makkah-logo.svg",
+	ratio: 3.71,
+	// The logo already carries the full name in Arabic and English.
+	showName: false,
 	label: { ar: "مبادرة من", en: "An initiative of", fr: "Une initiative de", tr: "Bir girişimi", ur: "ایک اقدام از", ms: "Inisiatif oleh", ru: "Инициатива" },
 	name: {
 		ar: "الهيئة الملكية لمدينة مكة المكرمة والمشاعر المقدسة",
@@ -36,7 +41,9 @@ const ROYAL_COMMISSION = {
 };
 
 const MAZAYA = {
-	logo: "/trip-detail/96/carrier.svg",
+	logo: "/partners/mazaya-logo.svg",
+	ratio: 0.97,
+	showName: true,
 	label: { ar: "الشريك الناقل", en: "Transport partner", fr: "Partenaire transport", tr: "Ulaşım ortağı", ur: "ٹرانسپورٹ پارٹنر", ms: "Rakan pengangkutan", ru: "Транспортный партнёр" },
 	name: { ar: "مجموعة مزايا", en: "Mazaya Group", fr: "Groupe Mazaya", tr: "Mazaya Grubu", ur: "مزایا گروپ", ms: "Kumpulan Mazaya", ru: "Mazaya Group" },
 };
@@ -58,13 +65,18 @@ function Org({ org, lang, size }) {
 	const name = pick(lang, org.name);
 	return (
 		<div className={size === "lead" ? s.lead : s.partner}>
-			<span className={s.logo}>
-				<Image src={org.logo} alt={name} width={size === "lead" ? 132 : 52} height={size === "lead" ? 66 : 52} />
-			</span>
-			<span className={s.text}>
-				<small>{pick(lang, org.label)}</small>
-				<strong>{name}</strong>
-			</span>
+			<small className={s.label}>{pick(lang, org.label)}</small>
+			<div className={s.row}>
+				<img
+					src={org.logo}
+					alt={name}
+					className={`${s.logo} ${org.ratio > 2 ? s.wide : ""}`}
+					style={{ aspectRatio: String(org.ratio) }}
+					loading="eager"
+					decoding="async"
+				/>
+				{org.showName ? <strong className={s.name}>{name}</strong> : <span className={s.srOnly}>{name}</span>}
+			</div>
 		</div>
 	);
 }
@@ -83,7 +95,7 @@ export default function ExperienceEndorsement({ id, lang = "ar" }) {
 					<small>{pick(lang, SPONSORS_LABEL)}</small>
 					<div>
 						{e.sponsors.map((sp) => (
-							<Image key={sp.logo} src={sp.logo} alt={pick(lang, sp.name)} width={96} height={40} className={s.sponsorLogo} />
+							<img key={sp.logo} src={sp.logo} alt={pick(lang, sp.name)} className={s.sponsorLogo} loading="lazy" decoding="async" />
 						))}
 					</div>
 				</div>
