@@ -1,5 +1,6 @@
 "use client";
 
+import { gaIds } from "@/lib/ga";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
@@ -199,6 +200,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 				channel: "web",
 				...(partnerId ? { partner_id: partnerId } : {}),
 				attribution: getAttributionPayload(),
+				...gaIds(),
 			};
 			const res = await fetch(`${HARAMAIN_API}/landing/haramain/${packageId}/booking`, {
 				method: "POST",
