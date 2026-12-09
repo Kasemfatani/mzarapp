@@ -170,7 +170,7 @@ export default async function MakkahZiyaratTour() {
 			<section id="book" className={s.sectionAlt}>
 				<h2>{c.bookTitle}</h2>
 				<p className={s.sub}>{c.bookLead}</p>
-				<ZiyaratBooking lang={lang} c={c} tours={tours.map(({ detail, bookingData, id, kind, name }) => ({ detail, bookingData, id, kind, name }))} />
+				<ZiyaratBooking lang={lang} c={{ bookTitle: c.bookTitle, kindLabel: c.kindLabel, busNote: c.busNote, busCta: c.busCta }} tours={tours.map(({ detail, bookingData, id, kind, name }) => ({ detail, bookingData, id, kind, name }))} />
 			</section>
 
 			<section className={s.section}>
