@@ -1,3 +1,4 @@
+import { forwardToGa4 } from "./ga";
 // ---------------------------------------------------------------------------
 // Experience type names, used as the product category everywhere (GA4, Google Ads,
 // Meta, TikTok) so audiences can be built per type of experience.
@@ -59,6 +60,7 @@ export function pushDataLayer(obj) {
 	if (typeof window === "undefined") return;
 	window.dataLayer = window.dataLayer || [];
 	window.dataLayer.push(obj);
+	forwardToGa4(obj);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import axios from "axios";
+import { gaIdsFromCookies } from "@/lib/ga";
 
 export async function POST(req) {
 	try {
@@ -85,6 +86,12 @@ export async function POST(req) {
 			},
 			paypage_lang: lang,
 		};
+		// The visitor's GA4 ids travel with the payment, so the server can credit the purchase
+		// to the visit that led to it (ClickPay returns them with the transaction).
+		const ga = gaIdsFromCookies(req.headers.get("cookie"));
+		if (ga.ga_client_id) {
+			payload.user_defined = { udf1: ga.ga_client_id, ...(ga.ga_session_id ? { udf2: ga.ga_session_id } : {}) };
+		}
 
 		console.log(
 			"ClickPay payload being sent:",
