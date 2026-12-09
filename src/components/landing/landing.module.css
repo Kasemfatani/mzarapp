@@ -1,6 +1,6 @@
 /* Commercial landing pages (e.g. Makkah Ziyarat Tour). Brand: green #3C6652, gold #c9a961, sand #F7F0E3. */
 .page { color: #1f2d27; background: #fff; }
-.page h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.25; color: #143e36; margin: 0 0 10px; font-weight: 700; }
+.page h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.25; color: #143e36; margin-block: 0 10px; font-weight: 700; }
 .page h3 { font-size: 19px; line-height: 1.35; margin: 6px 0 8px; color: #143e36; font-weight: 700; }
 
 .hero { position: relative; overflow: hidden; background: #0f2a22; color: #fff; }
@@ -32,7 +32,7 @@
 .section > *, .sectionAlt > *, .sectionCta > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .sectionAlt { background: #f7f0e3; }
 .sectionCta { text-align: center; background: #fbfaf6; }
-.sectionCta h2 { margin-bottom: 18px; }
+.sectionCta h2 { margin-block-end: 18px; }
 .sub { color: #5b6b63; font-size: 16px; line-height: 1.6; margin-top: 0; margin-bottom: 26px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
@@ -87,3 +87,6 @@
 	.tabs { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 	.section, .sectionAlt, .sectionCta { padding: 40px 16px; }
 }
+
+/* The booking boxes are sticky sidebars on experience pages; here they sit in the flow. */
+.panel :global(aside#booking) { position: static !important; max-height: none !important; overflow: visible !important; top: auto !important; }
