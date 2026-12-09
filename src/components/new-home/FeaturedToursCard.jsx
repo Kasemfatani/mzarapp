@@ -2,7 +2,7 @@
 
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
-import { cardDescription } from "@/lib/experiences";
+import { cardDescription, perPersonPrice, bookingLink } from "@/lib/experiences";
 import { experiencePath, realRating } from "@/lib/experiences";
 import { Star, Clock, TrendingUp, MapPin, Users } from "lucide-react";
 import Image from "next/image";
@@ -35,6 +35,7 @@ export function FeaturedToursCard({
 	city,
 	short_description,
 	start_price,
+	price_per_person,
 	rating,
 	rating_count,
 	duration,
@@ -52,23 +53,16 @@ export function FeaturedToursCard({
 	let currencySymbol;
 
 	if (isSaudi) {
-		displayPrice = start_price;
+		displayPrice = perPersonPrice({ id, start_price, price_per_person });
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
-		displayPrice = start_price / SAR_RATE;
+		displayPrice = Math.round(perPersonPrice({ id, start_price, price_per_person }) / SAR_RATE);
 		currencySymbol = mzPick(__loc, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---
 
-	let link = `/book-path/${id}`;
-
-	if (id === 88) {
-		link = `/book-haram`;
-	} else if (type === 3) {
-		link = `/book-tour/${id}`;
-	} else if (id === 87) {
-		link = `/book-madinah`;
-	}
+	// Each experience is booked in its own page (booking box at #booking).
+	const link = bookingLink({ id, type });
 
 	let disableBooking = false;
 	if (!is_available ) {
@@ -140,7 +134,7 @@ export function FeaturedToursCard({
 							style={{ fontWeight: 700 }}
 						>
 							<span className="text-sm  flex items-center gap-1">
-								{displayPrice.toFixed(2)} {currencySymbol}
+								{Math.round(displayPrice)} {currencySymbol} {mzPick(__loc, { ar: "للفرد", en: "/ person", fr: "/ pers.", tr: "/ kişi", ur: "فی فرد", ms: "/ orang", ru: "/ чел." })}
 							</span>
 						</div>
 					</div>

@@ -1,4 +1,6 @@
 import { LOCALES as MZ_LOCALES } from "@/i18n/locales";
+import PathBookingPanel from "@/components/path-booking/PathBookingPanel";
+import { isVehicleRoute } from "@/lib/experiences";
 import { decodeDeep } from "@/lib/text";
 import { pick as mzPick, dirOf as mzDir, ogLocale as mzOg } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
@@ -90,6 +92,17 @@ const getHaramBookingData = cache(async (lang) => {
 		return json?.status === true ? json?.data || null : null;
 	} catch (error) {
 		console.error("Failed to load Haram trip booking data:", error);
+		return null;
+	}
+});
+
+const getRouteBookingData = cache(async (id, lang) => {
+	try {
+		const res = await fetch(`${API_BASE_URL_NEW}/landing/trip/booking-data?package_id=${encodeURIComponent(id)}`, { headers: { lang }, next: { revalidate: 300 } });
+		if (!res.ok) return null;
+		const json = await res.json();
+		return json?.data || null;
+	} catch {
 		return null;
 	}
 });
@@ -541,6 +554,8 @@ export default async function TourPage({ params }) {
 	const haramainOffer = haramainId ? await getHaramainOffer(haramainId, lang) : null;
 	const seoContent = baseSeoContent && haramainOffer ? { ...baseSeoContent, faq: [...haramainFaq(haramainOffer, lang), ...baseSeoContent.faq] } : baseSeoContent;
 	const nabawiCountry = haramainId ? (await getIsSaudiFromHeaders(headers())).countryCode || "SA" : "SA";
+	// Private vehicle routes: booked in the page itself (like the holy-sites route).
+	const vehicleBooking = isVehicleRoute(id) ? await getRouteBookingData(id, lang) : null;
 
 	return (
 		<div className={mzDir(lang)}>
@@ -565,7 +580,7 @@ export default async function TourPage({ params }) {
 				seo={seoContent}
 				related={await getRelatedExperiences(lang, data)}
 				canonical={getTripDetailUrl(lang, id)}
-				booking={haramainId ? <HaramainBookingPanel packageId={haramainId} lang={lang} initialOffer={haramainOffer} countryCode={nabawiCountry} isSaudi={nabawiCountry === "SA"} tourName={baseSeoContent?.name || ""} /> : null}
+				booking={haramainId ? <HaramainBookingPanel packageId={haramainId} lang={lang} initialOffer={haramainOffer} countryCode={nabawiCountry} isSaudi={nabawiCountry === "SA"} tourName={baseSeoContent?.name || ""} /> : vehicleBooking ? <PathBookingPanel lang={lang} trip={data} bookingData={vehicleBooking} /> : null}
 			/>
 		</div>
 	);

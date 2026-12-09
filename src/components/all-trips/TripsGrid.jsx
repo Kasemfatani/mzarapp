@@ -3,7 +3,7 @@
 import { pick as mzPick } from "@/i18n/locales";
 import { useMzLocale } from "@/i18n/LocaleContext";
 import { localizeDuration } from "@/lib/text";
-import { experiencePath, realRating, cardDescription } from "@/lib/experiences";
+import { experiencePath, realRating, cardDescription, perPersonPrice, bookingLink } from "@/lib/experiences";
 import { MapPin, Users, Clock, Star } from "lucide-react";
 import { Pagination } from "./Pagination";
 import Image from "next/image";
@@ -117,10 +117,10 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 	let currencySymbol;
 
 	if (isSaudi) {
-		displayPrice = trip.start_price;
+		displayPrice = perPersonPrice(trip);
 		currencySymbol = isAr ? SAR_LABEL : "SAR";
 	} else {
-		displayPrice = trip.start_price / SAR_RATE;
+		displayPrice = Math.round(perPersonPrice(trip) / SAR_RATE);
 		currencySymbol = mzPick(__loc, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
 	}
 	// --- End Currency Logic ---
@@ -132,22 +132,9 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 		cityName = mzPick(__loc, { ar: "المدينة المنورة", en: "Madinah", fr: "Médine", tr: "Medine", ur: "مدینہ منورہ", ms: "Madinah", ru: "Медина" });
 	}
 
-	let link = `/book-path/${trip.id}`;
-
-	if (trip.id === 96) {
-		link = `${experiencePath(96)}#booking`;
-	} else if (trip.id === 88) {
-		link = `${experiencePath(88)}#booking`;
-	} else if (trip.type === 3) {
-		link = `/book-tour/${trip.id}`;
-	} else if (trip.id === 87) {
-		link = `/book-madinah`;
-	}
-
-	let perPerson = false;
-	if (trip.id === 88 || trip.id === 87) {
-		perPerson = true;
-	}
+	// Every experience with its own page is booked there (booking box at #booking).
+	const link = bookingLink(trip);
+	const perPerson = Number(perPersonPrice(trip)) > 0;
 
 	let disableBooking = false;
 	if (!trip.is_available) {
@@ -250,7 +237,7 @@ function TripCard({ trip, isAr, isSaudi = true }) {
 							style={{ fontWeight: 700 }}
 						>
 							<span>
-								{displayPrice.toFixed(2)} {currencySymbol}
+								{Math.round(displayPrice)} {currencySymbol}
 							</span>
 							{perPerson && (
 								<span className="text-sm ">
