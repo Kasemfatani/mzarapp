@@ -90,6 +90,14 @@ export function middleware(request: NextRequest) {
 			redirectUrl.hash = "booking";
 			return NextResponse.redirect(redirectUrl, 307);
 		}
+		// Private routes book in their experience page now (same prices and payment rules as there).
+		const routeBook = pathname.match(new RegExp(`^/(${LOCALE_GROUP})/book-path/(47|49|107|116|73|74)/?$`));
+		if (routeBook) {
+			const redirectUrl = request.nextUrl.clone();
+			redirectUrl.pathname = experiencePath(Number(routeBook[2]), locale);
+			redirectUrl.hash = "booking";
+			return NextResponse.redirect(redirectUrl, 307);
+		}
 		if (new RegExp(`^/(${LOCALE_GROUP})/book-path/45/?$`).test(pathname)) {
 			const redirectUrl = request.nextUrl.clone();
 			redirectUrl.pathname = experiencePath(45, locale);
