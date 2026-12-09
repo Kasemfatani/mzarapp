@@ -1,0 +1,200 @@
+import { notFound } from "next/navigation";
+import { getServerLocale } from "@/lib/localeServer";
+import { API_BASE_URL_NEW } from "@/lib/apiConfig";
+import { experiencePath, perPersonPrice, isVehicleRoute } from "@/lib/experiences";
+import { localizeDuration } from "@/lib/text";
+import { ZIYARAT_TOURS, ziyaratContent } from "@/components/landing/ziyaratContent";
+import ZiyaratBooking from "@/components/landing/ZiyaratBooking";
+import { Star, Clock, MapPin, ShieldCheck, Check } from "lucide-react";
+import s from "@/components/landing/landing.module.css";
+
+export const revalidate = 300;
+
+const PATH = "/makkah-ziyarat-tour";
+const SITE = "https://www.mzarapp.com";
+
+async function getJson(url, lang) {
+	try {
+		const res = await fetch(url, { headers: { lang }, next: { revalidate: 300 } });
+		if (!res.ok) return null;
+		return (await res.json())?.data ?? null;
+	} catch {
+		return null;
+	}
+}
+
+async function loadTours(lang) {
+	return Promise.all(
+		ZIYARAT_TOURS.map(async (t) => {
+			const [detail, bookingData, reviews] = await Promise.all([
+				getJson(`${API_BASE_URL_NEW}/landing/packages/show?package_id=${t.id}`, lang),
+				t.kind === "bus" ? null : getJson(`${API_BASE_URL_NEW}/landing/trip/booking-data?package_id=${t.id}`, lang),
+				getJson(`${API_BASE_URL_NEW}/landing/packages/reviews?package_id=${t.id}&limit=1`, lang),
+			]);
+			if (!detail || String(detail.is_available) === "0") return null;
+			return {
+				...t,
+				detail,
+				bookingData,
+				name: detail.name,
+				image: detail.image,
+				summary: detail.short_description || "",
+				duration: detail.duration ? localizeDuration(detail.duration, lang) : "",
+				places: (detail.locations || []).map((l) => l.name).filter(Boolean),
+				// The holy-sites tour is priced per person (its own price); the others per car of 4.
+				price: t.id === 45 && Number(bookingData?.price_per_person) > 0 ? Math.ceil(Number(bookingData.price_per_person)) : perPersonPrice(detail),
+				rating: reviews?.count >= 3 && reviews?.average ? { avg: Number(reviews.average), count: Number(reviews.count) } : null,
+			};
+		}),
+	).then((list) => list.filter(Boolean));
+}
+
+export async function generateMetadata() {
+	const lang = getServerLocale();
+	const c = ziyaratContent[lang];
+	if (!c) return {};
+	return {
+		title: { absolute: c.metaTitle },
+		description: c.metaDescription,
+		alternates: { canonical: `${SITE}/${lang}${PATH}`, languages: { [lang]: `${SITE}/${lang}${PATH}` } },
+		// Model page for review: indexed once approved and translated.
+		robots: { index: false, follow: true },
+		openGraph: { title: c.metaTitle, description: c.metaDescription, url: `${SITE}/${lang}${PATH}`, type: "website" },
+	};
+}
+
+export default async function MakkahZiyaratTour() {
+	const lang = getServerLocale();
+	const c = ziyaratContent[lang];
+	if (!c) notFound();
+	const tours = await loadTours(lang);
+	const sar = (v) => `${Math.round(v)} SAR`;
+
+	const jsonLd = [
+		{
+			"@context": "https://schema.org",
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name: c.crumbs[0], item: `${SITE}/${lang}` },
+				{ "@type": "ListItem", position: 2, name: c.crumbs[1], item: `${SITE}/${lang}/all-trips` },
+				{ "@type": "ListItem", position: 3, name: c.crumbs[2], item: `${SITE}/${lang}${PATH}` },
+			],
+		},
+		{
+			"@context": "https://schema.org",
+			"@type": "ItemList",
+			name: c.h1,
+			itemListElement: tours.map((t, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}${experiencePath(t.id, lang)}`, name: t.name })),
+		},
+		{
+			"@context": "https://schema.org",
+			"@type": "FAQPage",
+			mainEntity: c.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+		},
+	];
+
+	return (
+		<main className={s.page} lang={lang} dir="ltr">
+			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+			<section className={s.hero}>
+				{tours[1]?.image || tours[0]?.image ? <img className={s.heroImg} src={tours[1]?.image || tours[0]?.image} alt="" /> : null}
+				<div className={s.heroShade} aria-hidden="true" />
+				<div className={s.heroInner}>
+					<nav className={s.crumbs} aria-label="Breadcrumb">
+						<a href={`/${lang}`}>{c.crumbs[0]}</a> / <a href={`/${lang}/all-trips`}>{c.crumbs[1]}</a> / <span>{c.crumbs[2]}</span>
+					</nav>
+					<p className={s.eyebrow}>{c.eyebrow}</p>
+					<h1>{c.h1}</h1>
+					<p className={s.lead}>{c.lead}</p>
+					<ul className={s.heroPoints}>
+						{c.heroPoints.map((x) => (
+							<li key={x}><Check aria-hidden="true" /> {x}</li>
+						))}
+					</ul>
+					<div className={s.heroCtas}>
+						<a className={s.btnPrimary} href="#choose">{c.ctaPrimary}</a>
+						<a className={s.btnGhost} href="https://wa.me/966580121025" data-cta="landing-whatsapp">{c.ctaSecondary}</a>
+					</div>
+					<p className={s.licence}><ShieldCheck aria-hidden="true" /> {c.licence}</p>
+				</div>
+			</section>
+
+			<section id="choose" className={s.section}>
+				<h2>{c.chooseTitle}</h2>
+				<p className={s.sub}>{c.chooseLead}</p>
+				<div className={s.cards}>
+					{tours.map((t) => (
+						<article key={t.id} className={s.card}>
+							{t.image ? <img className={s.cardImg} src={t.image} alt={t.name} loading="lazy" /> : null}
+							<div className={s.cardBody}>
+								<span className={t.kind === "bus" ? s.tagBus : s.tag}>{c.kindLabel[t.kind]}</span>
+								<h3>{t.name}</h3>
+								{t.summary ? <p className={s.summary}>{t.summary}</p> : null}
+								<ul className={s.meta}>
+									{t.duration ? <li><Clock aria-hidden="true" /> {t.duration}</li> : null}
+									{t.places.length ? <li><MapPin aria-hidden="true" /> {t.places.slice(0, 4).join(" · ")}{t.places.length > 4 ? " …" : ""}</li> : null}
+									{t.rating ? <li><Star aria-hidden="true" className={s.star} /> {t.rating.avg.toFixed(1)} · {c.reviews(t.rating.count)}</li> : null}
+								</ul>
+								<div className={s.cardFoot}>
+									{t.price > 0 ? (
+										<p className={s.price}>
+											<small>{c.from}</small> <strong>{sar(t.price)}</strong> <small>{c.perPerson}{isVehicleRoute(t.id) ? ` · ${c.basedOn4}` : ""}</small>
+										</p>
+									) : null}
+									<div className={s.cardBtns}>
+										<a className={s.btnPrimary} href={t.kind === "bus" ? `/${lang}/book-tour/${t.id}` : `#book-${t.id}`} data-cta="landing-card" data-service-id={t.id}>{c.bookHere}</a>
+										<a className={s.btnLink} href={experiencePath(t.id, lang)}>{c.details}</a>
+									</div>
+								</div>
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
+
+			<section className={s.section}>
+				<h2>{c.compareTitle}</h2>
+				<div className={s.tableWrap}>
+					<table className={s.table}>
+						<thead><tr>{c.compareCols.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+						<tbody>
+							{c.compareRows.map((r) => (
+								<tr key={r[0]}><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section id="book" className={s.sectionAlt}>
+				<h2>{c.bookTitle}</h2>
+				<p className={s.sub}>{c.bookLead}</p>
+				<ZiyaratBooking lang={lang} c={c} tours={tours.map(({ detail, bookingData, id, kind, name }) => ({ detail, bookingData, id, kind, name }))} />
+			</section>
+
+			<section className={s.section}>
+				<h2>{c.practicalTitle}</h2>
+				<dl className={s.practical}>
+					{c.practical.map(([k, v]) => (
+						<div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+					))}
+				</dl>
+			</section>
+
+			<section className={s.section}>
+				<h2>{c.faqTitle}</h2>
+				<div className={s.faq}>
+					{c.faq.map(([q, a]) => (
+						<details key={q}><summary>{q}</summary><p>{a}</p></details>
+					))}
+				</div>
+			</section>
+
+			<section className={s.sectionCta}>
+				<h2>{c.otherTitle}</h2>
+				<a className={s.btnGhostDark} href={`/${lang}/all-trips`}>{c.otherCta}</a>
+			</section>
+		</main>
+	);
+}
