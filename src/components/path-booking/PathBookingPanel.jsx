@@ -18,7 +18,8 @@ import { formatPrivateTourMoney } from "@/components/private-tour/privateTourFaq
 import { experiencePath, perPersonPrice } from "@/lib/experiences";
 
 const STORAGE_KEY = "path.selection";
-const ONLINE_DISCOUNT = 0.05;
+// Same rule as the holy-sites tour: no online discount; paying cash adds 5 SAR (VAT included).
+const CASH_FEE = 5;
 
 const localDate = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
@@ -38,11 +39,11 @@ const L = {
 	addons: { ar: "إضافات اختيارية", en: "Optional add-ons", fr: "Options", tr: "İsteğe bağlı eklemeler", ur: "اختیاری اضافے", ms: "Tambahan pilihan", ru: "Дополнительно" },
 	vehicleLine: { ar: "سعر المركبة", en: "Vehicle", fr: "Véhicule", tr: "Araç", ur: "گاڑی", ms: "Kenderaan", ru: "Автомобиль" },
 	addonsLine: { ar: "الإضافات", en: "Add-ons", fr: "Options", tr: "Eklemeler", ur: "اضافے", ms: "Tambahan", ru: "Дополнительно" },
-	onlineOff: { ar: "خصم الدفع الإلكتروني 5٪", en: "Online payment discount 5%", fr: "Remise paiement en ligne 5 %", tr: "Online ödeme indirimi %5", ur: "آن لائن ادائیگی رعایت 5٪", ms: "Diskaun bayaran dalam talian 5%", ru: "Скидка за онлайн-оплату 5%" },
+	cashFee: { ar: "رسوم الدفع النقدي", en: "Cash payment fee", fr: "Frais de paiement en espèces", tr: "Nakit ödeme ücreti", ur: "نقد ادائیگی کی فیس", ms: "Caj bayaran tunai", ru: "Сбор за оплату наличными" },
+	noFee: { ar: "دون رسوم إضافية", en: "No additional fee", fr: "Sans frais supplémentaires", tr: "Ek ücret yok", ur: "کوئی اضافی فیس نہیں", ms: "Tiada caj tambahan", ru: "Без доплат" },
+	perBooking: { ar: "لكل حجز", en: "per booking", fr: "par réservation", tr: "rezervasyon başına", ur: "فی بُکنگ", ms: "setiap tempahan", ru: "за бронирование" },
 	promoOff: { ar: "خصم الرمز الترويجي", en: "Promo discount", fr: "Réduction promotionnelle", tr: "Promosyon indirimi", ur: "پرومو رعایت", ms: "Diskaun promo", ru: "Скидка по промокоду" },
 	vatNote: { ar: "شامل ضريبة القيمة المضافة", en: "VAT included", fr: "TVA incluse", tr: "KDV dahil", ur: "VAT شامل", ms: "Termasuk VAT", ru: "С НДС" },
-	onlineSave: { ar: "وفّر 5٪", en: "Save 5%", fr: "−5 %", tr: "%5 tasarruf", ur: "5٪ بچت", ms: "Jimat 5%", ru: "−5%" },
-	payOnArrival: { ar: "يُدفع للسائق أو المرشد", en: "Pay the driver or guide", fr: "Payer au chauffeur ou au guide", tr: "Sürücüye veya rehbere ödeyin", ur: "ڈرائیور یا گائیڈ کو ادائیگی", ms: "Bayar kepada pemandu atau pemandu pelancong", ru: "Оплата водителю или гиду" },
 	pickup: {
 		1: { ar: "الاستقبال والعودة من مقر إقامتكم في مكة المكرمة.", en: "Pickup and return at your accommodation in Makkah.", fr: "Prise en charge et retour à votre hébergement à La Mecque.", tr: "Mekke'deki konaklama yerinizden alınış ve dönüş.", ur: "مکہ مکرمہ میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di Makkah.", ru: "Трансфер от и до вашего жилья в Мекке." },
 		2: { ar: "الاستقبال والعودة من مقر إقامتكم في المدينة المنورة.", en: "Pickup and return at your accommodation in Madinah.", fr: "Prise en charge et retour à votre hébergement à Médine.", tr: "Medine'deki konaklama yerinizden alınış ve dönüş.", ur: "مدینہ منورہ میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di Madinah.", ru: "Трансфер от и до вашего жилья в Медине." },
@@ -129,8 +130,7 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 	const addonUnit = (a) => getAddonUnitPrice(a, vehicle?.id);
 	const addonQty = (a) => (a.allow_multiple ? people : 1);
 
-	// Same arithmetic as the booking API (vehicle price + add-ons, promo on the vehicle,
-	// 5% online discount on the vehicle, VAT on the rest).
+	// Same arithmetic as the booking API: vehicle + add-ons, promo on the vehicle, VAT; cash adds 5 SAR.
 	const pricing = useMemo(() => {
 		const base = Number(vehicle?.total_amount ?? vehicle?.web_price ?? 0);
 		const addonsTotal = addons.reduce((sum, id) => {
@@ -138,10 +138,11 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 			return a ? sum + addonUnit(a) * addonQty(a) : sum;
 		}, 0);
 		const promoOff = Number(((Number(promo?.discountPercent || 0) / 100) * base).toFixed(2));
-		const onlineOff = payment === "online" ? Number((base * ONLINE_DISCOUNT).toFixed(2)) : 0;
-		const taxable = Number((base + addonsTotal - promoOff - onlineOff).toFixed(2));
+		const taxable = Number((base + addonsTotal - promoOff).toFixed(2));
 		const vat = Number((taxable * tax).toFixed(2));
-		return { base, addonsTotal, promoOff, onlineOff, vat, total: Number((taxable + vat).toFixed(2)) };
+		const beforeFee = Number((taxable + vat).toFixed(2));
+		const fee = payment === "cash" && beforeFee > 0 ? CASH_FEE : 0;
+		return { base, addonsTotal, promoOff, fee, vat, total: Number((beforeFee + fee).toFixed(2)) };
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [vehicle, addons, promo, payment, people, tax, data]);
 
@@ -187,11 +188,9 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 			if (!res.ok || !j.status || !j.data?.trip_id || !j.data?.ref_no) throw new Error(j.message || t.error);
 			const { trip_id, customer_id, ref_no } = j.data;
 
-			// The booking API returns the total for cash; online pays that less the 5% vehicle discount.
+			// The booking API decides the total (the cash fee is included when paying cash).
 			const apiTotal = Number(j.data.grand_total);
-			const amount = Number.isFinite(apiTotal) && apiTotal > 0
-				? Number((payment === "online" ? apiTotal - pricing.onlineOff * (1 + tax) : apiTotal).toFixed(2))
-				: pricing.total;
+			const amount = Number.isFinite(apiTotal) && apiTotal >= 0 && j.data.grand_total !== undefined && j.data.grand_total !== null ? Number(apiTotal.toFixed(2)) : pricing.total;
 			const cartId = `${ref_no}_${Date.now()}`;
 			localStorage.setItem(STORAGE_KEY, JSON.stringify({
 				...selection, trip_id, customer_id, ref_no, cart_id: cartId, customer_name: name.trim(), customer_whatsapp: cc + whatsapp,
@@ -301,11 +300,11 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 							<div className="payment">
 								<label className={payment === "online" ? "selected" : ""}>
 									<input type="radio" name="pb-payment" checked={payment === "online"} onChange={() => setPayment("online")} />
-									<span><b>{t.online}</b><small>{p(L.onlineSave)}</small></span>
+									<span><b>{t.online}</b><small>{p(L.noFee)}</small></span>
 								</label>
 								<label className={payment === "cash" ? "selected" : ""}>
 									<input type="radio" name="pb-payment" checked={payment === "cash"} onChange={() => setPayment("cash")} />
-									<span><b>{t.cash}</b><small>{p(L.payOnArrival)}</small></span>
+									<span><b>{t.cash}</b><small>+{money(CASH_FEE)} {p(L.perBooking)}</small></span>
 								</label>
 							</div>
 
@@ -313,7 +312,7 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 								<div><span>{p(L.vehicleLine)}{vehicle ? ` · ${vehicle.name}` : ""}</span><span>{money(withVat(pricing.base))}</span></div>
 								{pricing.addonsTotal > 0 && <div><span>{p(L.addonsLine)}</span><span>{money(withVat(pricing.addonsTotal))}</span></div>}
 								{pricing.promoOff > 0 && <div className="discount"><span>{p(L.promoOff)}</span><span>−{money(withVat(pricing.promoOff))}</span></div>}
-								{pricing.onlineOff > 0 && <div className="discount"><span>{p(L.onlineOff)}</span><span>−{money(withVat(pricing.onlineOff))}</span></div>}
+								{pricing.fee > 0 && <div><span>{p(L.cashFee)}</span><span>{money(pricing.fee)}</span></div>}
 								<div className="total"><div>{t.total}<small>{p(L.vatNote)}</small></div><strong>{money(pricing.total)}</strong></div>
 							</div>
 							<p className="booking-detail">⌖ {p(L.pickup[Number(trip?.city_id) === 2 ? 2 : 1])}</p>
