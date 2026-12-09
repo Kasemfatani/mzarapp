@@ -56,7 +56,7 @@ export const ziyaratContent = {
 			["Times", "All times are Makkah time. Choose a slot that fits around your prayers at the Haram."],
 			["Pickup", "Private tours pick you up from your hotel in Makkah and bring you back."],
 			["Languages", "Audio and written guidance in 8 languages."],
-			["Payment", "Pay online by mada, Visa or Mastercard (5% off on private tours), or pay cash on the day."],
+			["Payment", "Pay online by mada, Visa or Mastercard at no extra charge, or pay cash on the day (+5 SAR per booking)."],
 			["Cancellation", "Free cancellation up to 24 hours before the tour."],
 			["Ihram and dress", "Modest clothing and comfortable shoes are recommended; some sites involve walking."],
 		],
