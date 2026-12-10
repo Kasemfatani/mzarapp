@@ -5,7 +5,7 @@ import { LOCALES, LOCALE_GROUP, isArEnOnlyPath } from "@/i18n/locales";
 
 type Locale = "ar" | "en" | "fr" | "tr" | "ur" | "ms" | "ru";
 
-const EXCLUDED_PREFIXES = ["/_next", "/api"];
+const EXCLUDED_PREFIXES = ["/_next", "/api", "/_vercel"];
 
 function isExcludedPath(pathname: string): boolean {
 	if (EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {

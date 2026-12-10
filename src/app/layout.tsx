@@ -22,6 +22,7 @@ import localFont from "next/font/local";
 import { getServerLocale } from "@/lib/localeServer";
 import { LOCALES, LOCALE_META, isArEnOnlyPath, pick } from "@/i18n/locales";
 import { LocaleProvider } from "@/i18n/LocaleContext";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 
 const readex = localFont({
@@ -201,6 +202,7 @@ export default function RootLayout({
 					<SiteFooter lang={lang} />
 				) : null}
 				</LocaleProvider>
+				<SpeedInsights />
 			</body>
 		</html>
 	);
