@@ -1,5 +1,6 @@
 "use client";
 
+import { gaQuery } from "@/lib/ga";
 import { useCallback, useEffect, useState } from "react";
 import { dirOf } from "@/i18n/locales";
 import { experiencePath } from "@/lib/experiences";
@@ -58,7 +59,7 @@ export default function HaramainBookingStatus({ token, lang = "ar", payment = nu
 	const payAgain = async () => {
 		setBusy(true);
 		try {
-			const res = await fetch(`${HARAMAIN_API}/landing/haramain/booking/${encodeURIComponent(token)}/pay`, { headers: { lang }, cache: "no-store" });
+			const res = await fetch(`${HARAMAIN_API}/landing/haramain/booking/${encodeURIComponent(token)}/pay${gaQuery() ? `?${gaQuery()}` : ""}`, { headers: { lang }, cache: "no-store" });
 			const json = await res.json().catch(() => ({}));
 			if (json?.data?.payment_url) {
 				window.location.href = json.data.payment_url;

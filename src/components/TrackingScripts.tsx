@@ -53,24 +53,9 @@ export default function TrackingScripts() {
 	// pages, and without the tag their visits and bookings are never attributed.
 	const isBlogPage = /^\/blog\/[^/]+$/.test(pathname || ""); // same match as before
 
-	const googleTags = (
-		<>
-			<GoogleTagManager gtmId="GTM-WS294KJ" />
-			{/* Google tag (gtag.js) for AW-16518722477 */}
-			<Script
-				src="https://www.googletagmanager.com/gtag/js?id=AW-16518722477"
-				strategy="afterInteractive"
-			/>
-			<Script id="gtag-init" strategy="afterInteractive">
-				{`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-16518722477');
-        `}
-			</Script>
-		</>
-	);
+	// The Google tag (Ads + the linked GA4 property) is loaded in <head> by the root layout, so the
+	// first page view is sent early instead of after hydration (short visits were being lost).
+	const googleTags = <GoogleTagManager gtmId="GTM-WS294KJ" />;
 
 	if (isBlogPage) {
 		return googleTags;

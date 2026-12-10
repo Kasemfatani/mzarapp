@@ -135,6 +135,15 @@ export default function RootLayout({
 			suppressHydrationWarning={true}
 		>
 			<head>
+				{/* Google tag (Google Ads + linked GA4) as early as possible. A return from the payment
+				    page must not start a new visit credited to ClickPay: ignore that referrer. */}
+				<script
+					// eslint-disable-next-line react/no-danger
+					dangerouslySetInnerHTML={{
+						__html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());try{if(/(^|\\.)clickpay\\.com\\.sa$/i.test(new URL(document.referrer).hostname)){gtag('set',{ignore_referrer:'true'});}}catch(e){}gtag('config','AW-16518722477');`,
+					}}
+				/>
+				<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16518722477" />
 				{/* Google Fonts */}
 				{/* Remove Google Fonts preconnects (no longer needed) */}
 				{/* <link rel="preconnect" href="https://fonts.googleapis.com" /> */}

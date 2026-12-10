@@ -3,7 +3,7 @@
 import { Star, Clock, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getBookingWhatsAppUrl } from "@/lib/whatsappHelpers";
-import { cardDescription } from "@/lib/experiences";
+import { cardDescription, perPersonPrice } from "@/lib/experiences";
 
 const formatPrice = (val) => {
 	const n = Number(val);
@@ -121,7 +121,7 @@ export function RelatedTrips({ isAr, blog = {}, API_BASE_URL_NEW , isSaudi = tru
 															{isAr ? "ابتداء من" : "Starting from"}
 														</p>
 														<p className="text-sm text-[#3C6652]">
-															{ isSaudi ? formatPrice(trip.start_price ?? trip.startPrice) : toDollar(formatPrice(trip.start_price ?? trip.startPrice))} {" "}
+															{ isSaudi ? formatPrice(perPersonPrice(trip)) : toDollar(formatPrice(perPersonPrice(trip)))} {" "}
 															{currencySymbol}
 														</p>
 													</div>

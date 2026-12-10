@@ -112,3 +112,36 @@ export function cityPath(cityId, lang) {
 	const path = c ? `/all-trips/${c.slug}` : "/all-trips";
 	return lang ? `/${lang}${path}` : path;
 }
+
+/**
+ * Private routes priced per vehicle (a car for up to 4 people is the starting price).
+ * They are booked in the experience page; prices show per person for 4 people.
+ */
+export const VEHICLE_ROUTES = [47, 49, 107, 116, 73, 74];
+
+export function isVehicleRoute(id) {
+	return VEHICLE_ROUTES.includes(Number(id));
+}
+
+/**
+ * The starting price to show per person, as a whole number (VAT included):
+ * vehicle routes = the starting vehicle price ÷ 4, rounded up (349 → 88).
+ * Other experiences already have a per-person price.
+ */
+export function perPersonPrice(trip) {
+	// The API gives it (price_per_person); the rule below is the same, for older responses.
+	const api = Number(trip?.price_per_person);
+	if (api > 0) return Math.ceil(api);
+	const start = Number(trip?.start_price ?? trip?.startPrice) || 0;
+	if (start <= 0) return 0;
+	if (isVehicleRoute(trip?.id)) return Math.ceil(start / 4);
+	return start;
+}
+
+/** Where a card's "book" button goes: the experience page's own booking box when there is one. */
+export function bookingLink(trip, lang) {
+	const id = Number(trip?.id);
+	if (experienceSlug(id)) return `${experiencePath(id, lang)}#booking`;
+	if (Number(trip?.type) === 3) return `${lang ? `/${lang}` : ""}/book-tour/${id}`;
+	return `${lang ? `/${lang}` : ""}/book-path/${id}`;
+}

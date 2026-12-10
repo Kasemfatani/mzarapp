@@ -1,5 +1,6 @@
 "use client";
 
+import { gaIds } from "@/lib/ga";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
@@ -199,6 +200,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 				channel: "web",
 				...(partnerId ? { partner_id: partnerId } : {}),
 				attribution: getAttributionPayload(),
+				...gaIds(),
 			};
 			const res = await fetch(`${HARAMAIN_API}/landing/haramain/${packageId}/booking`, {
 				method: "POST",
@@ -240,7 +242,13 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 		const active = mode === m;
 		const canPick = bookingOpen && o.enabled;
 		const next = isShared ? sessions.find((x) => x.bookable) : null;
-		const points = isShared ? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before) : isGroup ? c.groupPoints(o.lead_hours || 48) : c.privatePoints(o.lead_hours);
+		// One start time (e.g. 8:30 PM every day): say it instead of "any available day and time".
+		const oneTime = !isShared && Array.isArray(o.times) && o.times.length === 1 ? formatTime(o.times[0], lang) : "";
+		const points = isShared
+			? c.sharedPoints(o.min_people, o.max_people, o.confirm_hours_before)
+			: isGroup
+				? c.groupPoints(o.lead_hours || 48).map((x, i) => (i === 1 && oneTime ? `${c.dailyAt(oneTime)} · ${c.makkahTime}` : x))
+				: c.privatePoints(o.lead_hours);
 		const title = isShared ? c.sharedTitle : isGroup ? c.groupTitle : c.privateTitle;
 		const unitText = isShared || isGroup ? c.perPerson : c.perGroup(o.max_people);
 		// Booking closed (e.g. Prophet's Mosque for now): show the price only, no schedule or rules.
@@ -277,7 +285,7 @@ export default function HaramainBookingPanel({ packageId, lang = "ar", initialOf
 					{o.savings_percent > 0 && <span className={s.save}>{c.save(o.savings_percent)}</span>}
 				</div>
 				<p className={s.unit}>{unitText} {usdHint(o.price)}</p>
-				<p className={s.when}>{isShared ? `${c.sharedWhen(weekday, formatTime(o.time, lang))} · ${c.makkahTime}` : c.privateWhen}</p>
+				<p className={s.when}>{isShared ? `${c.sharedWhen(weekday, formatTime(o.time, lang))} · ${c.makkahTime}` : oneTime ? `${c.dailyAt(oneTime)} · ${c.makkahTime}` : c.privateWhen}</p>
 				<ul className={s.points}>{points.map((p) => <li key={p}>{p}</li>)}</ul>
 				{isShared && next && canPick && <p className={s.nextLine}><span className={next.status === "confirmed" ? s.dotOk : s.dotWait} />{formatDate(next.date, lang, { weekday: "short", day: "numeric", month: "short" })} · {statusText(next)}</p>}
 				{canPick && (
