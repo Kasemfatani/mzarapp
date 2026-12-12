@@ -60,3 +60,15 @@ export function localizeDuration(raw, lang) {
 	if (m) parts.push(`${m} ${U.m}`);
 	return parts.join(U.join);
 }
+
+/** Shortens a page title to `max` characters at a word boundary (search engines cut longer titles). */
+export function clampTitle(title, max = 70) {
+	const s = String(title || "").replace(/\s+/g, " ").trim().replace(/[.。]$/, "");
+	if (s.length <= max) return s;
+	// A bracketed addition goes first, whole (never cut a phrase in half).
+	const bare = s.replace(/\s*[(（][^)）]*[)）]/g, "").trim();
+	if (bare && bare.length <= max) return bare;
+	const cut = bare.slice(0, max - 1);
+	const at = cut.lastIndexOf(" ");
+	return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,،:;|–-]+$/, "")}…`;
+}

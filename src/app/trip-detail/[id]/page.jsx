@@ -1,4 +1,5 @@
 import { LOCALES as MZ_LOCALES } from "@/i18n/locales";
+import { clampTitle } from "@/lib/text";
 import PathBookingPanel from "@/components/path-booking/PathBookingPanel";
 import { isVehicleRoute } from "@/lib/experiences";
 import { decodeDeep } from "@/lib/text";
@@ -315,10 +316,10 @@ export async function generateMetadata({ params }) {
 		if (!data) return {};
 		if (id === "45") {
 			const bookingData = await getPrivateTourBookingData(lang);
-			title = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
+			title = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
 			description = getPrivateTourMetadataDescription(data, bookingData, lang);
 		} else {
-			title = getMetadataText(data.meta_title) || getMetadataText(data.name) || (mzPick(lang, { ar: "تجارب مزار السياحية", en: "Mzar Experiences", fr: "Expériences Mzar", tr: "Mzar deneyimleri", ur: "مزار کے تجربات", ms: "Pengalaman Mzar", ru: "Программы Mzar" }));
+			title = clampTitle(getMetadataText(data.meta_title) || getMetadataText(data.name)) || (mzPick(lang, { ar: "تجارب مزار السياحية", en: "Mzar Experiences", fr: "Expériences Mzar", tr: "Mzar deneyimleri", ur: "مزار کے تجربات", ms: "Pengalaman Mzar", ru: "Программы Mzar" }));
 			description = getMetadataText(data.meta_description) || getMetadataText(data.short_description) || (
 				mzPick(lang, { ar: "اكتشف تجربة مزار واحجز جولتك في مكة المكرمة والمدينة المنورة.", en: "Discover a Mzar experience and book your tour in Makkah and Madinah.", fr: "Découvrez une expérience Mzar et réservez votre visite à La Mecque et à Médine.", tr: "Bir Mzar deneyimini keşfedin ve Mekke ile Medine'deki turunuzu rezerve edin.", ur: "مزار کا ایک تجربہ دیکھیں اور مکہ مکرمہ و مدینہ منورہ میں اپنا دورہ بُک کریں۔", ms: "Terokai pengalaman Mzar dan tempah lawatan anda di Makkah dan Madinah.", ru: "Выберите программу Mzar и забронируйте экскурсию в Мекке и Медине." })
 			);
