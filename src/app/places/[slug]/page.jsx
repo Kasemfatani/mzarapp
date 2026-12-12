@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { clampTitle } from "@/lib/text";
 import EditorialArticle from "@/components/editorial/EditorialArticle";
 import PlaceExtras from "@/components/places/PlaceExtras";
 import { categoryLabel, g } from "@/lib/placesGuideI18n";
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }) {
 	const brand = lang === "ar" || lang === "ur" ? "مزار" : "Mzar";
 	const withCity = `${place.name}${city ? ` – ${city}` : ""} | ${brand}`;
 	// Keep titles within ~70 characters (search engines cut longer ones): the city goes first.
-	const title = withCity.length > 70 ? `${place.name} | ${brand}` : withCity;
+	const title = withCity.length > 70 ? `${clampTitle(place.name, 70 - brand.length - 3)} | ${brand}` : withCity;
 	const description = plainDescription(place);
 	const languages = Object.fromEntries(
 		(await placeLanguages(place)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
