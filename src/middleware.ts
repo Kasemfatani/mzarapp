@@ -160,6 +160,10 @@ export function middleware(request: NextRequest) {
 			sameSite: "lax",
 			secure: request.nextUrl.protocol === "https:",
 		});
+		// Campaign pages (static design files): open by link, kept out of search results.
+		if (/^\/(mzar-hajjexpo2026|hadiyah|invitation)\/?$/.test(rewrittenPath)) {
+			response.headers.set("X-Robots-Tag", "noindex, follow");
+		}
 		return response;
 	}
 
