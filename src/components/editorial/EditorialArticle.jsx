@@ -12,6 +12,8 @@ import { ProgressAndTop, ReadingControls, ReadingPrefsScript } from "./ReadingTo
 import ContentTracker from "./ContentTracker";
 import { ArticleEnhancements } from "./ArticleEnhancements";
 import { RelatedArticles, RelatedExperiences, RelatedLinks } from "./RelatedSections";
+import { StickyBookBar } from "./StickyBookBar";
+import { bookingLink, perPersonPrice } from "@/lib/experiences";
 import {
 	articleHtml,
 	countH2,
@@ -51,8 +53,54 @@ function Breadcrumbs({ lang, title, parent, homeHref }) {
 	);
 }
 
-function InlineCta({ isAr, slug, href }) {
+/** "From 95 SAR per person" (or USD outside Saudi Arabia). Empty when the trip has no price. */
+export function tripPriceLabel(trip, lang, isSaudi = true) {
+	const sar = perPersonPrice(trip);
+	if (!sar) return "";
+	const value = isSaudi ? sar : Math.ceil(sar / 3.75);
+	const cur = isSaudi
+		? mzPick(lang, { ar: "ريال", en: "SAR", fr: "SAR", tr: "SAR", ur: "ریال", ms: "SAR", ru: "SAR" })
+		: "USD";
+	return `${mzPick(lang, { ar: "من", en: "From", fr: "Dès", tr: "Kişi başı", ur: "فی کس", ms: "Dari", ru: "От" })} ${value} ${cur} ${mzPick(lang, { ar: "للفرد", en: "per person", fr: "par personne", tr: "", ur: "سے", ms: "seorang", ru: "с человека" })}`.trim();
+}
+
+function InlineCta({ slug, href, trip, siteLang, isSaudi }) {
 	const __loc = getServerLocale();
+	// With a linked experience: name it, show its price and go straight to its booking box.
+	if (trip) {
+		const price = tripPriceLabel(trip, __loc, isSaudi);
+		return (
+			<aside className={`${s.inlineCta} ${s.noPrint}`} aria-label={mzPick(__loc, { ar: "احجز التجربة", en: "Book the experience", fr: "Réserver l'expérience", tr: "Deneyimi ayırtın", ur: "تجربہ بک کریں", ms: "Tempah pengalaman", ru: "Забронировать" })}>
+				<div>
+					<p className={s.ctaTitle}>
+						{mzPick(__loc, { ar: "عِش ما قرأته مع مزار:", en: "See it for yourself with Mzar:", fr: "Vivez-le avec Mzar :", tr: "Mzar ile yerinde görün:", ur: "مزار کے ساتھ خود دیکھیں:", ms: "Lihat sendiri bersama Mzar:", ru: "Увидьте сами с Mzar:" })}{" "}
+						{trip.name}
+					</p>
+					<p>
+						{[price, trip.duration, mzPick(__loc, { ar: "بإرشاد معتمد", en: "with licensed guides", fr: "avec guides agréés", tr: "lisanslı rehberlerle", ur: "لائسنس یافتہ گائیڈز کے ساتھ", ms: "bersama pemandu berlesen", ru: "с лицензированными гидами" })].filter(Boolean).join(" · ")}
+					</p>
+				</div>
+				<div className={s.ctaActions}>
+					<a
+						className={s.btn}
+						href={bookingLink(trip, siteLang)}
+						data-cta="article"
+						data-article-slug={slug}
+						data-service-id={trip.id}
+						data-position="inline-book"
+					>
+						{mzPick(__loc, { ar: "احجز الآن", en: "Book now", fr: "Réserver", tr: "Hemen ayırtın", ur: "ابھی بک کریں", ms: "Tempah sekarang", ru: "Забронировать" })}
+						<Compass width={18} height={18} aria-hidden="true" />
+					</a>
+					{href ? (
+						<a className={s.ctaMore} href={href} data-cta="article" data-article-slug={slug} data-position="inline-more">
+							{mzPick(__loc, { ar: "تجارب أخرى مرتبطة", en: "Other related experiences", fr: "Autres expériences liées", tr: "İlgili diğer deneyimler", ur: "دیگر متعلقہ تجربات", ms: "Pengalaman berkaitan lain", ru: "Другие программы" })}
+						</a>
+					) : null}
+				</div>
+			</aside>
+		);
+	}
 	return (
 		<aside className={`${s.inlineCta} ${s.noPrint}`} aria-label={mzPick(__loc, { ar: "تجارب مزار", en: "Mzar experiences", fr: "Expériences Mzar", tr: "Mzar deneyimleri", ur: "مزار کے تجربات", ms: "Pengalaman Mzar", ru: "Программы Mzar" })}>
 			<div>
@@ -100,7 +148,7 @@ function Faq({ items, isAr, title }) {
 	);
 }
 
-function FinalCta({ lang, slug }) {
+function FinalCta({ lang, slug, trip }) {
 	const isAr = lang === "ar";
 	const facts = getFacts(lang);
 	// Verified figures from the facts page (single source of truth), not hardcoded.
@@ -120,9 +168,10 @@ function FinalCta({ lang, slug }) {
 					</div>
 					<a
 						className={s.btn}
-						href={`/${lang}/all-trips`}
+						href={trip ? bookingLink(trip, lang) : `/${lang}/all-trips`}
 						data-cta="article"
 						data-article-slug={slug}
+						data-service-id={trip ? trip.id : undefined}
 						data-position="final"
 					>
 						{mzPick(lang, { ar: "ابدأ رحلتك مع مزار", en: "Start your journey with Mzar", fr: "Commencez votre voyage avec Mzar", tr: "Yolculuğunuza Mzar ile başlayın", ur: "مزار کے ساتھ اپنا سفر شروع کریں", ms: "Mulakan perjalanan anda bersama Mzar", ru: "Начните путешествие с Mzar" })}
@@ -202,6 +251,8 @@ export default function EditorialArticle({
 	const hero = mediaUrl(blog.featuredImage, BLOG_URL);
 	const category = typeof blog.category === "string" ? blog.category : blog.category?.name;
 	const hasTrips = trips.length > 0 || tripsInBody;
+	// The first experience the editor linked = the one the booking buttons point to.
+	const primary = trips.find((t) => perPersonPrice(t) > 0) || null;
 
 	return (
 		<article
@@ -285,7 +336,7 @@ export default function EditorialArticle({
 							<ArticleBody html={first} lang={lang} BLOG_URL={BLOG_URL} ids={ids} sources={sources} />
 							{second ? (
 								<>
-									<InlineCta isAr={isAr} slug={blog.slug} href={hasTrips ? "#related-experiences" : `/${siteLang}/all-trips`} />
+									<InlineCta slug={blog.slug} trip={primary} siteLang={siteLang} isSaudi={isSaudi} href={hasTrips ? (primary && trips.length < 2 ? null : "#related-experiences") : `/${siteLang}/all-trips`} />
 									<ArticleBody
 										html={second}
 										lang={lang}
@@ -314,19 +365,33 @@ export default function EditorialArticle({
 								items={tocItems}
 								isAr={isAr}
 								variant="desktop"
-								ctaHref={hasTrips ? "#related-experiences" : `/${siteLang}/all-trips`}
+								ctaHref={primary ? bookingLink(primary, siteLang) : hasTrips ? "#related-experiences" : `/${siteLang}/all-trips`}
+								ctaLabel={primary ? tripPriceLabel(primary, lang, isSaudi) : ""}
+								slug={blog.slug}
+								serviceId={primary ? primary.id : undefined}
 							/>
 						</aside>
 					) : null}
 				</div>
 
-				{tripsInBody ? null : <RelatedExperiences trips={trips} lang={siteLang} isSaudi={isSaudi} />}
+				{tripsInBody ? null : <RelatedExperiences trips={trips} lang={siteLang} isSaudi={isSaudi} slug={blog.slug} />}
 				{relatedSections
 					? relatedSections.map((sec, i) => <RelatedLinks key={i} index={i} {...sec} />)
 					: <RelatedArticles items={related} lang={lang} BLOG_URL={BLOG_URL} />}
 			</div>
 
-			<FinalCta lang={siteLang} slug={blog.slug} />
+			<FinalCta lang={siteLang} slug={blog.slug} trip={primary} />
+			{primary ? (
+				<StickyBookBar
+					name={primary.name}
+					price={tripPriceLabel(primary, lang, isSaudi)}
+					href={bookingLink(primary, siteLang)}
+					slug={blog.slug}
+					serviceId={primary.id}
+					bodyId={BODY_ID}
+					lang={lang}
+				/>
+			) : null}
 
 			<ArticleEnhancements
 				rootId={ROOT_ID}

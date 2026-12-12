@@ -1,5 +1,5 @@
 import { pick as mzPick } from "@/i18n/locales";
-import { experiencePath, realRating } from "@/lib/experiences";
+import { experiencePath, realRating, perPersonPrice } from "@/lib/experiences";
 import Image from "next/image";
 import { Clock, Star } from "lucide-react";
 import s from "./editorial.module.css";
@@ -100,7 +100,7 @@ function decodeURIComponentSafe(v) {
 const SAR_RATE = 3.75;
 
 /** Mzar experiences the editor linked to this article (blog.relatedTrips). Hidden when none. */
-export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
+export function RelatedExperiences({ trips = [], lang, isSaudi = true, slug }) {
 	const isAr = lang === "ar";
 	if (!trips.length) return null;
 	const currency = isSaudi ? (mzPick(lang, { ar: "ريال", en: "SAR", fr: "SAR", tr: "SAR", ur: "ریال", ms: "SAR", ru: "SAR" })) : mzPick(lang, { ar: "دولار", en: "USD", fr: "USD", tr: "USD", ur: "ڈالر", ms: "USD", ru: "USD" });
@@ -111,8 +111,9 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 			</h2>
 			<div className={s.relatedGrid}>
 				{trips.map((t) => {
-					const raw = Number(t.start_price ?? t.startPrice);
-					const price = Number.isFinite(raw) && raw > 0 ? (isSaudi ? raw : raw / SAR_RATE) : null;
+					// Per person, like the experience cards (vehicle routes: vehicle price ÷ 4).
+					const raw = perPersonPrice(t);
+					const price = raw > 0 ? (isSaudi ? raw : Math.ceil(raw / SAR_RATE)) : null;
 					return (
 						<a
 							key={t.id}
@@ -120,6 +121,7 @@ export function RelatedExperiences({ trips = [], lang, isSaudi = true }) {
 							className={s.card}
 							data-related="experience"
 							data-cta="article"
+							data-article-slug={slug || undefined}
 							data-position="related-experience"
 							data-service-id={t.id}
 						>
