@@ -55,14 +55,14 @@
 
 .tableWrap { overflow-x: auto; border: 1px solid #e6dfcf; border-radius: 16px; }
 .table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
-.table th, .table td { text-align: left; padding: 14px 16px; border-bottom: 1px solid #efe9db; vertical-align: top; }
+.table th, .table td { text-align: start; padding: 14px 16px; border-bottom: 1px solid #efe9db; vertical-align: top; }
 .table thead th { background: #143e36; color: #fff; font-weight: 700; }
 .table tbody th { color: #143e36; font-weight: 700; width: 26%; background: #fbfaf6; }
 .table tr:last-child th, .table tr:last-child td { border-bottom: 0; }
 
 .bookWrap { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 460px); gap: 24px; align-items: start; justify-content: center; }
 .tabs { display: grid; gap: 10px; }
-.tab, .tabOn { text-align: left; border-radius: 14px; padding: 12px 14px; border: 1px solid #e6dfcf; background: #fff; cursor: pointer; display: grid; gap: 2px; font: inherit; }
+.tab, .tabOn { text-align: start; border-radius: 14px; padding: 12px 14px; border: 1px solid #e6dfcf; background: #fff; cursor: pointer; display: grid; gap: 2px; font: inherit; }
 .tab span, .tabOn span { font-weight: 700; color: #143e36; font-size: 15px; }
 .tab small, .tabOn small { color: #6b7280; font-size: 12.5px; }
 .tabOn { border-color: #3c6652; background: #3c6652; }
@@ -90,3 +90,5 @@
 
 /* The booking boxes are sticky sidebars on experience pages; here they sit in the flow. */
 .panel :global(aside#booking) { position: static !important; max-height: none !important; overflow: visible !important; top: auto !important; }
+
+.usd { font-size: 0.8em; font-weight: 500; color: #6b6b6b; }
