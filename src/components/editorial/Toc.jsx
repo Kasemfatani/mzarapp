@@ -55,7 +55,7 @@ function TocList({ items, active, onPick }) {
 }
 
 /** Desktop: sticky sidebar. Mobile: collapsible panel above the article body. */
-export function Toc({ items, isAr, variant, ctaHref }) {
+export function Toc({ items, isAr, variant, ctaHref, ctaLabel = "", slug, serviceId }) {
 	const __loc = useMzLocale();
 	const ids = useRef(items.map((i) => i.id)).current;
 	const active = useActiveId(ids);
@@ -94,9 +94,14 @@ export function Toc({ items, isAr, variant, ctaHref }) {
 					className={s.tocCta}
 					href={ctaHref}
 					data-cta="article"
+					data-article-slug={slug || undefined}
+					data-service-id={serviceId || undefined}
 					data-position="toc"
 				>
-					{mzPick(__loc, { ar: "استكشف تجارب مزار", en: "Explore Mzar experiences", fr: "Découvrir les expériences Mzar", tr: "Mzar deneyimlerini keşfedin", ur: "مزار کے تجربات دیکھیں", ms: "Terokai pengalaman Mzar", ru: "Смотреть программы Mzar" })}
+					{ctaLabel
+						? mzPick(__loc, { ar: "احجز التجربة", en: "Book the experience", fr: "Réserver l'expérience", tr: "Deneyimi ayırtın", ur: "تجربہ بک کریں", ms: "Tempah pengalaman", ru: "Забронировать" })
+						: mzPick(__loc, { ar: "استكشف تجارب مزار", en: "Explore Mzar experiences", fr: "Découvrir les expériences Mzar", tr: "Mzar deneyimlerini keşfedin", ur: "مزار کے تجربات دیکھیں", ms: "Terokai pengalaman Mzar", ru: "Смотреть программы Mzar" })}
+					{ctaLabel ? <small className={s.tocCtaPrice}>{ctaLabel}</small> : null}
 				</a>
 			) : null}
 		</nav>
