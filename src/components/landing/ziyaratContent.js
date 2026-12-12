@@ -1,5 +1,5 @@
 // Commercial landing page "Makkah Ziyarat Tour" (search intent: booking a ziyarat tour in Makkah).
-// English first, as the model page; other languages are added after review.
+// English (model page, approved 12 Dec 2026), then Urdu, Malay and Turkish for foreign pilgrims.
 // Facts only from Mzar's own data (prices, durations, places, ratings come from the API at render).
 
 export const ZIYARAT_TOURS = [
@@ -9,6 +9,9 @@ export const ZIYARAT_TOURS = [
 	{ id: 47, kind: "private" },
 	{ id: 107, kind: "private" },
 ];
+
+// Languages the page is published in (others get a 404 rather than an English copy).
+export const ZIYARAT_LOCALES = ["en", "ur", "ms", "tr"];
 
 export const ziyaratContent = {
 	en: {
@@ -42,7 +45,7 @@ export const ziyaratContent = {
 			["Who rides with you", "Only your family or group", "Other visitors"],
 			["Pickup", "From your hotel in Makkah", "Set meeting points (Fairmont Clock Tower or Anjum)"],
 			["Times", "You choose the day and hour", "Scheduled departures"],
-			["Price", "Per car, from 349 SAR for up to 4", "Per person, from 45 SAR"],
+			["Price", "Per car, from 349 SAR (≈ $94) for up to 4", "Per person, from 45 SAR (≈ $12)"],
 			["Best for", "Families, elderly visitors, small groups", "Individuals and budget travellers"],
 		],
 
@@ -74,5 +77,198 @@ export const ziyaratContent = {
 		otherTitle: "More experiences in Makkah and Madinah",
 		otherCta: "See all experiences",
 		crumbs: ["Home", "Experiences", "Makkah Ziyarat Tour"],
+	},
+
+	ur: {
+		metaTitle: "مکہ زیارات ٹور: ہوٹل سے پرائیویٹ کار یا سائٹ سیئنگ بس | مزار",
+		metaDescription:
+			"مکہ مکرمہ کا زیارات ٹور آن لائن بک کریں: مشاعر مقدسہ (عرفات، مزدلفہ، منیٰ)، جبلِ نور و غارِ حرا اور مکہ کے تاریخی مقامات۔ لائسنس یافتہ گائیڈز، ہوٹل سے پک اپ، 8 زبانوں میں آڈیو رہنمائی۔",
+		eyebrow: "مکہ مکرمہ کے زیارات ٹورز",
+		h1: "مکہ زیارات ٹور",
+		lead:
+			"نبی کریم ﷺ کی سیرت اور مناسکِ حج سے جڑے مقامات کی زیارت ایک لائسنس یافتہ سعودی ادارے کے ساتھ کریں: پرائیویٹ کار میں جو آپ کو ہوٹل سے لے، یا مکہ سائٹ سیئنگ بس میں۔",
+		heroPoints: ["پرائیویٹ ٹورز میں ہوٹل سے پک اپ", "8 زبانوں میں رہنمائی", "مدیٰ، ویزا یا ماسٹرکارڈ سے آن لائن ادائیگی", "ٹور سے 24 گھنٹے پہلے تک مفت منسوخی"],
+		ctaPrimary: "اپنا ٹور منتخب کریں",
+		ctaSecondary: "واٹس ایپ پر پوچھیں",
+		licence: "سعودی وزارتِ سیاحت سے لائسنس یافتہ · لائسنس نمبر 73104705",
+
+		chooseTitle: "کون سا زیارات ٹور آپ کے لیے موزوں ہے؟",
+		chooseLead: "قیمتیں فی کس ہیں، VAT شامل ہے۔ پرائیویٹ ٹورز کی قیمت 4 افراد کی ایک کار کے حساب سے ہے؛ آپ اپنے گروپ کے لیے پوری کار بک کرتے ہیں۔",
+		from: "شروع از",
+		perPerson: "فی کس",
+		basedOn4: "4 افراد کی بنیاد پر",
+		hours: "دورانیہ",
+		places: "مقامات",
+		reviews: (n) => `${n} جائزے`,
+		bookHere: "یہ ٹور بک کریں",
+		details: "مکمل تفصیل",
+		kindLabel: { bus: "سائٹ سیئنگ بس · مشترکہ", private: "پرائیویٹ کار · صرف آپ کا گروپ" },
+
+		compareTitle: "پرائیویٹ کار یا سائٹ سیئنگ بس؟",
+		compareCols: ["", "پرائیویٹ کار", "سائٹ سیئنگ بس"],
+		compareRows: [
+			["آپ کے ساتھ کون ہوگا", "صرف آپ کا خاندان یا گروپ", "دوسرے زائرین"],
+			["پک اپ", "مکہ میں آپ کے ہوٹل سے", "مقررہ مقامات سے (فیئرمونٹ کلاک ٹاور یا انجم)"],
+			["اوقات", "دن اور وقت آپ خود چنیں", "مقررہ روانگیاں"],
+			["قیمت", "فی کار، 4 افراد تک 349 ریال (≈ $94) سے", "فی کس، 45 ریال (≈ $12) سے"],
+			["کس کے لیے بہتر", "خاندان، بزرگ زائرین، چھوٹے گروپ", "انفرادی اور کم بجٹ مسافر"],
+		],
+
+		bookTitle: "اپنا زیارات ٹور بک کریں",
+		bookLead: "ٹور منتخب کریں، پھر تاریخ، وقت اور افراد۔ ادائیگی یہیں مزار پر محفوظ طریقے سے ہوتی ہے۔",
+		busNote: "سائٹ سیئنگ بس اپنے الگ صفحے پر بک ہوتی ہے، جہاں آپ ملاقات کا مقام اور نشستیں چنتے ہیں۔",
+		busCta: "سائٹ سیئنگ بس بک کریں",
+
+		practicalTitle: "جانے سے پہلے جاننے کی باتیں",
+		practical: [
+			["اوقات", "تمام اوقات مکہ مکرمہ کے وقت کے مطابق ہیں۔ ایسا وقت چنیں جو حرم میں آپ کی نمازوں کے ساتھ مناسب ہو۔"],
+			["پک اپ", "پرائیویٹ ٹورز آپ کو مکہ میں آپ کے ہوٹل سے لیتے ہیں اور واپس چھوڑتے ہیں۔"],
+			["زبانیں", "8 زبانوں میں آڈیو اور تحریری رہنمائی۔"],
+			["ادائیگی", "مدیٰ، ویزا یا ماسٹرکارڈ سے آن لائن بغیر اضافی چارج کے، یا ٹور کے دن نقد (فی بکنگ 5 ریال اضافی)۔"],
+			["منسوخی", "ٹور سے 24 گھنٹے پہلے تک مفت منسوخی۔"],
+			["احرام اور لباس", "باحیا لباس اور آرام دہ جوتے تجویز کیے جاتے ہیں؛ کچھ مقامات پر پیدل چلنا پڑتا ہے۔"],
+		],
+
+		faqTitle: "زائرین کے عام سوالات",
+		faq: [
+			["مکہ میں زیارات ٹور کیا ہے؟", "زیارات ٹور میں نبی کریم ﷺ کی حیاتِ مبارکہ اور مناسکِ حج سے جڑے مقامات، جیسے عرفات، مزدلفہ، منیٰ اور جبلِ نور، کی زیارت ایک گائیڈ کے ساتھ کی جاتی ہے جو ان کی تاریخ بیان کرتا ہے۔"],
+			["مکہ زیارات ٹور کی قیمت کتنی ہے؟", "مزار پر سائٹ سیئنگ بس 45 ریال فی کس سے شروع ہوتی ہے۔ پرائیویٹ ٹورز 4 افراد تک کی کار کے لیے 349 ریال سے شروع ہوتے ہیں (تقریباً 88 ریال فی کس)، VAT شامل ہے۔"],
+			["کیا آپ ہمیں ہوٹل سے لیں گے؟", "جی ہاں۔ پرائیویٹ ٹورز مکہ میں آپ کے ہوٹل سے شروع اور وہیں ختم ہوتے ہیں۔ سائٹ سیئنگ بس مقررہ مقامات سے روانہ ہوتی ہے۔"],
+			["کیا ٹور میری زبان میں ہے؟", "رہنمائی 8 زبانوں میں آڈیو اور تحریر کی صورت میں دستیاب ہے۔"],
+			["کیا میں آن لائن بک اور ادائیگی کر سکتا ہوں؟", "جی ہاں۔ اسی صفحے پر بک کریں اور مدیٰ، ویزا یا ماسٹرکارڈ سے ادائیگی کریں، یا ٹور کے دن نقد ادائیگی کا انتخاب کریں۔"],
+			["کیا مزار لائسنس یافتہ ہے؟", "جی ہاں۔ مزار سعودی وزارتِ سیاحت سے لائسنس یافتہ ہے (لائسنس نمبر 73104705)۔"],
+		],
+
+		otherTitle: "مکہ اور مدینہ میں مزید تجربات",
+		otherCta: "تمام تجربات دیکھیں",
+		crumbs: ["ہوم", "تجربات", "مکہ زیارات ٹور"],
+	},
+	ms: {
+		metaTitle: "Lawatan Ziarah Makkah: Kereta Persendirian dari Hotel atau Bas Bersiar | Mzar",
+		metaDescription:
+			"Tempah lawatan ziarah Makkah secara dalam talian: tempat-tempat suci (Arafah, Muzdalifah, Mina), Jabal al-Nour dan Gua Hira, serta tempat bersejarah di Makkah. Pemandu berlesen, jemputan dari hotel, panduan audio dalam 8 bahasa.",
+		eyebrow: "Lawatan ziarah Makkah",
+		h1: "Lawatan Ziarah Makkah",
+		lead:
+			"Ziarahi tempat-tempat dalam sirah Nabi ﷺ dan ibadah haji bersama pengendali Saudi berlesen: dengan kereta persendirian yang menjemput anda dari hotel, atau dengan bas bersiar Makkah.",
+		heroPoints: ["Jemputan dari hotel untuk lawatan persendirian", "Panduan dalam 8 bahasa", "Bayar dalam talian dengan mada, Visa atau Mastercard", "Pembatalan percuma sehingga 24 jam sebelum lawatan"],
+		ctaPrimary: "Pilih lawatan anda",
+		ctaSecondary: "Tanya kami di WhatsApp",
+		licence: "Berlesen oleh Kementerian Pelancongan Arab Saudi · lesen 73104705",
+
+		chooseTitle: "Lawatan ziarah mana yang sesuai untuk anda?",
+		chooseLead: "Harga seorang, termasuk VAT. Lawatan persendirian dikira untuk sebuah kereta 4 orang; anda menempah seluruh kereta untuk kumpulan anda.",
+		from: "Dari",
+		perPerson: "seorang",
+		basedOn4: "berdasarkan 4 orang",
+		hours: "Tempoh",
+		places: "Tempat",
+		reviews: (n) => `${n} ulasan`,
+		bookHere: "Tempah lawatan ini",
+		details: "Butiran penuh",
+		kindLabel: { bus: "Bas bersiar · dikongsi", private: "Kereta persendirian · kumpulan anda sahaja" },
+
+		compareTitle: "Kereta persendirian atau bas bersiar?",
+		compareCols: ["", "Kereta persendirian", "Bas bersiar"],
+		compareRows: [
+			["Siapa bersama anda", "Hanya keluarga atau kumpulan anda", "Pengunjung lain"],
+			["Jemputan", "Dari hotel anda di Makkah", "Titik pertemuan tetap (Fairmont Clock Tower atau Anjum)"],
+			["Masa", "Anda pilih hari dan jam", "Jadual perlepasan tetap"],
+			["Harga", "Sekereta, dari 349 SAR (≈ $94) untuk hingga 4 orang", "Seorang, dari 45 SAR (≈ $12)"],
+			["Sesuai untuk", "Keluarga, warga emas, kumpulan kecil", "Individu dan pengembara berbajet"],
+		],
+
+		bookTitle: "Tempah lawatan ziarah anda",
+		bookLead: "Pilih lawatan, kemudian tarikh, masa dan bilangan orang. Anda membayar dengan selamat di sini di Mzar.",
+		busNote: "Bas bersiar ditempah di halamannya sendiri, di mana anda memilih titik pertemuan dan tempat duduk.",
+		busCta: "Tempah bas bersiar",
+
+		practicalTitle: "Perkara yang perlu diketahui",
+		practical: [
+			["Masa", "Semua masa mengikut waktu Makkah. Pilih slot yang sesuai dengan solat anda di Masjidil Haram."],
+			["Jemputan", "Lawatan persendirian menjemput anda dari hotel di Makkah dan menghantar anda kembali."],
+			["Bahasa", "Panduan audio dan bertulis dalam 8 bahasa."],
+			["Bayaran", "Bayar dalam talian dengan mada, Visa atau Mastercard tanpa caj tambahan, atau tunai pada hari lawatan (+5 SAR setiap tempahan)."],
+			["Pembatalan", "Pembatalan percuma sehingga 24 jam sebelum lawatan."],
+			["Ihram dan pakaian", "Pakaian sopan dan kasut yang selesa disyorkan; sesetengah tempat melibatkan berjalan kaki."],
+		],
+
+		faqTitle: "Soalan lazim pengunjung",
+		faq: [
+			["Apakah lawatan ziarah di Makkah?", "Lawatan ziarah menziarahi tempat-tempat yang berkaitan dengan kehidupan Nabi ﷺ dan ibadah haji, seperti Arafah, Muzdalifah, Mina dan Jabal al-Nour, bersama pemandu yang menerangkan sejarahnya."],
+			["Berapakah kos lawatan ziarah Makkah?", "Di Mzar, bas bersiar bermula dari 45 SAR seorang. Lawatan persendirian bermula dari 349 SAR untuk sebuah kereta hingga 4 orang (kira-kira 88 SAR seorang), termasuk VAT."],
+			["Adakah anda menjemput kami dari hotel?", "Ya. Lawatan persendirian bermula dan berakhir di hotel anda di Makkah. Bas bersiar bertolak dari titik pertemuan tetap."],
+			["Adakah lawatan dalam bahasa saya?", "Panduan tersedia dalam 8 bahasa, dalam bentuk audio dan teks."],
+			["Bolehkah saya tempah dan bayar dalam talian?", "Ya. Tempah di halaman ini dan bayar dengan mada, Visa atau Mastercard, atau pilih bayar tunai pada hari lawatan."],
+			["Adakah Mzar berlesen?", "Ya. Mzar berlesen oleh Kementerian Pelancongan Arab Saudi (lesen 73104705)."],
+		],
+
+		otherTitle: "Lebih banyak pengalaman di Makkah dan Madinah",
+		otherCta: "Lihat semua pengalaman",
+		crumbs: ["Utama", "Pengalaman", "Lawatan Ziarah Makkah"],
+	},
+	tr: {
+		metaTitle: "Mekke Ziyaret Turu: Otelden Özel Araç veya Şehir Turu Otobüsü | Mzar",
+		metaDescription:
+			"Mekke ziyaret turunuzu online ayırtın: kutsal mekânlar (Arafat, Müzdelife, Mina), Nur Dağı ve Hira Mağarası ile Mekke'nin tarihi yerleri. Lisanslı rehberler, otelden alış, 8 dilde sesli rehberlik.",
+		eyebrow: "Mekke ziyaret turları",
+		h1: "Mekke Ziyaret Turu",
+		lead:
+			"Peygamber Efendimiz'in ﷺ hayatına ve hac menasikine bağlı mekânları lisanslı bir Suudi kuruluşla ziyaret edin: sizi otelinizden alan özel bir araçla veya Mekke şehir turu otobüsüyle.",
+		heroPoints: ["Özel turlarda otelden alış", "8 dilde rehberlik", "mada, Visa veya Mastercard ile online ödeme", "Turdan 24 saat öncesine kadar ücretsiz iptal"],
+		ctaPrimary: "Turunuzu seçin",
+		ctaSecondary: "WhatsApp'tan sorun",
+		licence: "Suudi Arabistan Turizm Bakanlığı lisanslı · lisans 73104705",
+
+		chooseTitle: "Hangi ziyaret turu size uygun?",
+		chooseLead: "Fiyatlar kişi başıdır, KDV dahildir. Özel turlar 4 kişilik bir araç üzerinden fiyatlandırılır; grubunuz için aracın tamamını ayırtırsınız.",
+		from: "Başlangıç",
+		perPerson: "kişi başı",
+		basedOn4: "4 kişi baz alınarak",
+		hours: "Süre",
+		places: "Mekânlar",
+		reviews: (n) => `${n} değerlendirme`,
+		bookHere: "Bu turu ayırtın",
+		details: "Tüm detaylar",
+		kindLabel: { bus: "Şehir turu otobüsü · ortak", private: "Özel araç · yalnızca sizin grubunuz" },
+
+		compareTitle: "Özel araç mı, şehir turu otobüsü mü?",
+		compareCols: ["", "Özel araç", "Şehir turu otobüsü"],
+		compareRows: [
+			["Sizinle kim olacak", "Yalnızca aileniz veya grubunuz", "Diğer ziyaretçiler"],
+			["Alış noktası", "Mekke'deki otelinizden", "Belirli buluşma noktaları (Fairmont Clock Tower veya Anjum)"],
+			["Saatler", "Gün ve saati siz seçersiniz", "Planlı kalkışlar"],
+			["Fiyat", "Araç başı, 4 kişiye kadar 349 SAR'dan (≈ $94)", "Kişi başı, 45 SAR'dan (≈ $12)"],
+			["Kimler için ideal", "Aileler, yaşlı ziyaretçiler, küçük gruplar", "Bireysel ve bütçe dostu gezginler"],
+		],
+
+		bookTitle: "Ziyaret turunuzu ayırtın",
+		bookLead: "Bir tur seçin, ardından tarih, saat ve kişi sayısını. Ödemeyi burada, Mzar'da güvenle yaparsınız.",
+		busNote: "Şehir turu otobüsü, buluşma noktası ve koltukları seçtiğiniz kendi sayfasında ayırtılır.",
+		busCta: "Şehir turu otobüsünü ayırtın",
+
+		practicalTitle: "Gitmeden önce bilmeniz gerekenler",
+		practical: [
+			["Saatler", "Tüm saatler Mekke saatidir. Harem'deki namazlarınıza uygun bir saat seçin."],
+			["Alış", "Özel turlar sizi Mekke'deki otelinizden alır ve geri bırakır."],
+			["Diller", "8 dilde sesli ve yazılı rehberlik."],
+			["Ödeme", "mada, Visa veya Mastercard ile ek ücret olmadan online ödeyin ya da tur günü nakit ödeyin (rezervasyon başına +5 SAR)."],
+			["İptal", "Turdan 24 saat öncesine kadar ücretsiz iptal."],
+			["İhram ve kıyafet", "Tesettürlü kıyafet ve rahat ayakkabı önerilir; bazı mekânlarda yürümek gerekir."],
+		],
+
+		faqTitle: "Ziyaretçilerin sorduğu sorular",
+		faq: [
+			["Mekke'de ziyaret turu nedir?", "Ziyaret turu, Peygamber Efendimiz'in ﷺ hayatına ve hac menasikine bağlı Arafat, Müzdelife, Mina ve Nur Dağı gibi mekânları, tarihlerini anlatan bir rehber eşliğinde ziyaret etmektir."],
+			["Mekke ziyaret turu ne kadar?", "Mzar'da şehir turu otobüsü kişi başı 45 SAR'dan başlar. Özel turlar 4 kişiye kadar bir araç için 349 SAR'dan başlar (kişi başı yaklaşık 88 SAR), KDV dahil."],
+			["Bizi otelden alıyor musunuz?", "Evet. Özel turlar Mekke'deki otelinizde başlar ve biter. Şehir turu otobüsü belirli buluşma noktalarından kalkar."],
+			["Tur benim dilimde mi?", "Rehberlik 8 dilde, sesli ve yazılı olarak sunulur."],
+			["Online ayırtıp ödeyebilir miyim?", "Evet. Bu sayfadan ayırtın ve mada, Visa veya Mastercard ile ödeyin ya da tur günü nakit ödemeyi seçin."],
+			["Mzar lisanslı mı?", "Evet. Mzar, Suudi Arabistan Turizm Bakanlığı tarafından lisanslıdır (lisans 73104705)."],
+		],
+
+		otherTitle: "Mekke ve Medine'de daha fazla deneyim",
+		otherCta: "Tüm deneyimleri görün",
+		crumbs: ["Ana sayfa", "Deneyimler", "Mekke Ziyaret Turu"],
 	},
 };

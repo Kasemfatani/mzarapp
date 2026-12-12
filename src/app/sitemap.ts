@@ -2,6 +2,7 @@ import { experiencePath } from "@/lib/experiences";
 import { PLACE_LOCALES } from "@/lib/places";
 import { LOCALES as SITE_LOCALES, isArEnOnlyPath } from "@/i18n/locales";
 import type { MetadataRoute } from "next";
+import { ZIYARAT_LOCALES } from "@/components/landing/ziyaratContent";
 import { API_BASE_URL_NEW, BLOG_URL } from "@/lib/apiConfig";
 
 export const revalidate = 3600;
@@ -274,5 +275,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 	const fullExperienceEntries = getFullExperienceEntries();
 
-	return [...staticEntries, ...blogEntries, ...packageEntries, ...placeEntries, ...fullExperienceEntries];
+	// Commercial page for foreign pilgrims: published in its own languages only.
+	const ziyaratPath = "/makkah-ziyarat-tour";
+	const ziyaratLanguages: Record<string, string> = { "x-default": `${SITE_URL}/en${ziyaratPath}` };
+	for (const l of ZIYARAT_LOCALES) ziyaratLanguages[l] = `${SITE_URL}/${l}${ziyaratPath}`;
+	const ziyaratEntries: MetadataRoute.Sitemap = ZIYARAT_LOCALES.map((l) => ({
+		url: `${SITE_URL}/${l}${ziyaratPath}`,
+		lastModified: new Date(),
+		changeFrequency: "weekly" as ChangeFrequency,
+		priority: 0.9,
+		alternates: { languages: ziyaratLanguages },
+	}));
+
+	return [...staticEntries, ...ziyaratEntries, ...blogEntries, ...packageEntries, ...placeEntries, ...fullExperienceEntries];
 }

@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { getServerLocale } from "@/lib/localeServer";
+import { dirOf } from "@/i18n/locales";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 import { experiencePath, perPersonPrice, isVehicleRoute } from "@/lib/experiences";
 import { localizeDuration } from "@/lib/text";
-import { ZIYARAT_TOURS, ziyaratContent } from "@/components/landing/ziyaratContent";
+import { ZIYARAT_TOURS, ZIYARAT_LOCALES, ziyaratContent } from "@/components/landing/ziyaratContent";
 import ZiyaratBooking from "@/components/landing/ZiyaratBooking";
 import { Star, Clock, MapPin, ShieldCheck, Check } from "lucide-react";
 import s from "@/components/landing/landing.module.css";
@@ -56,9 +57,10 @@ export async function generateMetadata() {
 	return {
 		title: { absolute: c.metaTitle },
 		description: c.metaDescription,
-		alternates: { canonical: `${SITE}/${lang}${PATH}`, languages: { [lang]: `${SITE}/${lang}${PATH}` } },
-		// Model page for review: indexed once approved and translated.
-		robots: { index: false, follow: true },
+		alternates: {
+			canonical: `${SITE}/${lang}${PATH}`,
+			languages: { ...Object.fromEntries(ZIYARAT_LOCALES.map((l) => [l, `${SITE}/${l}${PATH}`])), "x-default": `${SITE}/en${PATH}` },
+		},
 		openGraph: { title: c.metaTitle, description: c.metaDescription, url: `${SITE}/${lang}${PATH}`, type: "website" },
 	};
 }
@@ -69,6 +71,8 @@ export default async function MakkahZiyaratTour() {
 	if (!c) notFound();
 	const tours = await loadTours(lang);
 	const sar = (v) => `${Math.round(v)} SAR`;
+	// Foreign visitors think in dollars: an approximate USD figure next to the SAR price (fixed rate 3.75).
+	const usd = (v) => `≈ $${Math.ceil(v / 3.75)}`;
 
 	const jsonLd = [
 		{
@@ -94,7 +98,7 @@ export default async function MakkahZiyaratTour() {
 	];
 
 	return (
-		<main className={s.page} lang={lang} dir="ltr">
+		<main className={s.page} lang={lang} dir={dirOf(lang)}>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
 			<section className={s.hero}>
@@ -139,7 +143,7 @@ export default async function MakkahZiyaratTour() {
 								<div className={s.cardFoot}>
 									{t.price > 0 ? (
 										<p className={s.price}>
-											<small>{c.from}</small> <strong>{sar(t.price)}</strong> <small>{c.perPerson}{isVehicleRoute(t.id) ? ` · ${c.basedOn4}` : ""}</small>
+											<small>{c.from}</small> <strong><bdi dir="ltr">{sar(t.price)}</bdi></strong> <bdi dir="ltr" className={s.usd}>({usd(t.price)})</bdi> <small>{c.perPerson}{isVehicleRoute(t.id) ? ` · ${c.basedOn4}` : ""}</small>
 										</p>
 									) : null}
 									<div className={s.cardBtns}>
