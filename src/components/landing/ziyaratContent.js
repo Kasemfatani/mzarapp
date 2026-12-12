@@ -15,7 +15,7 @@ export const ZIYARAT_LOCALES = ["en", "ur", "ms", "tr"];
 
 export const ziyaratContent = {
 	en: {
-		metaTitle: "Makkah Ziyarat Tour: Private Car from Your Hotel or Sightseeing Bus | Mzar",
+		metaTitle: "Makkah Ziyarat Tour: Private Car or Sightseeing Bus | Mzar",
 		metaDescription:
 			"Book a Makkah ziyarat tour online: the holy sites (Arafat, Muzdalifah, Mina), Jabal al-Nour and Cave Hira, and Makkah's historic landmarks. Licensed guides, pickup from your hotel, audio guidance in 8 languages.",
 		eyebrow: "Makkah ziyarat tours",
@@ -144,7 +144,7 @@ export const ziyaratContent = {
 		crumbs: ["ہوم", "تجربات", "مکہ زیارات ٹور"],
 	},
 	ms: {
-		metaTitle: "Lawatan Ziarah Makkah: Kereta Persendirian dari Hotel atau Bas Bersiar | Mzar",
+		metaTitle: "Lawatan Ziarah Makkah: Kereta Persendirian atau Bas | Mzar",
 		metaDescription:
 			"Tempah lawatan ziarah Makkah secara dalam talian: tempat-tempat suci (Arafah, Muzdalifah, Mina), Jabal al-Nour dan Gua Hira, serta tempat bersejarah di Makkah. Pemandu berlesen, jemputan dari hotel, panduan audio dalam 8 bahasa.",
 		eyebrow: "Lawatan ziarah Makkah",
