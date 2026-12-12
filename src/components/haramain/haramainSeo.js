@@ -19,7 +19,9 @@ export function haramainTitle(offer, lang, baseName) {
 	const word = pick(lang, { ar: "من", en: "from", fr: "dès", tr: "", ur: "سے", ms: "dari", ru: "от" });
 	const priced = lang === "tr" ? `${priceText}'den başlayan` : lang === "ur" ? `${priceText} ${word}` : `${word} ${priceText}`;
 
-	return `${baseName} | ${priced} | ${brand}`;
+	const full = `${baseName} | ${priced} | ${brand}`;
+	// Search engines cut titles past ~70 characters: keep the name and brand, drop the price.
+	return full.length > 70 ? `${baseName} | ${brand}` : full;
 }
 
 export function haramainDescription(offer, lang, intro) {

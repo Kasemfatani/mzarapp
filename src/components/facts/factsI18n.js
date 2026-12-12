@@ -52,7 +52,7 @@ const TEXT = {
 	},
 	tr: {
 		title: "Mzar hakkında bilgiler",
-		metaTitle: "Mzar hakkında bilgiler: şirket, lisanslar, hizmetler ve rakamlar | Mzar",
+		metaTitle: "Mzar hakkında: şirket, lisanslar, hizmetler ve rakamlar | Mzar",
 		metaDescription:
 			"Mzar hakkında resmî başvuru kaynağı: Mekke'de kurulu, 2023'te tescil edilen Mzar Al-Owla Travel and Tourism LLC; Turizm Bakanlığı lisansı 73104705; 4 Suudi şehrinde zenginleştirici ve tarihî turlar.",
 		updated: "Son güncelleme",

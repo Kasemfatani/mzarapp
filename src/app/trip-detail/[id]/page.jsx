@@ -315,7 +315,7 @@ export async function generateMetadata({ params }) {
 		if (!data) return {};
 		if (id === "45") {
 			const bookingData = await getPrivateTourBookingData(lang);
-			title = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque et exposition de la Révélation | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
+			title = mzPick(lang, { ar: "جولة خاصة في المشاعر المقدسة ومعرض الوحي | مزار", en: "Private Makkah Sacred Sites Tour & Revelation Exhibition | Mzar", fr: "Visite privée des lieux saints de La Mecque | Mzar", tr: "Özel Mekke kutsal mekânlar turu ve Vahiy Sergisi | Mzar", ur: "مکہ کے مقدس مقامات کا نجی دورہ اور نمائشِ وحی | مزار", ms: "Lawatan Persendirian Tempat Suci Makkah & Pameran Wahyu | Mzar", ru: "Частный тур по священным местам Мекки и выставка Откровения | Mzar" });
 			description = getPrivateTourMetadataDescription(data, bookingData, lang);
 		} else {
 			title = getMetadataText(data.meta_title) || getMetadataText(data.name) || (mzPick(lang, { ar: "تجارب مزار السياحية", en: "Mzar Experiences", fr: "Expériences Mzar", tr: "Mzar deneyimleri", ur: "مزار کے تجربات", ms: "Pengalaman Mzar", ru: "Программы Mzar" }));

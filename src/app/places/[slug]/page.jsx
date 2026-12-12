@@ -68,7 +68,10 @@ export async function generateMetadata({ params }) {
 		return { robots: { index: false, follow: true }, alternates: { canonical: `${SITE}${placePath(place.slug, "en")}` } };
 	}
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
-	const title = `${place.name}${city ? ` – ${city}` : ""} | ${lang === "ar" || lang === "ur" ? "مزار" : "Mzar"}`;
+	const brand = lang === "ar" || lang === "ur" ? "مزار" : "Mzar";
+	const withCity = `${place.name}${city ? ` – ${city}` : ""} | ${brand}`;
+	// Keep titles within ~70 characters (search engines cut longer ones): the city goes first.
+	const title = withCity.length > 70 ? `${place.name} | ${brand}` : withCity;
 	const description = plainDescription(place);
 	const languages = Object.fromEntries(
 		(await placeLanguages(place)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
