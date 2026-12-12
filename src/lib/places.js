@@ -45,6 +45,33 @@ const T = {
 		fr: "Découvrez les expériences Mzar à La Mecque et à Médine et choisissez votre parcours.",
 		ru: "Посмотрите экскурсии Mzar в Мекке и Медине и выберите маршрут.",
 	},
+	// Landmarks that no Mzar route visits: the city's experiences, said as such (never "this route stops here").
+	routesCity: { ar: "تجارب مزار في {city}", en: "Mzar experiences in {city}", ur: "{city} میں مزار کے تجربات", tr: "{city}'de Mzar deneyimleri", ms: "Pengalaman Mzar di {city}", fr: "Expériences Mzar à {city}", ru: "Экскурсии Mzar: {city}" },
+	routesCityIntro: {
+		ar: "لا يمر أحد مسارات مزار بهذا المعلم مباشرة. هذه تجاربنا في {city}.",
+		en: "No Mzar route stops at this landmark itself. These are our experiences in {city}.",
+		ur: "مزار کا کوئی راستہ براہِ راست اس مقام سے نہیں گزرتا۔ یہ {city} میں ہمارے تجربات ہیں۔",
+		tr: "Hiçbir Mzar rotası doğrudan bu yerde durmuyor. {city}'deki deneyimlerimiz bunlar.",
+		ms: "Tiada laluan Mzar yang berhenti terus di tempat ini. Ini pengalaman kami di {city}.",
+		fr: "Aucun parcours Mzar ne s'arrête à ce lieu même. Voici nos expériences à {city}.",
+		ru: "Маршруты Mzar не останавливаются у этого места. Вот наши экскурсии: {city}.",
+	},
+	routesHaram: { ar: "جولات مزار داخل {mosque}", en: "Mzar tours inside {mosque}", ur: "{mosque} کے اندر مزار کے دورے", tr: "{mosque} içinde Mzar turları", ms: "Lawatan Mzar di dalam {mosque}", fr: "Visites Mzar dans {mosque}", ru: "Экскурсии Mzar в {mosque}" },
+	routesHaramIntro: {
+		ar: "يقع هذا المعلم داخل {mosque}. تعرّف عليه في جولة بإرشاد معتمد.",
+		en: "This landmark is inside {mosque}. Learn about it on a tour with a licensed guide.",
+		ur: "یہ مقام {mosque} کے اندر ہے۔ لائسنس یافتہ گائیڈ کے ساتھ دورے میں اسے جانیں۔",
+		tr: "Bu yer {mosque} içindedir. Lisanslı rehberli bir turda tanıyın.",
+		ms: "Tempat ini terletak di dalam {mosque}. Kenali ia dalam lawatan bersama pemandu berlesen.",
+		fr: "Ce lieu se trouve dans {mosque}. Découvrez-le lors d'une visite avec un guide agréé.",
+		ru: "Это место находится в {mosque}. Узнайте о нём на экскурсии с лицензированным гидом.",
+	},
+	grandMosque: { ar: "المسجد الحرام", en: "the Grand Mosque", ur: "مسجد الحرام", tr: "Mescid-i Haram", ms: "Masjidil Haram", fr: "la Grande Mosquée", ru: "Заповедной мечети" },
+	prophetsMosque: { ar: "المسجد النبوي", en: "the Prophet's Mosque", ur: "مسجد نبوی", tr: "Mescid-i Nebevî", ms: "Masjid Nabawi", fr: "la Mosquée du Prophète", ru: "Мечети Пророка" },
+	descFallback: { ar: "تعرّف على قصة {name} في {city} ومعلومات زيارته مع مزار.", en: "Discover the story of {name} in {city} and how to visit it, with Mzar.", ur: "{city} میں {name} کی کہانی اور زیارت کی معلومات مزار کے ساتھ جانیں۔", tr: "{city}'deki {name} hakkında hikâyeyi ve ziyaret bilgilerini Mzar ile keşfedin.", ms: "Kenali kisah {name} di {city} dan cara melawatnya bersama Mzar.", fr: "Découvrez l'histoire de {name} à {city} et comment le visiter, avec Mzar.", ru: "История места {name} ({city}) и как его посетить — с Mzar." },
+	// Search titles: the page always has the story and, when given, how to visit.
+	titleFull: { ar: "{name}: القصة ومعلومات الزيارة", en: "{name}: History & Visiting Guide", ur: "{name}: تاریخ اور زیارت کی معلومات", tr: "{name}: Tarihi ve Ziyaret Rehberi", ms: "{name}: Sejarah & Panduan Lawatan", fr: "{name} : histoire et infos de visite", ru: "{name}: история и как посетить" },
+	titleStory: { ar: "{name}: قصة المكان", en: "{name}: History and Story", ur: "{name}: مقام کی کہانی", tr: "{name}: Tarihi ve Hikâyesi", ms: "{name}: Sejarah dan Kisah", fr: "{name} : histoire du lieu", ru: "{name}: история места" },
 	allTrips: { ar: "تصفح كل التجارب", en: "Browse all experiences", ur: "تمام تجربات دیکھیں", tr: "Tüm deneyimler", ms: "Semua pengalaman", fr: "Toutes les expériences", ru: "Все экскурсии" },
 	from: { ar: "يبدأ من", en: "From", ur: "شروع", tr: "Başlangıç", ms: "Dari", fr: "À partir de", ru: "От" },
 	currency: { ar: "ريال", en: "SAR", ur: "ریال", tr: "SAR", ms: "SAR", fr: "SAR", ru: "SAR" },
@@ -177,4 +204,42 @@ export function paragraphs(text) {
 		.split(/\n\s*\n|\n/)
 		.map((p) => p.replace(/\s*\(\d{1,2}\)(?=\s|$|[.،])/g, "").trim())
 		.filter(Boolean);
+}
+
+/**
+ * Experiences to show on a landmark page. The routes that visit it come first (from the app data).
+ * Without any: tours inside the Holy Mosque for a landmark in it, else the city's experiences,
+ * labelled as such. Jeddah and Taif get none.
+ */
+const HARAM_SLUGS = ["the-holy-kaaba", "the-black-stone", "hijr-ismail-peace-be-upon-him", "maqam-ibrahim", "zamzam-well", "al-safa-and-al-marwah"];
+export function placeExperienceIds(place) {
+	const cats = place?.categories || [];
+	const inHaram = cats.includes("haram") || HARAM_SLUGS.includes(place?.slug);
+	if (Number(place?.city_id) === 1) return inHaram ? { mode: "haram", ids: [88, 122] } : { mode: "city", ids: [96, 45] };
+	if (Number(place?.city_id) === 2) return inHaram ? { mode: "haram", ids: [87] } : { mode: "city", ids: [87, 73, 74] };
+	return { mode: "none", ids: [] };
+}
+
+/** Meta description of whole sentences (never cut before a quotation), about 110 to 160 characters. */
+export function sentenceDescription(...texts) {
+	const src = texts.map((x) => paragraphs(x).join(" ")).join(" ").replace(/…|\.\.\./g, ". ").replace(/\s+/g, " ").trim();
+	const sentences = src.match(/[^.!?؟۔]+[.!?؟۔]+["»”)]*|[^.!?؟۔]+$/g) || [];
+	let out = "";
+	const seen = new Set();
+	for (let s of sentences) {
+		s = s.trim();
+		if (!s || seen.has(s)) continue;
+		seen.add(s);
+		// A sentence that ends by introducing a quotation (": ") is useless without the quotation.
+		if (/[:：]\s*$/.test(s)) break;
+		if (out && (out + " " + s).length > 160) break;
+		out = out ? `${out} ${s}` : s;
+		if (out.length >= 110) break;
+	}
+	if (!out) return "";
+	if (out.length > 160) {
+		const cut = out.slice(0, 157);
+		out = `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 100)).replace(/[\s,،:;–-]+$/, "")}…`;
+	}
+	return out.replace(/\s+([.!?؟۔،,])/g, "$1");
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Headphones, MapPinCheck, ScanEye, Camera, Award, Clock } from "lucide-react";
-import { experiencePath } from "@/lib/experiences";
-import { t } from "@/lib/places";
+import { experiencePath, perPersonPrice } from "@/lib/experiences";
+import { CITY_NAMES, t } from "@/lib/places";
 import { g } from "@/lib/placesGuideI18n";
 import s from "./placeExtras.module.css";
 
@@ -20,21 +20,28 @@ const priceText = (v) => {
 };
 
 /** Landmark page block after the story: the routes that visit it, then what the Mzar app adds there. */
-export default function PlaceExtras({ trips = [], lang, siteLang, hasAudio = false }) {
+export default function PlaceExtras({ trips = [], mode = "routes", cityId, slug, lang, siteLang, hasAudio = false }) {
+	const city = CITY_NAMES[cityId]?.[lang] || "";
+	const mosque = t(Number(cityId) === 2 ? "prophetsMosque" : "grandMosque", lang);
+	const title = mode === "haram" ? t("routesHaram", lang, { mosque }) : mode === "city" ? t("routesCity", lang, { city }) : t("routesTitle", lang);
+	const intro =
+		mode === "haram" ? t("routesHaramIntro", lang, { mosque })
+		: mode === "city" ? t("routesCityIntro", lang, { city })
+		: t(trips.length ? "routesIntro" : "routesNone", lang);
 	return (
 		<>
 			<section id="related-experiences" className={s.block} aria-labelledby="place-routes-title">
 				<h2 id="place-routes-title" className={s.title}>
-					{t("routesTitle", lang)}
+					{title}
 				</h2>
-				<p className={s.intro}>{t(trips.length ? "routesIntro" : "routesNone", lang)}</p>
+				<p className={s.intro}>{intro}</p>
 				{trips.length ? (
 					<ul className={s.routes}>
 						{trips.map((trip) => {
-							const price = priceText(trip.start_price);
+							const price = priceText(perPersonPrice(trip)); // per person, as on the experience cards
 							return (
 								<li key={trip.id}>
-									<a className={s.route} href={experiencePath(trip.id, siteLang)} data-cta="place-route" data-service-id={trip.id}>
+									<a className={s.route} href={experiencePath(trip.id, siteLang)} data-cta="place-route" data-article-slug={slug} data-position="place-route" data-service-id={trip.id}>
 										<span className={s.routeImg}>
 											{trip.image ? <Image src={trip.image} alt="" fill sizes="(min-width: 700px) 160px, 100vw" style={{ objectFit: "cover" }} loading="lazy" /> : null}
 										</span>

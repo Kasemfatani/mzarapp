@@ -4,7 +4,7 @@ import EditorialArticle from "@/components/editorial/EditorialArticle";
 import PlaceExtras from "@/components/places/PlaceExtras";
 import { categoryLabel, g } from "@/lib/placesGuideI18n";
 import { BLOG_URL } from "@/lib/apiConfig";
-import { CITY_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placePath, t } from "@/lib/places";
+import { CITY_NAMES, PLACE_LOCALES, RTL_LOCALES, paragraphs, placeExperienceIds, placePath, sentenceDescription, t } from "@/lib/places";
 import { getArticlesAbout, getPackages, getPlace, getPlaces, isUntranslated, placeLang, placeLanguages } from "@/components/places/data";
 
 // Landmark pages use the same editorial template as the articles (typography, layout,
@@ -22,9 +22,27 @@ function esc(s) {
 	return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function plainDescription(place) {
-	const p = paragraphs(place?.short_description || place?.description)[0] || "";
-	return p.length > 160 ? `${p.slice(0, 157).replace(/\s+\S*$/, "")}…` : p;
+function plainDescription(place, lang) {
+	const d = sentenceDescription(place?.short_description, place?.description);
+	if (d) return d;
+	const city = CITY_NAMES[place?.city_id]?.[lang] || "";
+	return t("descFallback", lang || "ar", { name: place?.name || "", city });
+}
+
+/** Search title that says what the page offers (its story, and how to visit when it has that), within 70 characters. */
+function placeTitle(place, lang) {
+	const brand = lang === "ar" || lang === "ur" ? "مزار" : "Mzar";
+	const city = CITY_NAMES[place.city_id]?.[lang] || "";
+	const hasVisit = Boolean(place.best_time_visit || (place.open_at && place.close_at) || place.stay_duration || place.lat || place.google_map);
+	const sep = lang === "ar" || lang === "ur" ? "، " : ", ";
+	const options = [
+		hasVisit ? t("titleFull", lang, { name: `${place.name}${city ? `${sep}${city}` : ""}` }) : null,
+		hasVisit ? t("titleFull", lang, { name: place.name }) : null,
+		t("titleStory", lang, { name: place.name }),
+		`${place.name}${city ? ` – ${city}` : ""}`,
+	].filter(Boolean);
+	for (const o of options) if (`${o} | ${brand}`.length <= 70) return `${o} | ${brand}`;
+	return `${clampTitle(place.name, 70 - brand.length - 3)} | ${brand}`;
 }
 
 /** The landmark as article HTML: story, visiting information, gallery, guidance note. */
@@ -68,12 +86,8 @@ export async function generateMetadata({ params }) {
 	if (isUntranslated(place, lang)) {
 		return { robots: { index: false, follow: true }, alternates: { canonical: `${SITE}${placePath(place.slug, "en")}` } };
 	}
-	const city = CITY_NAMES[place.city_id]?.[lang] || "";
-	const brand = lang === "ar" || lang === "ur" ? "مزار" : "Mzar";
-	const withCity = `${place.name}${city ? ` – ${city}` : ""} | ${brand}`;
-	// Keep titles within ~70 characters (search engines cut longer ones): the city goes first.
-	const title = withCity.length > 70 ? `${clampTitle(place.name, 70 - brand.length - 3)} | ${brand}` : withCity;
-	const description = plainDescription(place);
+	const title = placeTitle(place, lang);
+	const description = plainDescription(place, lang);
 	const languages = Object.fromEntries(
 		(await placeLanguages(place)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
 	);
@@ -116,7 +130,11 @@ export default async function PlacePage({ params }) {
 	const city = CITY_NAMES[place.city_id]?.[lang] || "";
 	const [packages, articles] = await Promise.all([getPackages(sl), getArticlesAbout(place.name, lang)]);
 	const byId = new Map(packages.map((p) => [Number(p.id), p]));
-	const trips = (place.experiences || []).map((e) => byId.get(Number(e.id))).filter(Boolean);
+	const routes = (place.experiences || []).map((e) => byId.get(Number(e.id))).filter(Boolean);
+	// No route visits it: tours inside the Holy Mosque for a landmark in it, else the city's experiences.
+	const fallback = routes.length ? { mode: "routes", ids: [] } : placeExperienceIds(place);
+	const trips = routes.length ? routes : fallback.ids.map((id) => byId.get(id)).filter(Boolean);
+	const tripsMode = routes.length ? "routes" : trips.length ? fallback.mode : "none";
 	// Nearby landmarks by straight-line distance (shown as such), same city.
 	const km = (a, b) => {
 		const R = 6371, d = (x) => (x * Math.PI) / 180;
@@ -149,7 +167,7 @@ export default async function PlacePage({ params }) {
 		featuredImage: place.images?.[0] || null,
 		caption: city ? `${place.name} — ${city}` : place.name,
 		bodyHtml: html,
-		faq: placeFaq(place, lang, city, trips),
+		faq: placeFaq(place, lang, city, routes),
 		faqTitle: t("faqTitle", lang),
 	};
 
@@ -181,7 +199,7 @@ export default async function PlacePage({ params }) {
 			"@type": schemaTypes(place.categories),
 			"@id": `${SITE}/places/${place.slug}#place`,
 			name: place.name,
-			description: plainDescription(place),
+			description: plainDescription(place, lang),
 			url: canonical,
 			inLanguage: lang,
 			...(place.images?.length ? { image: place.images.slice(0, 4) } : {}),
@@ -213,7 +231,7 @@ export default async function PlacePage({ params }) {
 				trips={trips}
 				tripsInBody
 				contentKind="landmark"
-				afterBody={<PlaceExtras trips={trips} lang={lang} siteLang={sl} hasAudio={!!place.has_audio} />}
+				afterBody={<PlaceExtras trips={trips} mode={tripsMode} cityId={place.city_id} slug={place.slug} lang={lang} siteLang={sl} hasAudio={!!place.has_audio} />}
 				dir={RTL_LOCALES.includes(lang) ? "rtl" : "ltr"}
 				homeHref={`/${sl}`}
 				crumbParent={{ href: `/${lang}/places`, label: g("guideShort", lang), home: t("home", lang) }}
