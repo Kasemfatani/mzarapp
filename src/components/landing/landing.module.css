@@ -92,3 +92,7 @@
 .panel :global(aside#booking) { position: static !important; max-height: none !important; overflow: visible !important; top: auto !important; }
 
 .usd { font-size: 0.8em; font-weight: 500; color: #6b6b6b; }
+
+.family { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.family li { padding: 14px 16px; border-radius: 12px; background: #f6efe1; line-height: 1.6; }
+.family li:first-child { background: #e7f0ea; }

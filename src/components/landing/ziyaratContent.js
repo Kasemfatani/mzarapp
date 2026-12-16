@@ -1,5 +1,6 @@
 // Commercial landing page "Makkah Ziyarat Tour" (search intent: booking a ziyarat tour in Makkah).
-// English (model page, approved 12 Dec 2026), then Urdu, Malay and Turkish for foreign pilgrims.
+// English (model page, approved 12 Dec 2026), Urdu, Malay and Turkish for foreign pilgrims, and Arabic
+// (16 Dec 2026) for the "مزارات مكة" searches that land on the blog today.
 // Facts only from Mzar's own data (prices, durations, places, ratings come from the API at render).
 
 export const ZIYARAT_TOURS = [
@@ -11,9 +12,79 @@ export const ZIYARAT_TOURS = [
 ];
 
 // Languages the page is published in (others get a 404 rather than an English copy).
-export const ZIYARAT_LOCALES = ["en", "ur", "ms", "tr"];
+export const ZIYARAT_LOCALES = ["ar", "en", "ur", "ms", "tr"];
 
 export const ziyaratContent = {
+	ar: {
+		metaTitle: "جولة مزارات مكة بسيارة خاصة أو حافلة سياحية | مزار",
+		metaDescription:
+			"احجز جولة مزارات مكة المكرمة: المشاعر المقدسة (عرفات ومزدلفة ومنى) وجبل النور وغار حراء ومعالم مكة التاريخية. سيارة خاصة من فندقك أو حافلة سياحية، بإرشاد صوتي بـ8 لغات.",
+		eyebrow: "مزارات مكة المكرمة",
+		h1: "جولة مزارات مكة",
+		lead:
+			"زُر الأماكن المرتبطة بسيرة النبي ﷺ ومناسك الحج مع جهة سعودية مرخصة: بسيارة خاصة تستقبلك من فندقك، أو بالحافلة السياحية لمعالم مكة.",
+		heroPoints: ["الاستقبال من فندقك في الجولات الخاصة", "إرشاد بـ8 لغات", "الدفع بمدى أو فيزا أو ماستركارد", "إلغاء مجاني حتى 24 ساعة قبل الجولة"],
+		ctaPrimary: "اختر جولتك",
+		ctaSecondary: "اسألنا عبر واتساب",
+		licence: "مرخصة من وزارة السياحة · رقم الترخيص 73104705",
+
+		chooseTitle: "أي جولة مزارات تناسبك؟",
+		chooseLead: "الأسعار للفرد وتشمل الضريبة. أسعار الجولات الخاصة محسوبة لسيارة من 4 أشخاص، وتحجز السيارة كاملة لمجموعتك.",
+		from: "من",
+		perPerson: "للفرد",
+		basedOn4: "على أساس 4 أشخاص",
+		hours: "المدة",
+		places: "المواقع",
+		reviews: (n) => `${n} تقييم`,
+		bookHere: "احجز هذه الجولة",
+		details: "التفاصيل كاملة",
+		kindLabel: { bus: "حافلة سياحية · مشتركة", private: "سيارة خاصة · لمجموعتك فقط" },
+
+		familyTitle: "لأسرة من 4 أفراد",
+		familyBus: (v) => `الحافلة السياحية: ${v} لأربعة مقاعد، في مواعيد ثابتة من نقطة التجمع`,
+		familyPrivate: (v) => `السيارة الخاصة: من ${v} للسيارة كاملة، من فندقكم، وفي الوقت الذي تختارونه`,
+		familyNote: "الأسعار شاملة الضريبة. الأطفال دون 12 سنة مجاناً في الحافلة.",
+
+		compareTitle: "سيارة خاصة أم حافلة سياحية؟",
+		compareCols: ["", "سيارة خاصة", "حافلة سياحية"],
+		compareRows: [
+			["من معك", "عائلتك أو مجموعتك فقط", "زوار آخرون"],
+			["الاستقبال", "من فندقك في مكة", "نقاط تجمع ثابتة (فيرمونت برج الساعة أو أنجم)"],
+			["المواعيد", "تختار اليوم والساعة", "رحلات بمواعيد ثابتة"],
+			["السعر", "للسيارة، من 349 ريالاً حتى 4 أشخاص", "للفرد، من 45 ريالاً"],
+			["الأنسب لـ", "العائلات وكبار السن والمجموعات الصغيرة", "الأفراد ومن يبحث عن السعر الأقل"],
+		],
+
+		bookTitle: "احجز جولة المزارات",
+		bookLead: "اختر الجولة ثم التاريخ والوقت وعدد الأشخاص. الدفع آمن هنا في مزار.",
+		busNote: "تُحجز الحافلة السياحية من صفحتها، حيث تختار نقطة التجمع والمقاعد.",
+		busCta: "احجز الحافلة السياحية",
+
+		practicalTitle: "قبل أن تذهب",
+		practical: [
+			["المواعيد", "جميع المواعيد بتوقيت مكة المكرمة. اختر وقتاً يناسب صلواتك في الحرم."],
+			["الاستقبال", "الجولات الخاصة تستقبلك من فندقك في مكة وتعيدك إليه."],
+			["اللغات", "إرشاد صوتي ومكتوب بـ8 لغات."],
+			["الدفع", "إلكترونياً بمدى أو فيزا أو ماستركارد دون رسوم إضافية، أو نقداً يوم الجولة (5 ريالات إضافية لكل حجز)."],
+			["الإلغاء", "إلغاء مجاني حتى 24 ساعة قبل الجولة."],
+			["اللباس", "يُنصح بلباس محتشم وحذاء مريح، فبعض المواقع تتطلب المشي."],
+		],
+
+		faqTitle: "أسئلة يطرحها الزوار",
+		faq: [
+			["ما هي مزارات مكة؟", "مزارات مكة هي الأماكن المرتبطة بسيرة النبي ﷺ ومناسك الحج، مثل عرفات ومزدلفة ومنى وجبل النور، وتزورها في جولة مع مرشد يشرح تاريخها."],
+			["كم سعر جولة مزارات مكة؟", "في مزار تبدأ الحافلة السياحية من 45 ريالاً للفرد. والجولات الخاصة من 349 ريالاً لسيارة حتى 4 أشخاص (نحو 88 ريالاً للفرد)، شاملة الضريبة."],
+			["هل تستقبلوننا من الفندق؟", "نعم. الجولات الخاصة تبدأ وتنتهي عند فندقك في مكة. أما الحافلة السياحية فتنطلق من نقاط تجمع ثابتة."],
+			["هل الإرشاد بلغتي؟", "الإرشاد متاح بـ8 لغات، صوتياً ومكتوباً."],
+			["هل أستطيع الحجز والدفع عبر الإنترنت؟", "نعم. احجز من هذه الصفحة وادفع بمدى أو فيزا أو ماستركارد، أو اختر الدفع نقداً يوم الجولة."],
+			["هل مزار مرخصة؟", "نعم. مزار مرخصة من وزارة السياحة (رقم الترخيص 73104705)."],
+		],
+
+		otherTitle: "تجارب أخرى في مكة والمدينة",
+		otherCta: "كل التجارب",
+		crumbs: ["الرئيسية", "التجارب", "جولة مزارات مكة"],
+	},
+
 	en: {
 		metaTitle: "Makkah Ziyarat Tour: Private Car or Sightseeing Bus | Mzar",
 		metaDescription:
@@ -38,6 +109,11 @@ export const ziyaratContent = {
 		bookHere: "Book this tour",
 		details: "Full details",
 		kindLabel: { bus: "Sightseeing bus · shared", private: "Private car · your group only" },
+
+		familyTitle: "For a family of 4",
+		familyBus: (v) => `Sightseeing bus: ${v} for 4 seats, at set times from a meeting point`,
+		familyPrivate: (v) => `Private car: from ${v} for the whole car, from your hotel, at the time you choose`,
+		familyNote: "VAT included. Children under 12 ride the bus free.",
 
 		compareTitle: "Private car or sightseeing bus?",
 		compareCols: ["", "Private car", "Sightseeing bus"],
@@ -104,6 +180,11 @@ export const ziyaratContent = {
 		details: "مکمل تفصیل",
 		kindLabel: { bus: "سائٹ سیئنگ بس · مشترکہ", private: "پرائیویٹ کار · صرف آپ کا گروپ" },
 
+		familyTitle: "4 افراد کے خاندان کے لیے",
+		familyBus: (v) => `سائٹ سیئنگ بس: 4 نشستیں ${v}، مقررہ اوقات اور مقام سے`,
+		familyPrivate: (v) => `پرائیویٹ کار: پوری کار ${v} سے، آپ کے ہوٹل سے، آپ کے چنے ہوئے وقت پر`,
+		familyNote: "VAT شامل ہے۔ 12 سال سے کم بچوں کے لیے بس مفت ہے۔",
+
 		compareTitle: "پرائیویٹ کار یا سائٹ سیئنگ بس؟",
 		compareCols: ["", "پرائیویٹ کار", "سائٹ سیئنگ بس"],
 		compareRows: [
@@ -168,6 +249,11 @@ export const ziyaratContent = {
 		details: "Butiran penuh",
 		kindLabel: { bus: "Bas bersiar · dikongsi", private: "Kereta persendirian · kumpulan anda sahaja" },
 
+		familyTitle: "Untuk keluarga 4 orang",
+		familyBus: (v) => `Bas bersiar: ${v} untuk 4 tempat duduk, pada waktu tetap dari titik pertemuan`,
+		familyPrivate: (v) => `Kereta persendirian: dari ${v} untuk seluruh kereta, dari hotel anda, pada waktu pilihan anda`,
+		familyNote: "Termasuk VAT. Kanak-kanak bawah 12 tahun naik bas secara percuma.",
+
 		compareTitle: "Kereta persendirian atau bas bersiar?",
 		compareCols: ["", "Kereta persendirian", "Bas bersiar"],
 		compareRows: [
@@ -231,6 +317,11 @@ export const ziyaratContent = {
 		bookHere: "Bu turu ayırtın",
 		details: "Tüm detaylar",
 		kindLabel: { bus: "Şehir turu otobüsü · ortak", private: "Özel araç · yalnızca sizin grubunuz" },
+
+		familyTitle: "4 kişilik bir aile için",
+		familyBus: (v) => `Şehir turu otobüsü: 4 koltuk ${v}, belirli saatlerde buluşma noktasından`,
+		familyPrivate: (v) => `Özel araç: aracın tamamı ${v}'den başlayan fiyatla, otelinizden, seçtiğiniz saatte`,
+		familyNote: "KDV dahil. 12 yaş altı çocuklar otobüste ücretsizdir.",
 
 		compareTitle: "Özel araç mı, şehir turu otobüsü mü?",
 		compareCols: ["", "Özel araç", "Şehir turu otobüsü"],

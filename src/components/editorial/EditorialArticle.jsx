@@ -64,8 +64,44 @@ export function tripPriceLabel(trip, lang, isSaudi = true) {
 	return `${mzPick(lang, { ar: "من", en: "From", fr: "Dès", tr: "Kişi başı", ur: "فی کس", ms: "Dari", ru: "От" })} ${value} ${cur} ${mzPick(lang, { ar: "للفرد", en: "per person", fr: "par personne", tr: "", ur: "سے", ms: "seorang", ru: "с человека" })}`.trim();
 }
 
+// Articles that answer the "Makkah ziyarat" searches: their main button goes to the ziyarat landing page,
+// where the reader compares the private car with the bus and books (decoded slugs).
+const ZIYARAT_ARTICLES = new Set(["مزارات-مكة-المكرمة"]);
+const ZIYARAT_LANDING_LANGS = ["ar", "en", "ur", "ms", "tr"];
+function ziyaratLanding(slug, lang) {
+	let s = String(slug || "");
+	try { s = decodeURIComponent(s); } catch {}
+	return ZIYARAT_ARTICLES.has(s) && ZIYARAT_LANDING_LANGS.includes(lang) ? `/${lang}/makkah-ziyarat-tour` : null;
+}
+
 function InlineCta({ slug, href, trip, siteLang, isSaudi }) {
 	const __loc = getServerLocale();
+	const landing = ziyaratLanding(slug, siteLang);
+	if (landing) {
+		return (
+			<aside className={`${s.inlineCta} ${s.noPrint}`} aria-label={mzPick(__loc, { ar: "جولة مزارات مكة", en: "Makkah ziyarat tour", fr: "Visite des lieux de La Mecque", tr: "Mekke ziyaret turu", ur: "مکہ زیارات ٹور", ms: "Lawatan ziarah Makkah", ru: "Тур по святыням Мекки" })}>
+				<div>
+					<p className={s.ctaTitle}>
+						{mzPick(__loc, { ar: "زُر مزارات مكة مع عائلتك: سيارة خاصة من فندقكم وفي الوقت الذي تختارونه", en: "Visit Makkah's ziyarat sites with your family: a private car from your hotel, at the time you choose", fr: "Visitez les lieux de La Mecque en famille : une voiture privée depuis votre hôtel, à l'heure de votre choix", tr: "Mekke'nin ziyaret yerlerini ailenizle gezin: otelinizden, seçtiğiniz saatte özel araç", ur: "اپنے خاندان کے ساتھ مکہ کی زیارات: آپ کے ہوٹل سے، آپ کے وقت پر پرائیویٹ کار", ms: "Lawati tempat ziarah Makkah bersama keluarga: kereta persendirian dari hotel anda, pada waktu pilihan anda", ru: "Святыни Мекки всей семьёй: частная машина от отеля в удобное время" })}
+					</p>
+					<p>
+						{mzPick(__loc, { ar: "أو الحافلة السياحية بسعر للفرد. قارن بينهما واحجز في صفحة واحدة.", en: "Or the sightseeing bus, priced per person. Compare both and book on one page.", fr: "Ou le bus touristique, au prix par personne. Comparez et réservez sur une seule page.", tr: "Ya da kişi başı fiyatlı şehir turu otobüsü. İkisini karşılaştırıp tek sayfada rezervasyon yapın.", ur: "یا فی کس قیمت والی سائٹ سیئنگ بس۔ دونوں کا موازنہ کریں اور ایک ہی صفحے پر بک کریں۔", ms: "Atau bas bersiar dengan harga seorang. Bandingkan dan tempah di satu halaman.", ru: "Или обзорный автобус с оплатой за человека. Сравните и забронируйте на одной странице." })}
+					</p>
+				</div>
+				<div className={s.ctaActions}>
+					<a className={s.btn} href={landing} data-cta="article" data-article-slug={slug} data-position="inline-ziyarat">
+						{mzPick(__loc, { ar: "قارن واحجز", en: "Compare and book", fr: "Comparer et réserver", tr: "Karşılaştır ve ayırt", ur: "موازنہ کریں اور بک کریں", ms: "Banding dan tempah", ru: "Сравнить и забронировать" })}
+						<Compass width={18} height={18} aria-hidden="true" />
+					</a>
+					{trip ? (
+						<a className={s.ctaMore} href={bookingLink(trip, siteLang)} data-cta="article" data-article-slug={slug} data-service-id={trip.id} data-position="inline-book">
+							{trip.name}
+						</a>
+					) : null}
+				</div>
+			</aside>
+		);
+	}
 	// With a linked experience: name it, show its price and go straight to its booking box.
 	if (trip) {
 		const price = tripPriceLabel(trip, __loc, isSaudi);
