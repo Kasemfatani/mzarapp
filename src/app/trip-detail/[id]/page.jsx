@@ -25,6 +25,7 @@ import HaramainBookingPanel from "@/components/haramain/HaramainBookingPanel";
 import { getHaramainOffer } from "@/components/haramain/haramainApi";
 import { haramainDescription, haramainFaq, haramainTitle } from "@/components/haramain/haramainSeo";
 import BusBookingPanel from "@/components/experience/BusBookingPanel";
+import PrivateFamilyUpsell from "@/components/experience/PrivateFamilyUpsell";
 import { haramTripCopy } from "@/components/trip-detail/haram/haramTripContent";
 import { busTripCopy } from "@/components/trip-detail/bus/busTripContent";
 import { getFaqItems } from "@/components/trip-detail/tripDetailStructuredData";
@@ -478,7 +479,7 @@ export default async function TourPage({ params }) {
 					seo={{ name: tripTitle.split("|")[0].trim(), faq: getFaqItems({ id: "96", lang: lang }) }}
 					related={await getRelatedExperiences(lang, (await getData(id, lang)) || { id: 96, type: 3 })}
 					canonical={getTripDetailUrl(lang, id)}
-					booking={<BusBookingPanel lang={lang} busData={busData} isSaudi={isSaudi} countryCode={countryCode || "SA"} />}
+					booking={<><BusBookingPanel lang={lang} busData={busData} isSaudi={isSaudi} countryCode={countryCode || "SA"} /><PrivateFamilyUpsell lang={lang} /></>}
 				/>
 			</>
 		);

@@ -48,6 +48,17 @@ const L = {
 		1: { ar: "الاستقبال والعودة من مقر إقامتكم في مكة المكرمة.", en: "Pickup and return at your accommodation in Makkah.", fr: "Prise en charge et retour à votre hébergement à La Mecque.", tr: "Mekke'deki konaklama yerinizden alınış ve dönüş.", ur: "مکہ مکرمہ میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di Makkah.", ru: "Трансфер от и до вашего жилья в Мекке." },
 		2: { ar: "الاستقبال والعودة من مقر إقامتكم في المدينة المنورة.", en: "Pickup and return at your accommodation in Madinah.", fr: "Prise en charge et retour à votre hébergement à Médine.", tr: "Medine'deki konaklama yerinizden alınış ve dönüş.", ur: "مدینہ منورہ میں آپ کی رہائش گاہ سے پک اپ اور واپسی۔", ms: "Pengambilan dan penghantaran di penginapan anda di Madinah.", ru: "Трансфер от и до вашего жилья в Медине." },
 	},
+	waAsk: { ar: "اسأل واحجز عبر واتساب", en: "Ask and book on WhatsApp", fr: "Demander et réserver sur WhatsApp", tr: "WhatsApp'tan sorun ve ayırtın", ur: "واٹس ایپ پر پوچھیں اور بک کریں", ms: "Tanya dan tempah di WhatsApp", ru: "Спросить и забронировать в WhatsApp" },
+	// Ready message for the team: the route, and the date when one is chosen.
+	waText: {
+		ar: (name, d) => `السلام عليكم، أرغب في حجز جولة «${name}»${d ? ` بتاريخ ${d}` : ""}. هل الموعد متاح؟`,
+		en: (name, d) => `Hello, I'd like to book the "${name}" tour${d ? ` on ${d}` : ""}. Is it available?`,
+		fr: (name, d) => `Bonjour, je souhaite réserver la visite « ${name} »${d ? ` le ${d}` : ""}. Est-ce disponible ?`,
+		tr: (name, d) => `Merhaba, "${name}" turunu${d ? ` ${d} tarihinde` : ""} ayırtmak istiyorum. Müsait mi?`,
+		ur: (name, d) => `السلام علیکم، میں «${name}» ٹور${d ? ` ${d} کو` : ""} بک کرنا چاہتا ہوں۔ کیا دستیاب ہے؟`,
+		ms: (name, d) => `Assalamualaikum, saya ingin menempah lawatan "${name}"${d ? ` pada ${d}` : ""}. Adakah ia tersedia?`,
+		ru: (name, d) => `Здравствуйте, хочу забронировать тур «${name}»${d ? ` на ${d}` : ""}. Есть ли места?`,
+	},
 	makkahTime: { ar: "جميع المواعيد بتوقيت مكة المكرمة.", en: "All times are Makkah time.", fr: "Toutes les heures sont à l'heure de La Mecque.", tr: "Tüm saatler Mekke saatidir.", ur: "تمام اوقات مکہ کے وقت کے مطابق ہیں۔", ms: "Semua waktu mengikut waktu Makkah.", ru: "Время указано по Мекке." },
 };
 
@@ -320,6 +331,16 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 							<button className="btn submit" type="submit" disabled={busy || availability !== "available" || !vehicle}>
 								{busy ? t.checking : payment === "online" ? t.pay : t.payCash} {mzIsRtl(lang) ? "←" : "→"}
 							</button>
+							<a
+								className="pb-whatsapp"
+								href={`https://wa.me/966580121025?text=${encodeURIComponent(p(L.waText)(trip?.name || "", date))}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								data-cta="path-whatsapp"
+								data-service-id={trip?.id}
+							>
+								{p(L.waAsk)}
+							</a>
 							<p className="note">
 								<a href={`/${lang}/terms-and-conditions`}>{p({ ar: "شروط الحجز", en: "Booking terms", fr: "Conditions de réservation", tr: "Rezervasyon koşulları", ur: "بُکنگ کی شرائط", ms: "Terma tempahan", ru: "Условия бронирования" })}</a>
 								{" · "}
@@ -328,6 +349,8 @@ export default function PathBookingPanel({ lang = "ar", trip, bookingData: initi
 						</fieldset>
 						<style>{`
 							.private-tour-page .pb-vehicles{grid-template-columns:1fr}
+							.private-tour-page .pb-whatsapp{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0 4px;padding:11px 14px;border:1px solid #25a35a;border-radius:12px;color:#1c7a44;font-weight:600;text-decoration:none;font-size:14px}
+							.private-tour-page .pb-whatsapp:hover{background:#f0faf4}
 							.private-tour-page .pb-addons{display:grid;gap:8px;margin:6px 0 12px}
 							.private-tour-page .pb-addons label{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;border:1px solid #e6dfcf;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px}
 							.private-tour-page .pb-addons label.selected{border-color:#3c6652;background:#f3f7f4}

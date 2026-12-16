@@ -70,9 +70,14 @@ export default async function MakkahZiyaratTour() {
 	const c = ziyaratContent[lang];
 	if (!c) notFound();
 	const tours = await loadTours(lang);
-	const sar = (v) => `${Math.round(v)} SAR`;
+	const sar = (v) => (lang === "ar" ? `${Math.round(v)} ريال` : `${Math.round(v)} SAR`);
 	// Foreign visitors think in dollars: an approximate USD figure next to the SAR price (fixed rate 3.75).
 	const usd = (v) => `≈ $${Math.ceil(v / 3.75)}`;
+	// Family of 4: bus seats (per-person price × 4) against the cheapest whole private car.
+	const busTour = tours.find((t) => t.kind === "bus");
+	const familyBus = busTour?.price > 0 ? busTour.price * 4 : 0;
+	const cars = tours.filter((t) => isVehicleRoute(t.id)).map((t) => Number(t.detail?.start_price ?? t.detail?.startPrice) || t.price * 4).filter((v) => v > 0);
+	const familyCar = cars.length ? Math.min(...cars) : 0;
 
 	const jsonLd = [
 		{
@@ -143,7 +148,7 @@ export default async function MakkahZiyaratTour() {
 								<div className={s.cardFoot}>
 									{t.price > 0 ? (
 										<p className={s.price}>
-											<small>{c.from}</small> <strong><bdi dir="ltr">{sar(t.price)}</bdi></strong> <bdi dir="ltr" className={s.usd}>({usd(t.price)})</bdi> <small>{c.perPerson}{isVehicleRoute(t.id) ? ` · ${c.basedOn4}` : ""}</small>
+											<small>{c.from}</small> <strong><bdi dir="ltr">{sar(t.price)}</bdi></strong> {lang === "ar" ? null : <bdi dir="ltr" className={s.usd}>({usd(t.price)})</bdi>} <small>{c.perPerson}{isVehicleRoute(t.id) ? ` · ${c.basedOn4}` : ""}</small>
 										</p>
 									) : null}
 									<div className={s.cardBtns}>
@@ -156,6 +161,18 @@ export default async function MakkahZiyaratTour() {
 					))}
 				</div>
 			</section>
+
+			{familyCar > 0 && familyBus > 0 && c.familyTitle ? (
+				// The same family of 4 on each option: the reason to choose the private car is visible in numbers.
+				<section className={s.section} aria-labelledby="family">
+					<h2 id="family">{c.familyTitle}</h2>
+					<ul className={s.family}>
+						<li><strong>{c.familyPrivate(sar(familyCar))}</strong></li>
+						<li>{c.familyBus(sar(familyBus))}</li>
+					</ul>
+					<p className={s.sub}>{c.familyNote}</p>
+				</section>
+			) : null}
 
 			<section className={s.section}>
 				<h2>{c.compareTitle}</h2>
