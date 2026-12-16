@@ -1,4 +1,5 @@
 import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
+import { ZIYARAT_LOCALES } from "@/components/landing/ziyaratContent";
 import { getServerLocale } from "@/lib/localeServer";
 import Image from "next/image";
 import { Calendar, Clock, Eye, RefreshCw, Plus, Compass } from "lucide-react";
@@ -67,11 +68,10 @@ export function tripPriceLabel(trip, lang, isSaudi = true) {
 // Articles that answer the "Makkah ziyarat" searches: their main button goes to the ziyarat landing page,
 // where the reader compares the private car with the bus and books (decoded slugs).
 const ZIYARAT_ARTICLES = new Set(["مزارات-مكة-المكرمة"]);
-const ZIYARAT_LANDING_LANGS = ["ar", "en", "ur", "ms", "tr"];
 function ziyaratLanding(slug, lang) {
 	let s = String(slug || "");
 	try { s = decodeURIComponent(s); } catch {}
-	return ZIYARAT_ARTICLES.has(s) && ZIYARAT_LANDING_LANGS.includes(lang) ? `/${lang}/makkah-ziyarat-tour` : null;
+	return ZIYARAT_ARTICLES.has(s) && ZIYARAT_LOCALES.includes(lang) ? `/${lang}/makkah-ziyarat-tour` : null;
 }
 
 function InlineCta({ slug, href, trip, siteLang, isSaudi }) {
