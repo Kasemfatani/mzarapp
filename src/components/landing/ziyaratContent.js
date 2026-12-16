@@ -12,7 +12,7 @@ export const ZIYARAT_TOURS = [
 ];
 
 // Languages the page is published in (others get a 404 rather than an English copy).
-export const ZIYARAT_LOCALES = ["ar", "en", "ur", "ms", "tr"];
+export const ZIYARAT_LOCALES = ["ar", "en", "fr", "tr", "ur", "ms", "ru"];
 
 export const ziyaratContent = {
 	ar: {
@@ -155,6 +155,144 @@ export const ziyaratContent = {
 		crumbs: ["Home", "Experiences", "Makkah Ziyarat Tour"],
 	},
 
+	fr: {
+		metaTitle: "Ziyara à La Mecque : visite privée ou bus touristique | Mzar",
+		metaDescription:
+			"Réservez votre ziyara à La Mecque : les lieux saints (Arafat, Muzdalifa, Mina), le Jabal al-Nour et la grotte de Hira, et les sites historiques de la ville. Agence agréée, prise en charge à l'hôtel, guidage audio en 8 langues.",
+		eyebrow: "Ziyara à La Mecque",
+		h1: "Ziyara à La Mecque : visite des lieux saints",
+		lead:
+			"Visitez les lieux de la vie du Prophète ﷺ et des rites du Hajj avec une agence saoudienne agréée : en voiture privée depuis votre hôtel, ou à bord du bus touristique de La Mecque.",
+		heroPoints: ["Prise en charge à l'hôtel (visites privées)", "Guidage en 8 langues", "Paiement en ligne par mada, Visa ou Mastercard", "Annulation gratuite jusqu'à 24 h avant"],
+		ctaPrimary: "Choisir ma visite",
+		ctaSecondary: "Nous écrire sur WhatsApp",
+		licence: "Agréée par le ministère saoudien du Tourisme · licence 73104705",
+
+		chooseTitle: "Quelle visite vous convient ?",
+		chooseLead: "Prix par personne, TVA incluse. Les visites privées sont calculées pour une voiture de 4 ; vous réservez la voiture entière pour votre groupe.",
+		from: "À partir de",
+		perPerson: "par personne",
+		basedOn4: "base 4 personnes",
+		hours: "Durée",
+		places: "Lieux",
+		reviews: (n) => `${n} avis`,
+		bookHere: "Réserver cette visite",
+		details: "Tous les détails",
+		kindLabel: { bus: "Bus touristique · partagé", private: "Voiture privée · votre groupe seul" },
+
+		familyTitle: "Pour une famille de 4",
+		familyBus: (v) => `Bus touristique : ${v} pour 4 places, à horaires fixes depuis un point de rendez-vous`,
+		familyPrivate: (v) => `Voiture privée : à partir de ${v} pour toute la voiture, depuis votre hôtel, à l'heure de votre choix`,
+		familyNote: "TVA incluse. Les enfants de moins de 12 ans voyagent gratuitement dans le bus.",
+
+		compareTitle: "Voiture privée ou bus touristique ?",
+		compareCols: ["", "Voiture privée", "Bus touristique"],
+		compareRows: [
+			["Avec qui", "Votre famille ou votre groupe seulement", "D'autres visiteurs"],
+			["Départ", "Depuis votre hôtel à La Mecque", "Points de rendez-vous fixes (Fairmont Clock Tower ou Anjum)"],
+			["Horaires", "Vous choisissez le jour et l'heure", "Départs à horaires fixes"],
+			["Prix", "Par voiture, à partir de 349 SAR (≈ 94 $) jusqu'à 4 personnes", "Par personne, à partir de 45 SAR (≈ 12 $)"],
+			["Idéal pour", "Familles, personnes âgées, petits groupes", "Voyageurs seuls et petits budgets"],
+		],
+
+		bookTitle: "Réserver votre ziyara",
+		bookLead: "Choisissez une visite, puis la date, l'heure et le nombre de personnes. Le paiement est sécurisé, ici sur Mzar.",
+		busNote: "Le bus touristique se réserve sur sa propre page, où vous choisissez le point de rendez-vous et les places.",
+		busCta: "Réserver le bus touristique",
+
+		practicalTitle: "Bon à savoir avant de partir",
+		practical: [
+			["Horaires", "Tous les horaires sont à l'heure de La Mecque. Choisissez un créneau compatible avec vos prières au Haram."],
+			["Prise en charge", "Les visites privées vous prennent à votre hôtel à La Mecque et vous y ramènent."],
+			["Langues", "Guidage audio et écrit en 8 langues."],
+			["Paiement", "En ligne par mada, Visa ou Mastercard sans frais, ou en espèces le jour même (+5 SAR par réservation)."],
+			["Annulation", "Annulation gratuite jusqu'à 24 heures avant la visite."],
+			["Tenue", "Tenue pudique et chaussures confortables conseillées ; certains sites demandent de marcher."],
+		],
+
+		faqTitle: "Questions fréquentes",
+		faq: [
+			["Qu'est-ce qu'une ziyara à La Mecque ?", "C'est la visite des lieux liés à la vie du Prophète ﷺ et aux rites du Hajj, comme Arafat, Muzdalifa, Mina et le Jabal al-Nour, avec un guide qui en raconte l'histoire."],
+			["Combien coûte une ziyara à La Mecque ?", "Sur Mzar, le bus touristique commence à 45 SAR par personne. Les visites privées commencent à 349 SAR pour une voiture jusqu'à 4 personnes (environ 88 SAR chacun), TVA incluse."],
+			["Venez-vous nous chercher à l'hôtel ?", "Oui. Les visites privées commencent et se terminent à votre hôtel à La Mecque. Le bus touristique part de points de rendez-vous fixes."],
+			["La visite est-elle dans ma langue ?", "Le guidage est disponible en 8 langues, en audio et à l'écrit."],
+			["Puis-je réserver et payer en ligne ?", "Oui. Vous réservez sur cette page et payez par mada, Visa ou Mastercard, ou vous choisissez de payer en espèces le jour même."],
+			["Mzar est-elle agréée ?", "Oui. Mzar est agréée par le ministère saoudien du Tourisme (licence 73104705)."],
+		],
+
+		otherTitle: "Autres expériences à La Mecque et à Médine",
+		otherCta: "Voir toutes les expériences",
+		crumbs: ["Accueil", "Expériences", "Ziyara à La Mecque"],
+	},
+	ru: {
+		metaTitle: "Зиярат в Мекке: частный тур или обзорный автобус | Mzar",
+		metaDescription:
+			"Забронируйте зиярат в Мекке онлайн: священные места (Арафат, Муздалифа, Мина), гора Ан-Нур и пещера Хира, исторические места города. Лицензированный оператор, трансфер от отеля, аудиогид на 8 языках.",
+		eyebrow: "Зиярат в Мекке",
+		h1: "Зиярат в Мекке: тур по священным местам",
+		lead:
+			"Посетите места, связанные с жизнью Пророка ﷺ и обрядами хаджа, с лицензированным саудовским оператором: на частной машине от вашего отеля или на обзорном автобусе по Мекке.",
+		heroPoints: ["Трансфер от отеля на частных турах", "Гид на 8 языках", "Оплата онлайн: mada, Visa или Mastercard", "Бесплатная отмена за 24 часа"],
+		ctaPrimary: "Выбрать тур",
+		ctaSecondary: "Написать в WhatsApp",
+		licence: "Лицензия Министерства туризма Саудовской Аравии · № 73104705",
+
+		chooseTitle: "Какой тур вам подходит?",
+		chooseLead: "Цены за человека, НДС включён. Частные туры рассчитаны на машину из 4 человек; вы бронируете всю машину для своей группы.",
+		from: "От",
+		perPerson: "с человека",
+		basedOn4: "при 4 участниках",
+		hours: "Длительность",
+		places: "Места",
+		reviews: (n) => `Отзывов: ${n}`,
+		bookHere: "Забронировать тур",
+		details: "Подробнее",
+		kindLabel: { bus: "Обзорный автобус · общий", private: "Частная машина · только ваша группа" },
+
+		familyTitle: "Для семьи из 4 человек",
+		familyBus: (v) => `Обзорный автобус: ${v} за 4 места, по расписанию от точки сбора`,
+		familyPrivate: (v) => `Частная машина: от ${v} за всю машину, от вашего отеля, в удобное вам время`,
+		familyNote: "НДС включён. Дети до 12 лет едут в автобусе бесплатно.",
+
+		compareTitle: "Частная машина или обзорный автобус?",
+		compareCols: ["", "Частная машина", "Обзорный автобус"],
+		compareRows: [
+			["С кем вы едете", "Только ваша семья или группа", "С другими туристами"],
+			["Откуда", "От вашего отеля в Мекке", "Постоянные точки сбора (Fairmont Clock Tower или Anjum)"],
+			["Время", "Вы выбираете день и час", "Отправления по расписанию"],
+			["Цена", "За машину, от 349 SAR (≈ $94) до 4 человек", "За человека, от 45 SAR (≈ $12)"],
+			["Кому подходит", "Семьям, пожилым, небольшим группам", "Одиночным путешественникам и тем, кто экономит"],
+		],
+
+		bookTitle: "Забронировать зиярат",
+		bookLead: "Выберите тур, затем дату, время и число участников. Оплата безопасна, здесь на Mzar.",
+		busNote: "Обзорный автобус бронируется на его странице: там вы выбираете точку сбора и места.",
+		busCta: "Забронировать автобус",
+
+		practicalTitle: "Полезно знать",
+		practical: [
+			["Время", "Всё время указано по Мекке. Выберите время, удобное с учётом молитв в Харам."],
+			["Трансфер", "Частные туры забирают вас от отеля в Мекке и привозят обратно."],
+			["Языки", "Аудио- и текстовый гид на 8 языках."],
+			["Оплата", "Онлайн через mada, Visa или Mastercard без доплаты, или наличными в день тура (+5 SAR за бронирование)."],
+			["Отмена", "Бесплатная отмена не позднее чем за 24 часа до тура."],
+			["Одежда", "Рекомендуются скромная одежда и удобная обувь: в некоторых местах придётся ходить пешком."],
+		],
+
+		faqTitle: "Частые вопросы",
+		faq: [
+			["Что такое зиярат в Мекке?", "Это посещение мест, связанных с жизнью Пророка ﷺ и обрядами хаджа, таких как Арафат, Муздалифа, Мина и гора Ан-Нур, с гидом, который рассказывает их историю."],
+			["Сколько стоит зиярат в Мекке?", "На Mzar обзорный автобус стоит от 45 SAR с человека. Частные туры — от 349 SAR за машину до 4 человек (около 88 SAR с человека), НДС включён."],
+			["Вы забираете из отеля?", "Да. Частные туры начинаются и заканчиваются у вашего отеля в Мекке. Обзорный автобус отправляется от постоянных точек сбора."],
+			["Есть ли гид на моём языке?", "Гид доступен на 8 языках, в аудио и текстовом виде."],
+			["Можно ли забронировать и оплатить онлайн?", "Да. Бронируйте на этой странице и оплачивайте через mada, Visa или Mastercard, или выберите оплату наличными в день тура."],
+			["У Mzar есть лицензия?", "Да. Mzar лицензирована Министерством туризма Саудовской Аравии (лицензия № 73104705)."],
+		],
+
+		otherTitle: "Другие программы в Мекке и Медине",
+		otherCta: "Все программы",
+		crumbs: ["Главная", "Программы", "Зиярат в Мекке"],
+	},
 	ur: {
 		metaTitle: "مکہ زیارات ٹور: ہوٹل سے پرائیویٹ کار یا سائٹ سیئنگ بس | مزار",
 		metaDescription:
