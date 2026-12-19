@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { clampTitle } from "@/lib/text";
+import { getApprovedMeta } from "@/lib/pageMeta";
 import EditorialArticle from "@/components/editorial/EditorialArticle";
 import PlaceExtras from "@/components/places/PlaceExtras";
 import { categoryLabel, g } from "@/lib/placesGuideI18n";
@@ -86,8 +87,10 @@ export async function generateMetadata({ params }) {
 	if (isUntranslated(place, lang)) {
 		return { robots: { index: false, follow: true }, alternates: { canonical: `${SITE}${placePath(place.slug, "en")}` } };
 	}
-	const title = placeTitle(place, lang);
-	const description = plainDescription(place, lang);
+	// A title approved in the growth dashboard wins over the built-in one.
+	const approved = await getApprovedMeta(placePath(place.slug, lang));
+	const title = approved?.title || placeTitle(place, lang);
+	const description = approved?.description || plainDescription(place, lang);
 	const languages = Object.fromEntries(
 		(await placeLanguages(place)).map((l) => [l, `${SITE}${placePath(place.slug, l)}`]),
 	);
