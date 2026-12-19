@@ -1,4 +1,5 @@
 import { LOCALES as MZ_LOCALES } from "@/i18n/locales";
+import { getApprovedMeta } from "@/lib/pageMeta";
 import { clampTitle } from "@/lib/text";
 import PathBookingPanel from "@/components/path-booking/PathBookingPanel";
 import { isVehicleRoute } from "@/lib/experiences";
@@ -333,6 +334,12 @@ export async function generateMetadata({ params }) {
 
 	const asset = TRIP_SHARE_ASSETS[id];
 	const canonicalUrl = getTripDetailUrl(lang, id);
+	// A title approved in the growth dashboard wins over the built-in one.
+	const approved = await getApprovedMeta(new URL(canonicalUrl, "https://www.mzarapp.com").pathname);
+	if (approved) {
+		title = approved.title;
+		if (approved.description) description = approved.description;
+	}
 	const imageUrl = getAbsoluteShareImageUrl(asset?.image || data?.image);
 	const imageAlt = asset?.alt?.[lang] || getMetadataText(data?.name) || title;
 	const arabicUrl = getTripDetailUrl("ar", id);
