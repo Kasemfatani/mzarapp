@@ -549,7 +549,7 @@ export default function Header() {
 								>
 									{mzPick(__loc, { ar: "احجز الآن", en: "Book Now", fr: "Réserver", tr: "Hemen rezervasyon yap", ur: "ابھی بُک کریں", ms: "Tempah Sekarang", ru: "Забронировать" })}
 								</a>
-								<LanguageSwitcher variant="menu" locale={lang} barePath={bare} getSwitchPath={getSwitchPath} />
+								{/* <LanguageSwitcher variant="menu" locale={lang} barePath={bare} getSwitchPath={getSwitchPath} /> */}
 							</nav>
 						</div>
 					)}
