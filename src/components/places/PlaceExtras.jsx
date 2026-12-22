@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { ziyaratContent } from "@/components/landing/ziyaratContent";
+import { madinahContent } from "@/components/landing/madinahContent";
 import { Headphones, MapPinCheck, ScanEye, Camera, Award, Clock } from "lucide-react";
 import { experiencePath, perPersonPrice } from "@/lib/experiences";
 import { CITY_NAMES, t } from "@/lib/places";
@@ -22,6 +24,10 @@ const priceText = (v) => {
 /** Landmark page block after the story: the routes that visit it, then what the Mzar app adds there. */
 export default function PlaceExtras({ trips = [], mode = "routes", cityId, slug, lang, siteLang, hasAudio = false }) {
 	const city = CITY_NAMES[cityId]?.[lang] || "";
+	const landing =
+		Number(cityId) === 1 && ziyaratContent[siteLang] ? { path: "makkah-ziyarat-tour", c: ziyaratContent[siteLang] }
+		: Number(cityId) === 2 && madinahContent[siteLang] ? { path: "madinah-ziyarat-tour", c: madinahContent[siteLang] }
+		: null;
 	const mosque = t(Number(cityId) === 2 ? "prophetsMosque" : "grandMosque", lang);
 	const title = mode === "haram" ? t("routesHaram", lang, { mosque }) : mode === "city" ? t("routesCity", lang, { city }) : t("routesTitle", lang);
 	const intro =
@@ -67,9 +73,16 @@ export default function PlaceExtras({ trips = [], mode = "routes", cityId, slug,
 						})}
 					</ul>
 				) : null}
-				<a className={s.allLink} href={`/${siteLang}/all-trips`}>
-					{t("allTrips", lang)}
-				</a>
+				{landing ? (
+					// The city's ziyarat page: every tour there, compared and bookable on one page.
+					<a className={s.allLink} href={`/${siteLang}/${landing.path}`} data-cta="place-landing" data-article-slug={slug}>
+						{landing.c.h1}
+					</a>
+				) : (
+					<a className={s.allLink} href={`/${siteLang}/all-trips`}>
+						{t("allTrips", lang)}
+					</a>
+				)}
 			</section>
 
 			<section className={s.block} aria-labelledby="place-app-title">

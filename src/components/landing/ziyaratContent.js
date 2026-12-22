@@ -4,7 +4,7 @@
 // Facts only from Mzar's own data (prices, durations, places, ratings come from the API at render).
 
 export const ZIYARAT_TOURS = [
-	{ id: 96, kind: "bus" },
+	{ id: 96, kind: "bus", bookHref: "/book-tour/96" },
 	{ id: 45, kind: "private" },
 	{ id: 49, kind: "private" },
 	{ id: 47, kind: "private" },

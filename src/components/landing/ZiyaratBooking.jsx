@@ -7,11 +7,12 @@ import s from "./landing.module.css";
 
 /**
  * One booking area for the landing page: the visitor picks a tour, and that tour's own booking
- * box (the same one as on its experience page) opens here. The bus keeps its own booking page.
+ * box (the same one as on its experience page) opens here. Tours with `bookHref` (the bus, the Prophet's
+ * Mosque tour) keep their own booking page.
  */
 export default function ZiyaratBooking({ lang, tours, c }) {
-	const bookable = tours.filter((t) => t.kind === "bus" || t.bookingData);
-	const [active, setActive] = useState(bookable.find((t) => t.kind !== "bus")?.id || bookable[0]?.id);
+	const bookable = tours.filter((t) => t.bookHref || t.bookingData);
+	const [active, setActive] = useState(bookable.find((t) => !t.bookHref)?.id || bookable[0]?.id);
 
 	// Card buttons elsewhere on the page select a tour here (#book-<id>).
 	useEffect(() => {
@@ -49,10 +50,10 @@ export default function ZiyaratBooking({ lang, tours, c }) {
 				))}
 			</div>
 			<div className={s.panel} role="tabpanel">
-				{tour.kind === "bus" ? (
+				{tour.bookHref ? (
 					<div className={s.busBox}>
 						<p>{c.busNote}</p>
-						<a className={s.btnPrimary} href={`/${lang}/book-tour/${tour.id}`} data-cta="landing-bus">
+						<a className={s.btnPrimary} href={`/${lang}${tour.bookHref}`} data-cta="landing-own-booking" data-service-id={tour.id}>
 							{c.busCta}
 						</a>
 					</div>
