@@ -266,6 +266,20 @@ export default function BusTripBookingCard({
 			<Form {...form}>
 				<div className={styles.fields}>
 					<label className={styles.field}>
+						<span>{mzPick(lang, { ar: "نقطة التجمع *", en: "Meeting point *", fr: "Point de rendez-vous *", tr: "Buluşma noktası *", ur: "ملاقات کی جگہ *", ms: "Tempat pertemuan *", ru: "Место встречи *" })}</span>
+						<select value={selectedMeetingId} onChange={setMeetingPoint} disabled={loading} required>
+							<option value="" disabled>{mzPick(lang, { ar: "اختر نقطة التجمع", en: "Choose a meeting point", fr: "Choisissez un point de rendez-vous", tr: "Bir buluşma noktası seçin", ur: "ملاقات کی جگہ منتخب کریں", ms: "Pilih tempat pertemuan", ru: "Выберите место встречи" })}</option>
+							{gatheringPoints.map((point) => <option key={point.id} value={point.id}>{point.name}</option>)}
+						</select>
+						{meetingPoint?.lat && meetingPoint?.lng && (
+							<a className={styles.mapLink} href={`https://www.google.com/maps/search/?api=1&query=${meetingPoint.lat},${meetingPoint.lng}`} target="_blank" rel="noreferrer">
+								{mzPick(lang, { ar: "⌖ عرض نقطة التجمع على الخريطة", en: "⌖ View meeting point on map", fr: "⌖ Voir le point de rendez-vous sur la carte", tr: "⌖ Buluşma noktasını haritada gör", ur: "⌖ ملاقات کی جگہ نقشے پر دیکھیں", ms: "⌖ Lihat tempat pertemuan di peta", ru: "⌖ Место встречи на карте" })}
+							</a>
+						)}
+						{errors.meetingPoint && <small className={styles.error}>{errors.meetingPoint.message}</small>}
+					</label>
+
+					<label className={styles.field}>
 						<span>{mzPick(lang, { ar: "تاريخ الجولة *", en: "Tour date *", fr: "Date de la visite *", tr: "Tur tarihi *", ur: "دورے کی تاریخ *", ms: "Tarikh lawatan *", ru: "Дата экскурсии *" })}</span>
 						<input
 							id="bus-tour-date"
@@ -319,24 +333,15 @@ export default function BusTripBookingCard({
 						{errors.time && <small className={styles.error}>{errors.time.message}</small>}
 					</fieldset>
 
-					<label className={styles.field}>
-						<span>{mzPick(lang, { ar: "نقطة التجمع *", en: "Meeting point *", fr: "Point de rendez-vous *", tr: "Buluşma noktası *", ur: "ملاقات کی جگہ *", ms: "Tempat pertemuan *", ru: "Место встречи *" })}</span>
-						<select value={selectedMeetingId} onChange={setMeetingPoint} disabled={loading} required>
-							<option value="" disabled>{mzPick(lang, { ar: "اختر نقطة التجمع", en: "Choose a meeting point", fr: "Choisissez un point de rendez-vous", tr: "Bir buluşma noktası seçin", ur: "ملاقات کی جگہ منتخب کریں", ms: "Pilih tempat pertemuan", ru: "Выберите место встречи" })}</option>
-							{gatheringPoints.map((point) => <option key={point.id} value={point.id}>{point.name}</option>)}
-						</select>
-						{meetingPoint?.lat && meetingPoint?.lng && (
-							<a className={styles.mapLink} href={`https://www.google.com/maps/search/?api=1&query=${meetingPoint.lat},${meetingPoint.lng}`} target="_blank" rel="noreferrer">
-								{mzPick(lang, { ar: "⌖ عرض نقطة التجمع على الخريطة", en: "⌖ View meeting point on map", fr: "⌖ Voir le point de rendez-vous sur la carte", tr: "⌖ Buluşma noktasını haritada gör", ur: "⌖ ملاقات کی جگہ نقشے پر دیکھیں", ms: "⌖ Lihat tempat pertemuan di peta", ru: "⌖ Место встречи на карте" })}
-							</a>
-						)}
-						{errors.meetingPoint && <small className={styles.error}>{errors.meetingPoint.message}</small>}
-					</label>
-
 					<div className={styles.counterField}>
 						<div className={styles.counterHeading}>
 							<strong>{mzPick(lang, { ar: "عدد البالغين *", en: "Number of adults *", fr: "Nombre d'adultes *", tr: "Yetişkin sayısı *", ur: "بالغوں کی تعداد *", ms: "Bilangan dewasa *", ru: "Количество взрослых *" })}</strong>
-							{typeof leftSeats === "number" && <span>{mzPick(lang, { ar: `المقاعد المتاحة: ${leftSeats}`, en: `${leftSeats} seats available`, fr: `${leftSeats} places disponibles`, tr: `${leftSeats} koltuk mevcut`, ur: `${leftSeats} نشستیں دستیاب`, ms: `${leftSeats} tempat tersedia`, ru: `Свободно мест: ${leftSeats}` })}</span>}
+							{typeof leftSeats === "number" && (
+								<div className={styles.availabilityDetails}>
+									<span className={styles.availableSeats}>{mzPick(lang, { ar: `المقاعد المتاحة: ${leftSeats}`, en: `${leftSeats} seats available`, fr: `${leftSeats} places disponibles`, tr: `${leftSeats} koltuk mevcut`, ur: `${leftSeats} نشستیں دستیاب`, ms: `${leftSeats} tempat tersedia`, ru: `Свободно мест: ${leftSeats}` })}</span>
+									{leftSeats <= 0 && <span className={styles.unavailableStatus} role="status">{mzPick(lang, { ar: "غير متاح", en: "Not available", fr: "Indisponible", tr: "Mevcut değil", ur: "دستیاب نہیں", ms: "Tidak tersedia", ru: "Нет мест" })}</span>}
+								</div>
+							)}
 						</div>
 						<div className={styles.counterRow}>
 							<p>{adultGroup?.name || (mzPick(lang, { ar: "بالغ، ١٢ سنة فأكثر", en: "Adult, 12 years and over", fr: "Adulte, 12 ans et plus", tr: "Yetişkin, 12 yaş ve üzeri", ur: "بالغ، 12 سال اور اس سے زائد", ms: "Dewasa, 12 tahun ke atas", ru: "Взрослый, от 12 лет" }))}<small>{price(adultUnitWithTax)} {mzPick(lang, { ar: "للشخص", en: "per person", fr: "par personne", tr: "kişi başı", ur: "فی فرد", ms: "seorang", ru: "с человека" })}</small></p>
