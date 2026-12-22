@@ -1,5 +1,6 @@
 import { decodeDeep } from "@/lib/text";
 import { ziyaratContent } from "@/components/landing/ziyaratContent";
+import { madinahContent } from "@/components/landing/madinahContent";
 import { pick as mzPick, dirOf as mzDir } from "@/i18n/locales";
 import { cookies, headers } from "next/headers";
 import PageWrapper from "./PageWrapper";
@@ -94,15 +95,19 @@ export default async function AllTripsServer({ searchParams, cityId = null }) {
 				partnerId={searchParams?.partner_id ?? null}
 			/>
 			{/* <WhatsAppBookingRedirect /> */}
-			{Number(cityId) === 1 && ziyaratContent[lang] ? (
-				// Makkah page, in the languages of the ziyarat landing page: point foreign pilgrims to it.
-				<p style={{ maxWidth: 1180, margin: "16px auto 0", padding: "0 20px", textAlign: "start" }}>
-					<a href={`/${lang}/makkah-ziyarat-tour`} style={{ color: "#2d6952", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
-						{ziyaratContent[lang].h1} {mzDir(lang) === "rtl" ? "←" : "→"}
-					</a>{" "}
-					<span style={{ color: "#5a6670" }}>{ziyaratContent[lang].heroPoints[0]}</span>
-				</p>
-			) : null}
+			{(() => {
+				// City pages point to their ziyarat landing page (Makkah = 1, Madinah = 2), in its languages.
+				const landing = Number(cityId) === 1 ? [ziyaratContent[lang], "makkah-ziyarat-tour"] : Number(cityId) === 2 ? [madinahContent[lang], "madinah-ziyarat-tour"] : [null];
+				if (!landing[0]) return null;
+				return (
+					<p style={{ maxWidth: 1180, margin: "16px auto 0", padding: "0 20px", textAlign: "start" }}>
+						<a href={`/${lang}/${landing[1]}`} style={{ color: "#2d6952", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
+							{landing[0].h1} {mzDir(lang) === "rtl" ? "←" : "→"}
+						</a>{" "}
+						<span style={{ color: "#5a6670" }}>{landing[0].heroPoints[0]}</span>
+					</p>
+				);
+			})()}
 			<PageWrapper lang={lang} data={data} isSaudi={isSaudi} cityId={cityId} />
 		</div>
 	);
