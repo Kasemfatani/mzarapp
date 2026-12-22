@@ -12,7 +12,6 @@ import { ActionButtons } from "@/components/book-components/ActionButtons";
 import Loading from "@/app/loading";
 import { API_BASE_URL } from "@/lib/apiConfig";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
-import { API_BETA_URL } from "@/lib/apiConfig";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -111,6 +110,8 @@ export default function BookTourPage({
 	const [promoApplied, setPromoApplied] = useState(false);
 	const [promoDiscountPercent, setPromoDiscountPercent] = useState(0);
 	const [paymentMethod, setPaymentMethod] = useState("online");
+	const [duplicateBooking, setDuplicateBooking] = useState(null);
+	const [duplicatePaymentMethod, setDuplicatePaymentMethod] = useState(null);
 	const clearBusPromo = useCallback(() => {
 		setPromoCode("");
 		setPromoApplied(false);
@@ -313,7 +314,7 @@ export default function BookTourPage({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [form, busData]);
 
-	const onConfirm = (method) =>
+	const onConfirm = (method, skipDuplicateCheck = false) =>
 		form.handleSubmit(
 			async (values) => {
 				const submittedAgeCounts = isSidebar
@@ -357,7 +358,6 @@ export default function BookTourPage({
 						group_age_counts: bookingValues.group_age_counts,
 						...(partnerId ? { partner_id: partnerId } : {}),
 					};
-					localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
 
 					// Parse whatsapp using PhoneInput value (already full international)
 					// --- Add whatsapp_country_code and strip leading zero ---
@@ -372,6 +372,37 @@ export default function BookTourPage({
 					const whatsapp_country_code = whatsappParsed
 						? whatsappParsed.countryCallingCode
 						: "";
+
+					if (isSidebar && !skipDuplicateCheck) {
+						const params = new URLSearchParams({
+							bus_id: String(busData?.id || ""),
+							date: selection.date,
+							whatsapp,
+						});
+						const checkResponse = await fetch(
+							`${API_BASE_URL_NEW}/landing/landing-bus-trip/check-customer-booking?${params.toString()}`,
+							{ headers: { Accept: "application/json", lang: lang || "en" } },
+						);
+						let checkResult;
+						try {
+							checkResult = await checkResponse.json();
+						} catch {
+							throw new Error("duplicate_check_failed");
+						}
+
+						if (!checkResponse.ok) {
+							throw new Error("duplicate_check_failed");
+						}
+						if (checkResult?.status === false && checkResult?.data && typeof checkResult.data === "object") {
+							setDuplicateBooking(checkResult.data);
+							setDuplicatePaymentMethod(method);
+							return;
+						}
+						if (checkResult?.status !== true || checkResult?.data != null) {
+							throw new Error("duplicate_check_failed");
+						}
+					}
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
 
 					if (isSidebar) {
 						const customerResponse = await fetch(
@@ -587,9 +618,9 @@ export default function BookTourPage({
 					window.location.href = clickpayJson.paymentUrl;
 				} catch (e) {
 					console.error("Booking or ClickPay error", e);
-					toast.error(
-						mzPick(lang, { ar: "فشل إرسال المعلومات أو بدء الدفع", en: "Failed to send info or start payment", fr: "Impossible d'envoyer les informations ou de lancer le paiement", tr: "Bilgiler gönderilemedi veya ödeme başlatılamadı", ur: "معلومات بھیجنا یا ادائیگی شروع کرنا ممکن نہیں ہوا", ms: "Gagal menghantar maklumat atau memulakan pembayaran", ru: "Не удалось отправить данные или начать оплату" }),
-					);
+					toast.error(e?.message === "duplicate_check_failed"
+						? mzPick(lang, { ar: "تعذر التحقق من الحجوزات السابقة. يرجى المحاولة مرة أخرى.", en: "Could not check for existing bookings. Please try again.", fr: "Impossible de vérifier les réservations existantes. Veuillez réessayer.", tr: "Mevcut rezervasyonlar kontrol edilemedi. Lütfen tekrar deneyin.", ur: "پہلی بکنگز چیک نہیں ہو سکیں۔ براہ کرم دوبارہ کوشش کریں۔", ms: "Tempahan sedia ada tidak dapat disemak. Sila cuba lagi.", ru: "Не удалось проверить существующие бронирования. Попробуйте ещё раз." })
+						: mzPick(lang, { ar: "فشل إرسال المعلومات أو بدء الدفع", en: "Failed to send info or start payment", fr: "Impossible d'envoyer les informations ou de lancer le paiement", tr: "Bilgiler gönderilemedi veya ödeme başlatılamadı", ur: "معلومات بھیجنا یا ادائیگی شروع کرنا ممکن نہیں ہوا", ms: "Gagal menghantar maklumat atau memulakan pembayaran", ru: "Не удалось отправить данные или начать оплату" }));
 				} finally {
 					setLoading(false); // reset loading if error occurs
 				}
@@ -632,6 +663,17 @@ export default function BookTourPage({
 				onDepartureChange={onDepartureChange}
 				adultQuantity={Number(groupCounts.find((row) => String(row.id) === String(adultGroup?.id))?.quantity || 0)}
 				promoCode={promoCode}
+				duplicateBooking={duplicateBooking}
+				onCancelDuplicate={() => {
+					setDuplicateBooking(null);
+					setDuplicatePaymentMethod(null);
+				}}
+				onContinueDuplicate={() => {
+					const method = duplicatePaymentMethod;
+					setDuplicateBooking(null);
+					setDuplicatePaymentMethod(null);
+					if (method) onConfirm(method, true)();
+				}}
 				promoDiscountPercent={promoDiscountPercent}
 				paymentMethod={paymentMethod}
 				onPromoApplied={({ code, discountPercent }) => {

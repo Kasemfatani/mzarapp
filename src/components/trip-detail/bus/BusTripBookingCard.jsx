@@ -6,6 +6,14 @@ import { Headphones } from "lucide-react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import { Form } from "@/components/ui/form";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { API_BASE_URL_NEW } from "@/lib/apiConfig";
 import { BusTripPriceSummary } from "./BusTripPriceSummary";
 import BusTripPaymentMethodField from "./BusTripPaymentMethodField";
@@ -76,6 +84,9 @@ export default function BusTripBookingCard({
 	onPromoCleared,
 	onPaymentMethodChange,
 	onSubmitBooking,
+	duplicateBooking = null,
+	onCancelDuplicate,
+	onContinueDuplicate,
 	loading = false,
 }) {
 	const isAr = lang === "ar";
@@ -443,6 +454,39 @@ export default function BusTripBookingCard({
 					</p>
 				</div>
 			</Form>
+
+			<Dialog
+				open={Boolean(duplicateBooking)}
+				onOpenChange={(open) => {
+					if (!open) onCancelDuplicate?.();
+				}}
+			>
+				<DialogContent className={styles.duplicateDialog} dir={mzDir(lang)}>
+					<DialogHeader className={styles.duplicateDialogHeader}>
+						<DialogTitle className={styles.duplicateDialogTitle}>
+							{mzPick(lang, { ar: "لديك حجز لهذه الجولة في هذا التاريخ", en: "You already booked this tour for this date", fr: "Vous avez déjà réservé cette visite pour cette date", tr: "Bu tur için bu tarihte zaten rezervasyon yaptınız", ur: "اس تاریخ کو اس ٹور کے لیے آپ کی پہلے سے بکنگ موجود ہے", ms: "Anda sudah menempah lawatan ini untuk tarikh ini", ru: "Вы уже забронировали эту экскурсию на эту дату" })}
+						</DialogTitle>
+						<DialogDescription className={styles.duplicateDialogDescription}>
+							{mzPick(lang, { ar: "ستضيف المتابعة حجزًا جديدًا، وسيبقى حجزك الحالي كما هو.", en: "Continuing will add another booking and leave your current booking unchanged.", fr: "En continuant, une autre réservation sera ajoutée et votre réservation actuelle restera inchangée.", tr: "Devam ederseniz mevcut rezervasyonunuz değişmeden yeni bir rezervasyon eklenir.", ur: "جاری رکھنے سے موجودہ بکنگ میں تبدیلی کیے بغیر ایک نئی بکنگ شامل ہو جائے گی۔", ms: "Jika diteruskan, satu lagi tempahan akan ditambah dan tempahan sedia ada kekal tanpa perubahan.", ru: "При продолжении добавится ещё одно бронирование, а текущее останется без изменений." })}
+						</DialogDescription>
+					</DialogHeader>
+					<dl className={styles.duplicateBookingDetails}>
+						{duplicateBooking?.package_name && <div><dt>{mzPick(lang, { ar: "الجولة", en: "Tour", fr: "Visite", tr: "Tur", ur: "ٹور", ms: "Lawatan", ru: "Экскурсия" })}</dt><dd>{duplicateBooking.package_name}</dd></div>}
+						{duplicateBooking?.date && <div><dt>{mzPick(lang, { ar: "التاريخ", en: "Date", fr: "Date", tr: "Tarih", ur: "تاریخ", ms: "Tarikh", ru: "Дата" })}</dt><dd>{duplicateBooking.date}</dd></div>}
+						{duplicateBooking?.time && <div><dt>{mzPick(lang, { ar: "الوقت", en: "Time", fr: "Heure", tr: "Saat", ur: "وقت", ms: "Masa", ru: "Время" })}</dt><dd>{duplicateBooking.time}</dd></div>}
+						{duplicateBooking?.gathering_point && <div><dt>{mzPick(lang, { ar: "نقطة التجمع", en: "Meeting point", fr: "Point de rendez-vous", tr: "Buluşma noktası", ur: "ملاقات کی جگہ", ms: "Tempat pertemuan", ru: "Место встречи" })}</dt><dd>{duplicateBooking.gathering_point}</dd></div>}
+						{duplicateBooking?.passengers != null && <div><dt>{mzPick(lang, { ar: "عدد المسافرين", en: "Passengers", fr: "Passagers", tr: "Yolcular", ur: "مسافروں کی تعداد", ms: "Penumpang", ru: "Пассажиры" })}</dt><dd>{duplicateBooking.passengers}</dd></div>}
+					</dl>
+					<DialogFooter className={styles.duplicateDialogActions}>
+						<button className={styles.cancelNewBookingButton} type="button" onClick={onCancelDuplicate} disabled={loading}>
+							{mzPick(lang, { ar: "إلغاء الحجز الجديد", en: "Cancel new booking", fr: "Annuler la nouvelle réservation", tr: "Yeni rezervasyonu iptal et", ur: "نئی بکنگ منسوخ کریں", ms: "Batalkan tempahan baharu", ru: "Отменить новое бронирование" })}
+						</button>
+						<button className={styles.continueNewBookingButton} type="button" onClick={onContinueDuplicate} disabled={loading}>
+							{mzPick(lang, { ar: "متابعة الحجز الجديد", en: "Continue with new booking", fr: "Continuer avec une nouvelle réservation", tr: "Yeni rezervasyonla devam et", ur: "نئی بکنگ جاری رکھیں", ms: "Teruskan tempahan baharu", ru: "Продолжить новое бронирование" })}
+						</button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }

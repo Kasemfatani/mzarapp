@@ -614,6 +614,92 @@
 	line-height: 1.5;
 }
 
+.duplicateDialog {
+	max-width: min(480px, calc(100vw - 32px));
+	border: 1px solid #dbe2d8;
+	border-radius: 14px;
+	background: #fff;
+	color: #233c32;
+}
+
+.duplicateDialogHeader {
+	text-align: start;
+}
+
+.duplicateDialogTitle {
+	color: #233c32;
+	font-size: 20px;
+	line-height: 1.4;
+}
+
+.duplicateDialogDescription {
+	color: #65746b;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.duplicateBookingDetails {
+	margin: 0;
+	border: 1px solid #e3e8e1;
+	border-radius: 9px;
+	background: #f8f9f5;
+	padding: 10px 12px;
+}
+
+.duplicateBookingDetails > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 5px 0;
+}
+
+.duplicateBookingDetails dt {
+	color: #738079;
+	font-size: 12px;
+}
+
+.duplicateBookingDetails dd {
+	margin: 0;
+	color: #233c32;
+	font-size: 12px;
+	font-weight: 600;
+	text-align: end;
+}
+
+.duplicateDialogActions {
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 8px;
+}
+
+.cancelNewBookingButton,
+.continueNewBookingButton {
+	min-height: 42px;
+	border-radius: 8px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	padding: 9px 12px;
+}
+
+.cancelNewBookingButton {
+	border: 1px solid #cbd5ca;
+	background: #fff;
+	color: #3c6652;
+}
+
+.continueNewBookingButton {
+	border: 1px solid #1f3a2e;
+	background: #1f3a2e;
+	color: #f5eee1;
+}
+
+.cancelNewBookingButton:disabled,
+.continueNewBookingButton:disabled {
+	cursor: wait;
+	opacity: 0.65;
+}
+
 @media (max-width: 1000px) {
 	.card {
 		padding: 18px;
