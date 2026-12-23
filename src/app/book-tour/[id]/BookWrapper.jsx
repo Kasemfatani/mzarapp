@@ -26,6 +26,14 @@ import PromoCodeSection from "@/components/book-path-new/PromoCodeSection";
 import BusTripBookingCard from "@/components/trip-detail/bus/BusTripBookingCard";
 import { BUS_CASH_FEE_SAR, getBusAdultGroup, getBusTripQuote } from "@/components/trip-detail/bus/busTripPricing";
 import { getPartnerId } from "@/lib/partnerAttribution";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 
 const STORAGE_KEY = "bookTour.selection";
 
@@ -112,6 +120,8 @@ export default function BookTourPage({
 	const [paymentMethod, setPaymentMethod] = useState("online");
 	const [duplicateBooking, setDuplicateBooking] = useState(null);
 	const [duplicatePaymentMethod, setDuplicatePaymentMethod] = useState(null);
+	// One booking per tap: a second tap (or a tap while we leave for the payment page) does nothing.
+	const submittingRef = useRef(false);
 	const clearBusPromo = useCallback(() => {
 		setPromoCode("");
 		setPromoApplied(false);
@@ -317,6 +327,9 @@ export default function BookTourPage({
 	const onConfirm = (method, skipDuplicateCheck = false) =>
 		form.handleSubmit(
 			async (values) => {
+				if (submittingRef.current) return;
+				submittingRef.current = true;
+				let leavingPage = false;
 				const submittedAgeCounts = isSidebar
 					? (values.group_age_counts || [])
 							.filter((row) => String(row.id) === String(adultGroup?.id))
@@ -338,6 +351,7 @@ export default function BookTourPage({
 					toast.error(
 						mzPick(lang, { ar: `الحد الأقصى للمقاعد المتاحة هو ${leftSeats}`, en: `Available seats limit is ${leftSeats}`, fr: `Le nombre maximal de places disponibles est ${leftSeats}`, tr: `Mevcut koltuk sınırı ${leftSeats}`, ur: `دستیاب نشستوں کی حد ${leftSeats} ہے`, ms: `Had tempat duduk yang tersedia ialah ${leftSeats}`, ru: `Максимум доступных мест: ${leftSeats}` }),
 					);
+					submittingRef.current = false;
 					return;
 				}
 
@@ -373,7 +387,7 @@ export default function BookTourPage({
 						? whatsappParsed.countryCallingCode
 						: "";
 
-					if (isSidebar && !skipDuplicateCheck) {
+					if (!skipDuplicateCheck) {
 						const params = new URLSearchParams({
 							bus_id: String(busData?.id || ""),
 							date: selection.date,
@@ -570,14 +584,14 @@ export default function BookTourPage({
 
 					if (finalTotal == 0) {
 						// free booking -> redirect to success page with free tranRef
-						setLoading(false);
+						leavingPage = true;
 						window.location.href = `/book-tour-success?status=success&tranRef=free`;
 						return;
 					}
 
 					// Cash booking: skip payment gateway
 					if (method === "cash") {
-						setLoading(false);
+						leavingPage = true;
 						window.location.href = `/book-tour-success?status=success&tranRef=cash`;
 						return;
 					}
@@ -615,6 +629,7 @@ export default function BookTourPage({
 						);
 						return;
 					}
+					leavingPage = true;
 					window.location.href = clickpayJson.paymentUrl;
 				} catch (e) {
 					console.error("Booking or ClickPay error", e);
@@ -622,7 +637,11 @@ export default function BookTourPage({
 						? mzPick(lang, { ar: "تعذر التحقق من الحجوزات السابقة. يرجى المحاولة مرة أخرى.", en: "Could not check for existing bookings. Please try again.", fr: "Impossible de vérifier les réservations existantes. Veuillez réessayer.", tr: "Mevcut rezervasyonlar kontrol edilemedi. Lütfen tekrar deneyin.", ur: "پہلی بکنگز چیک نہیں ہو سکیں۔ براہ کرم دوبارہ کوشش کریں۔", ms: "Tempahan sedia ada tidak dapat disemak. Sila cuba lagi.", ru: "Не удалось проверить существующие бронирования. Попробуйте ещё раз." })
 						: mzPick(lang, { ar: "فشل إرسال المعلومات أو بدء الدفع", en: "Failed to send info or start payment", fr: "Impossible d'envoyer les informations ou de lancer le paiement", tr: "Bilgiler gönderilemedi veya ödeme başlatılamadı", ur: "معلومات بھیجنا یا ادائیگی شروع کرنا ممکن نہیں ہوا", ms: "Gagal menghantar maklumat atau memulakan pembayaran", ru: "Не удалось отправить данные или начать оплату" }));
 				} finally {
-					setLoading(false); // reset loading if error occurs
+					// Keep the button locked while the browser leaves for the payment or success page.
+					if (!leavingPage) {
+						setLoading(false);
+						submittingRef.current = false;
+					}
 				}
 			},
 			(errors) => {
@@ -790,6 +809,31 @@ export default function BookTourPage({
 					</div>
 				</div>
 			</div>
+			<Dialog
+				open={Boolean(duplicateBooking)}
+				onOpenChange={(open) => {
+					if (!open) {
+						setDuplicateBooking(null);
+						setDuplicatePaymentMethod(null);
+					}
+				}}
+			>
+				<DialogContent dir={mzDir(lang)}>
+					<DialogHeader>
+						<DialogTitle>{mzPick(lang, { ar: "لديك حجز لهذه الجولة في هذا التاريخ", en: "You already booked this tour for this date", fr: "Vous avez déjà réservé cette visite pour cette date", tr: "Bu tur için bu tarihte zaten rezervasyon yaptınız", ur: "اس تاریخ کو اس ٹور کے لیے آپ کی پہلے سے بکنگ موجود ہے", ms: "Anda sudah menempah lawatan ini untuk tarikh ini", ru: "Вы уже забронировали эту экскурсию на эту дату" })}</DialogTitle>
+						<DialogDescription>{mzPick(lang, { ar: "ستضيف المتابعة حجزًا جديدًا، وسيبقى حجزك الحالي كما هو.", en: "Continuing will add another booking and leave your current booking unchanged.", fr: "En continuant, une autre réservation sera ajoutée et votre réservation actuelle restera inchangée.", tr: "Devam ederseniz mevcut rezervasyonunuz değişmeden yeni bir rezervasyon eklenir.", ur: "جاری رکھنے سے موجودہ بکنگ میں تبدیلی کیے بغیر ایک نئی بکنگ شامل ہو جائے گی۔", ms: "Jika diteruskan, satu lagi tempahan akan ditambah dan tempahan sedia ada kekal tanpa perubahan.", ru: "При продолжении добавится ещё одно бронирование, а текущее останется без изменений." })}</DialogDescription>
+					</DialogHeader>
+					<dl className="grid gap-2 text-sm">
+						{duplicateBooking?.date != null && <div className="flex justify-between gap-4"><dt className="text-gray-500">{mzPick(lang, { ar: "التاريخ", en: "Date", fr: "Date", tr: "Tarih", ur: "تاریخ", ms: "Tarikh", ru: "Дата" })}</dt><dd>{duplicateBooking.date}</dd></div>}
+						{duplicateBooking?.time != null && <div className="flex justify-between gap-4"><dt className="text-gray-500">{mzPick(lang, { ar: "الوقت", en: "Time", fr: "Heure", tr: "Saat", ur: "وقت", ms: "Masa", ru: "Время" })}</dt><dd>{duplicateBooking.time}</dd></div>}
+						{duplicateBooking?.passengers != null && <div className="flex justify-between gap-4"><dt className="text-gray-500">{mzPick(lang, { ar: "عدد المسافرين", en: "Passengers", fr: "Passagers", tr: "Yolcular", ur: "مسافروں کی تعداد", ms: "Penumpang", ru: "Пассажиры" })}</dt><dd>{duplicateBooking.passengers}</dd></div>}
+					</dl>
+					<DialogFooter className="gap-2">
+						<button type="button" className="rounded-lg border px-4 py-2" onClick={() => { setDuplicateBooking(null); setDuplicatePaymentMethod(null); }}>{mzPick(lang, { ar: "إلغاء الحجز الجديد", en: "Cancel new booking", fr: "Annuler la nouvelle réservation", tr: "Yeni rezervasyonu iptal et", ur: "نئی بکنگ منسوخ کریں", ms: "Batalkan tempahan baharu", ru: "Отменить новое бронирование" })}</button>
+						<button type="button" className="rounded-lg bg-[#3D6753] px-4 py-2 text-white" onClick={() => { const method = duplicatePaymentMethod; setDuplicateBooking(null); setDuplicatePaymentMethod(null); if (method) onConfirm(method, true)(); }}>{mzPick(lang, { ar: "متابعة الحجز الجديد", en: "Continue with new booking", fr: "Continuer avec une nouvelle réservation", tr: "Yeni rezervasyonla devam et", ur: "نئی بکنگ جاری رکھیں", ms: "Teruskan tempahan baharu", ru: "Продолжить новое бронирование" })}</button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
